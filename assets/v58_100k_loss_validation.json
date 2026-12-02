@@ -1,0 +1,17 @@
+{
+  "run_id": "g2l-v58-target100k-a3bc66ea93c9",
+  "source_training_log_sha256_declared_in_evidence": "298bad49840d7ba81474372330ca4108029d6ffc2fa749c4a5a9ac9ff01dd16d",
+  "source_training_log_available_in_checkout": false,
+  "binned_evidence_file": "v58_100k_loss_binned.json",
+  "binned_evidence_sha256": "e9069d361febb9ae55888e4af3506cf53933032a3f12d5520a5ba516aa2298de",
+  "rows": 9477,
+  "first_batch_index": 90523,
+  "last_batch_index": 99999,
+  "bin_width": 100,
+  "bin_count": 95,
+  "trainable_cell_count": 15,
+  "observations_per_cell": 9477,
+  "static_control": "tiny_corr__frozen",
+  "static_control_has_loss": false,
+  "interpretation": "Binned training objective for continuation only; not validation or model-quality metric."
+}

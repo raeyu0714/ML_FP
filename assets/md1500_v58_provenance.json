@@ -1,0 +1,75 @@
+{
+  "claim_scope": "official original MegaDepth1500 ordered test metadata; separate from training-derived historical-dev",
+  "dataset": {
+    "pair_count": 1500,
+    "scene_counts": {"0015_0": 600, "0022_0": 900},
+    "identity_rule": "ordered pair_names plus ordered SHA-256 values for both images",
+    "identity_unique_count": 1500,
+    "ray_image_hash_audit": "Hermes-host audit reported 806/806 image hashes matched; audit file is external and not included in this repository"
+  },
+  "protocol": {
+    "loader_sha256": "a41c3ed4aa80a40d6e518fa37071c44d249640303f0ff0503a4750fe2fe21157",
+    "metadata_sha256": "6aa01108aa26b1d5f5f1aad58a35514a173febd525f71cdab312ef72edbcca19",
+    "pose_threshold_native_pixels": 2.5,
+    "success_probability": 0.99999,
+    "maximum_iterations": 1000,
+    "coordinate_bounds_filter": {"pair1_candidate": true, "pair1_xfeat_mnn": true, "pair1_both_arms_matches_removed": 0, "pair1_xfeat_out_of_bounds_field": "hardcoded 0; not an independent mask count", "pair6": "not established in this provenance"},
+    "correct_matches": "unavailable: official MegaDepth1500 test image set has no independent depth/visibility GT",
+    "runtime": "RTX 5070; PyTorch 2.11.0+cu128; PoseLib 2.0.5; float32",
+    "xfeat_source_sha256": "385ccd31d095b0d4176b04e982088b85321b11ade4324f83b097ee6524f2a6e7",
+    "xfeat_weights_sha256": "0f5187fd7bedd26c7fe6acc9685444493a165a35ecc087b33c2db3627f3ea10b",
+    "xfeat_settings": {"top_k": 4096, "detection_threshold": 0.05, "mnn_min_cossim": -1},
+    "lightglue_threshold": 0.1,
+    "auc": "Failure-inclusive pose AUC; percentage units; denominator 1500 image pairs"
+  },
+  "pair1_unfrozen_100k": {
+    "checkpoint_sha256": "15e8f3b14eb9b4b31fc45108a4fa669f2a16d4d8efe5049306961e27bff7adcc",
+    "result_sha256": "063a20bb98eb5de07ede0f7029ec2dd346364f91bcec3fe603e3f770184d34de",
+    "pairs_jsonl_sha256": "941e895b99bec2edc77cf306bb575d649ac0d05c2ad007173fb6d3677d354b4c",
+    "evaluator_sha256": "8d60d14c7b5e774771d362ca73c34c508ba6e2def96c9c0366721462b26e2789",
+    "unique_pairs": 1500,
+    "seeds": [0, 1, 2],
+    "seed_scope": "torch/NumPy seeds set for each pass; each seed also passed as PoseLib RANSAC option 'seed'; PoseLib 2.0.5 accepts the option, but internal RNG consumption and causal effect are not independently verified",
+    "pose_failures_each_pass": [0, 0, 0],
+    "auc_mean_percent_by_threshold": {"5": 46.16495025904504, "10": 60.57064626776475, "20": 72.85745975712956},
+    "same_run_xfeat_mnn_auc_mean_percent": {"5": 42.95961668527742, "10": 56.68604282869374, "20": 67.7910168003951}
+  },
+  "pair6_frozen_100k": {
+    "checkpoint_sha256": "aa5df1f261ac6cede6604bc62ce3f04e08cb88c60ada03bc725caebc3f3e25c2",
+    "summary_sha256": "7b6d9a4f268c3447dcbab035b4bf20cecaa757bbb8ff7509b5b5a808e2e6a329",
+    "seed0_pairs_jsonl_sha256": "f7439d17cb4a5e2f274f7acd4597da9d7b1ee8ab5834142216dd0b1305d36fab",
+    "official_lighterglue_source_sha256": "65742312cc38ef2306915a148ff02d7cddd2b28e11d08f56827ba36f59f67df6",
+    "official_lighterglue_weights_sha256": "766102df37f11189efe5b0811d1f47c72b22629b79bfabfcfff9d2a2f84654b8",
+    "adapter_sha256": "0051f009fe40d441c5b348a08d91532f8699509940fb180ef3d2d8d9a0ebcfee",
+    "raw_records": 1500,
+    "unique_image_name_and_sha_pairs": 1500,
+    "short_pair_id_unique": false,
+    "three_saved_outputs_byte_identical": true,
+    "effective_evaluations": 1,
+    "seed_scope": "torch/NumPy seeded only; no PoseLib seed option passed",
+    "pose_failures": 0,
+    "auc_percent": {"5": 54.78223535522264, "10": 69.41153071772672, "20": 80.52879598476666},
+    "same_run_xfeat_mnn_auc_percent": {"5": 42.6693985820866, "10": 56.48380861968499, "20": 67.74868255073937}
+  },
+  "bounds_filter_audit": {
+    "source": "/home/raeyu/agent/baseline-bounds-audit-20261202/ablation.json",
+    "result_sha256": "5714c1648b26f1807d6f6cb8d81ca8be3e98c9cc7b68fda10cb02fef75d26d51",
+    "script_sha256": "15d19dc86b5c1302874ed23f5c237a06307913a9a1078fd3fd3369e81c5d1e78",
+    "unfiltered_xfeat_auc5_mean_percent": 42.997153559,
+    "bounds_filtered_xfeat_auc5_mean_percent": 38.158897276,
+    "bounds_filtered_result_valid_for_historical_comparison": false,
+    "reason": "incorrect coordinate-size upper-bound implementation; use unfiltered same-run XFeat comparator"
+  },
+  "compact_pair_evidence": {
+    "file": "md1500_v58_pose_evidence.json",
+    "sha256": "a87431c17cec26c7e5f8f9ed86e7b687a03c4970fe0d7b6da0051bf73204b8ec",
+    "includes": "all 1500 ordered image-name/image-SHA identities and pair-level pose errors for pair1 passes, pair1-run XFeat, pair6 effective run and pair6-run XFeat"
+  },
+  "limitations": [
+    "Official test image set has no independent depth or visibility GT, so no correct@3/5 correspondence metrics are available.",
+    "Pair1's evaluator passes each 0/1/2 seed in the PoseLib RANSAC options; PoseLib 2.0.5 accepts the option, but internal RNG consumption and causal effect are not independently verified.",
+    "Pair6's three saved outputs are byte-identical and short pair IDs collide; report as one effective evaluation, not three independent seeds.",
+    "The external Ray-host audit reports 806/806 hashes matched; its audit file is not included in this repository.",
+    "The bounds-filtered XFeat result using an incorrect coordinate-size bound is invalid for historical comparison and is excluded."
+  ]
+}
