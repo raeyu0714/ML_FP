@@ -1,7 +1,7 @@
 # XFeat × RoMa：影像配對 baseline、研究結果與 Hybrid 改善
 
 > I2ML-2026 Investigation Track 專題 README  
-> 本文件依照「先理解影像配對，再比較兩個 baseline，最後分析改善」的順序撰寫。互動深度與粗到細定位的數據來自已完成的 pilot；兩個 baseline 的公平重跑與最後 Hybrid 結果仍需依同一協定完成。
+> 本文件依照「先理解影像配對，再比較兩個 baseline，最後分析改善」的順序撰寫。互動深度與粗到細定位的數據來自已完成的 pilot；第 5.1 節收錄 Proposal 的 baseline 實測結果，正式統一協定重跑與最後 Hybrid 結果仍需完成。
 
 ## 1. 什麼是影像配對模型
 
@@ -179,23 +179,25 @@ MegaDepth 的限制是 MVS 深度可能有噪聲、空洞和不可重建區域�
 
 ## 5. 研究結果
 
-### 5.1 Baseline 首輪結果：尚未測量
+### 5.1 Baseline 首輪實測結果
 
-兩個 baseline 的公平結果目前還沒有填入。完成同一 validation split、同一 solver seeds 和同一計時邊界後，才更新下表。
+以下數據來自 Proposal 簡報 `ML_Proposal_Final.pptx` 第 7 頁（Motivation & Baseline Comparison），資料集為 MegaDepth；CPU 使用單執行緒，GPU 使用 NVIDIA RTX 5090。簡報未列出完整 split、solver seeds 與計時邊界，因此保留正式統一協定重跑的要求，不直接將此表視為後續 pilot 的 matched control。
 
 | 指標 | XFeat baseline | RoMa baseline | 評估規則 |
 |---|---:|---:|---|
-| Pose AUC@5 | 未測量 | 未測量 | 0°–5° 姿態誤差曲線面積 |
-| Pose AUC@10 | 未測量 | 未測量 | 0°–10° 姿態誤差曲線面積 |
-| Pose AUC@20 | 未測量 | 未測量 | 0°–20° 姿態誤差曲線面積 |
-| correct@3 | 未測量 | 未測量 | 配對像素誤差小於 3 px |
-| correct@5 | 未測量 | 未測量 | 配對像素誤差小於 5 px |
+| Pose AUC@5 (%) ↑ | 43.10 | 70.10 | 0°–5° 姿態誤差曲線面積 |
+| Pose AUC@10 (%) ↑ | 56.56 | 81.48 | 0°–10° 姿態誤差曲線面積 |
+| Pose AUC@20 (%) ↑ | 67.58 | 89.39 | 0°–20° 姿態誤差曲線面積 |
+| correct@3 (%) ↑ | 51.08 | 90.15 | 配對像素誤差小於 3 px |
+| correct@5 (%) ↑ | 65.89 | 94.52 | 配對像素誤差小於 5 px |
 | candidate / dense coverage | 未測量 | 未測量 | 幾何有效真值是否被搜尋介面涵蓋 |
-| CPU 平均 s/pair | 未測量 | 未測量 | 1 CPU、0 GPU、不含姿態 solver |
+| CPU latency (s/pair) ↓ | 1.133 | 126.823 | 單執行緒；計時邊界待確認 |
 | CPU p50 / p95 s/pair | 未測量 | 未測量 | 相同 warm-up 和計時範圍 |
-| GPU latency | 未測量 | 未測量 | 固定硬體、batch 和同步方式 |
-| 峰值 GPU 記憶體 | 未測量 | 未測量 | 推論階段記錄 |
+| GPU latency (ms/pair) ↓ | 59.55 | 326.56 | NVIDIA RTX 5090；batch 與同步方式待確認 |
+| 峰值 GPU 記憶體 (GB) ↓ | 0.560 | 4.263 | NVIDIA RTX 5090 |
 | 參數量 | 未測量 | 未測量 | 以實際 checkpoint 計算 |
+
+RoMa 的 AUC@5 高出 XFeat **27.00 個百分點**，但 GPU latency 約為 XFeat 的 **5.48 倍**，峰值 GPU 記憶體約為 **7.61 倍**。這是後續研究在維持 XFeat 效率的同時提升準確度的動機。表中其餘未測量欄位為 Proposal 未提供的數據。
 
 ### 5.2 AUC@5 的解釋
 
@@ -263,7 +265,7 @@ XFeat shared CNN
 
 | 組合 | 上下文互動 | 全局／座標細化 | 目前狀態 |
 |---|---|---|---|
-| baseline | 無 | 無 | 未測量的共同起點 |
+| baseline | 無 | 無 | 已有 Proposal 實測；待統一協定重跑 |
 | context-only | 選定的 I1 或最佳淺層 | 無 | 未測量 |
 | refinement-only | 無 | L0→L1→L2 | 未測量 |
 | full hybrid | 選定互動深度 | L0→L1→L2 | 未測量 |
@@ -273,7 +275,7 @@ Hybrid 必須與兩個 baseline 使用相同 validation split、exposure、輸�
 ## 9. 研究流程與停止規則
 
 1. 固定 XFeat 與 RoMa baseline 的版本、權重、輸入解析度、manifest 和計時邊界。
-2. 完成 baseline 首輪比較，填入第 5.1 節的「未測量」欄位。
+2. 依統一協定重跑 baseline，核對第 5.1 節的 Proposal 數值並補齊缺少的指標。
 3. 固定資料有效性：scene split、pair hash、深度完整性、相機幾何和有效 pair 數。
 4. 依序分析 I0→I1→I2→I4→I6。
 5. 依序分析 L0→L1→L2。
@@ -315,12 +317,13 @@ ML_FP/
 
 - 影像配對問題、XFeat/RoMa baseline 架構與優缺點說明。
 - MegaDepth 理由、資料切割與 2,000,000 exposure 預算。
+- Proposal 的 XFeat／RoMa baseline 實測數據（第 5.1 節）。
 - 互動深度和粗到細定位 pilot 數據。
 - Hybrid 的架構與消融矩陣定義。
 
 尚未完成：
 
-- 兩個 baseline 在共同資料與硬體條件下的首輪公平數值。
+- 兩個 baseline 在完整統一協定下的正式重跑與缺少指標的補測。
 - Hybrid 的正式訓練與評估。
 - 未見場景測試、多 seed 不確定度和完整 GPU/CPU/記憶體報告。
 
