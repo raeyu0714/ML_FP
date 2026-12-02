@@ -86,6 +86,28 @@
       "20": 67.74868255073937
     }
   },
+  "self1_frozen_100k": {
+    "checkpoint_sha256": "ff799d2eff057c3c26489f7494d11e86998a12079a46df48072f423919567030",
+    "summary_sha256": "423f1c22f3bcbcdd49de9e230eebbd5ccb5c24e6555116be218ff6a62fbd74d7",
+    "seed0_summary_sha256": "bf6c0c9558a5d36811c61665d1b8589284c6aed25669dff3ee7927403b30968b",
+    "seed0_pairs_jsonl_sha256": "1a2e0a4a63d5e8220c04c24f6ad2391863521c020d33afb1dfe888fda5a17ca6",
+    "runner_metadata": "run.json",
+    "runner_metadata_sha256": "b742357ce03d04256c5d8d3ac133d18f9e40dfaf696e3c861aa4030359448d03",
+    "one_solver_pass": true,
+    "solver_seed_control_claimed": false,
+    "pose_failures": 0,
+    "auc_percent": {
+      "5": 42.24589459387509,
+      "10": 56.294444275465615,
+      "20": 68.76393548216522
+    },
+    "same_run_xfeat_mnn_pose_failures": 0,
+    "same_run_xfeat_mnn_auc_percent": {
+      "5": 42.66939858208659,
+      "10": 56.48380861968503,
+      "20": 67.74868255073937
+    }
+  },
   "pair6_frozen_100k": {
     "checkpoint_sha256": "aa5df1f261ac6cede6604bc62ce3f04e08cb88c60ada03bc725caebc3f3e25c2",
     "summary_sha256": "7b6d9a4f268c3447dcbab035b4bf20cecaa757bbb8ff7509b5b5a808e2e6a329",
@@ -122,14 +144,15 @@
   },
   "compact_pair_evidence": {
     "file": "md1500_v58_pose_evidence.json",
-    "sha256": "2639040fd832571151623eba1f0da43bdab4bf6cfb91e0d890d9cf9817c03844",
-    "includes": "all 1500 ordered image-name/image-SHA identities and pair-level pose errors for pair1 passes, pair1-run XFeat, pair2 effective run and same-run XFeat, pair6 effective run and pair6-run XFeat"
+    "sha256": "76df363baddfe9b7f4d8c52b6c195226f0f28ead02123375a02c9cb82c9d7935",
+    "includes": "all 1500 ordered image-name/image-SHA identities and pair-level pose errors for pair1 passes, pair1-run XFeat, pair2 effective run and same-run XFeat, self1 single pass and same-run XFeat, pair6 effective run and pair6-run XFeat"
   },
   "limitations": [
     "Official test image set has no independent depth or visibility GT, so no correct@3/5 correspondence metrics are available.",
     "Pair1's evaluator passes each 0/1/2 seed in the PoseLib RANSAC options; PoseLib 2.0.5 accepts the option, but internal RNG consumption and causal effect are not independently verified.",
     "Pair2 is frozen; its three saved outputs are byte-identical, no PoseLib seed option was passed, and it is one effective result with five pose failures.",
     "Pair6's three saved outputs are byte-identical and short pair IDs collide; report as one effective evaluation, not three independent seeds.",
+    "Self1 is one completed solver pass; no PoseLib seed-control claim is made, and both candidate and same-run XFeat have zero failures.",
     "The external Ray-host audit reports 806/806 hashes matched; its audit file is not included in this repository.",
     "The bounds-filtered XFeat result using an incorrect coordinate-size bound is invalid for historical comparison and is excluded."
   ]
