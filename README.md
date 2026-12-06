@@ -238,26 +238,26 @@ LG Pair1 在此 GPU benchmark 比 XFeat 多約 3.73 ms，CPU 時間則約為 2.3
 
 Hybrid 保留 XFeat CNN 與 native TinyRoMa coarse/fine matcher，在 1/8 coarse feature 進入 correlation 前加入低解析度的雙向 Cross-Attention。
 
-```text
-Image A                         Image B
-   │                               │
-XFeat CNN                       XFeat CNN
-   │                               │
-   ├── Fine features (1/4) ────────┤───────────────┐
-   │                               │               │
-Coarse features (1/8)      Coarse features (1/8)    │
-   │                               │               │
-   └────── AvgPool + Cross-Attention               │
-                 │                                 ││
-      Projection + Upsample + Residual             ││
-                 │                                 ││
-          Dense Correlation                        ││
-                 │                                 ││
-       Coarse Matching (1/8)                       ││
-                 │                                 ││
-       Fine Refinement (1/4) ◄─────────────────────┘
-                 │
-          Flow + Certainty
+```mermaid
+flowchart TD
+    A[Image A] --> XA[XFeat CNN]
+    B[Image B] --> XB[XFeat CNN]
+    XA --> CA[Coarse features 1/8]
+    XB --> CB[Coarse features 1/8]
+    CA --> P[2x2 Average Pooling]
+    CB --> P
+    P --> C[Bidirectional Cross-Attention]
+    C --> R[Projection and Upsampling]
+    CA --> S[Residual Addition]
+    CB --> S
+    R --> S
+    S --> D[Dense Correlation]
+    D --> M[Coarse Matching 1/8]
+    XA --> F[Fine features 1/4]
+    XB --> F
+    F --> N[Fine Refinement 1/4]
+    M --> N
+    N --> O[Flow and Certainty]
 ```
 
 在 768×1024 訓練解析度下，coarse feature 為 64×96×128，經 2×2 average pooling 後成為 3,072 個 64 維 token。雙向 attention 共享參數，以 zero-initialized projection 殘差注入原始 feature；原本的 dense correlation 與 coarse/fine matcher 保持不變。
@@ -325,5 +325,5 @@ python3 -I scripts/plot_verified_v58_loss.py assets/v58_100k_loss_binned.json --
 - XFeat — Accelerated Features for Lightweight Image Matching
 - LightGlue — Local Feature Matching at Light Speed
 - RoMa — Robust Dense Feature Matching
-- TinyRoMa — Lightweight Dense Matching
+- TinyRoMa — official lightweight RoMa implementation
 - MegaDepth — Learning Single-View Depth Prediction from Internet Photos
