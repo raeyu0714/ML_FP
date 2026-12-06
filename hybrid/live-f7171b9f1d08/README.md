@@ -73,7 +73,9 @@ Latest mock fixture run: loss `0.7283555269241333`, grad norm `4.493596076965332
 
 The production entrypoint requires an exact qualified original manifest/data mount, metadata hash inventory, optional saved decoder RNG state, original source root, and XFeat weights. No Ray job was submitted.
 
-## Production integration audit (2026-12-06)
+## Historical production integration audit (before the resume implementation)
+
+The following audit describes the older revision, not the current CLI. Issue #1 fixed the obsolete unconditional `--resume` parser rejection. Qualified-original resume now reaches the production entrypoint; Ray execution remains unverified.
 
 `hybrid_window_orchestrator.py` now imports `pathlib.Path`, fixing the reported adapter `NameError`. Initial window binding is a validation-only bind: it checks the live original producer's cursor/pool and verified window markers, then records the active manifest without forcing a redundant data-window switch. The source actor is constructed already bound to the initial manifest and saved RNG endpoint; later acquired windows still use the original `switch_window` API after the controller has drained leases. The original LG source checkout remains unchanged.
 

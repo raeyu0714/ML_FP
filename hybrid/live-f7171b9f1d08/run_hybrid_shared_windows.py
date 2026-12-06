@@ -60,9 +60,9 @@ def main():
     parser.add_argument('--supplier-base-result',type=Path)
     parser.add_argument('--supplier-base-sha256')
     args=parser.parse_args()
-    if args.resume:
-        parser.error('production boundary resume is not implemented; use a new run ID without --resume')
     if args.mode=='fixture':
+        if args.resume:
+            parser.error('--resume requires --mode qualified-original')
         if args.windows!=2 or args.window_updates!=1 or args.start!=90523:
             parser.error('fixture mode is intentionally bounded to its two adjacent recovered-window-shaped fixtures')
         result=subprocess.run([sys.executable,'-I',str(ROOT/'test_hybrid_window_orchestrator_fixture.py')],
