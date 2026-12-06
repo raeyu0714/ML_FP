@@ -1,0 +1,84 @@
+# Hybrid direct integration with retained LG producer
+
+Isolated implementation at `/home/raeyu/agent/hybrid-lg-direct-integration`. The original producer/source tree and the separate adapter worktree were not edited. The copied Hybrid model/context/runtime uses independent `hybrid-*` run identity and no-overwrite checkpoint schema; it does not import or resume an LG checkpoint.
+
+## Implementation
+
+- `run_original_producer_hybrid.py` is the intended executable consumer. It imports the retained `build_native_decoder`/`DATA_PROTOCOL`, obtains original decoder batches and identities, and hands them to `HybridNativeRuntime.step()`. It preserves producer batches, pair ordering and the original decoder RNG stream; it does not create a Hybrid dataset or sampler. It uses a separately specified `--output-dir` for Hybrid-only checkpoints.
+- `run_hybrid_native_batch.py` tests the model/loss/optimizer/checkpoint path on recovered real batch 90523 data, clearly separated from running the original decoder.
+- `hybrid_native_runtime.py`, `hybrid_model.py`, and `tiny_joint_context.py` implement the independent Hybrid runtime/model and native Tiny context seam.
+
+## Completed tests
+
+- `/opt/cv-shared/bin/python -m py_compile /home/raeyu/agent/hybrid-lg-direct-integration/*.py` passed.
+- `/opt/cv-shared/bin/python -I test_hybrid_resume_fixture.py` passed: cursor/resume advancement, duplicate and identity mismatch rejection, atomic no-overwrite.
+- Real recovered original batch 90523 update passed using `/opt/cv-shared/bin/python`: all 32 image/depth assets SHA-verified, author dataset/collation contract used, one optimizer update, loss `1.3535696268081665`, grad norm `1.4899756908416748`; strict model/optimizer/runtime checkpoint readback passed. Checkpoint: `results/recovered-90523-execution/hybrid-checkpoint-next-90524.pt`, SHA-256 `dbe3998bd836249457389d6a167a4cecda659e59102b1b0bddb734a7e3f6e0c6`.
+
+## Recovered-data NativeWindowDecoder fixture (2026-12-05)
+
+The unchanged copied `NativeWindowDecoder` class was run from the producer path with its normal `plan → __call__ → author getitem → default_collate → verify paths` flow, using the exact eight recovered 90523 original manifest rows and 32 SHA-verified real image/depth files. The production `build_native_decoder` implementation was not changed; this isolated fixture injects only an author `MegadepthScene` row-backed dataset because the full MegaDepth pool/native metadata mount is unavailable. The decoder's data RNG state was synthesized from isolated seed 53 at batch 90523 to satisfy the class's required continuation-state contract; it is explicitly **not** the original producer's saved RNG endpoint and does not establish official pool/RNG qualification.
+
+Full command completed one Hybrid/native Tiny optimizer update (loss `1.3434911519289017`, grad norm `1.2884845733642578`, cursor 90523→90524), and independently saved/reloaded the Hybrid checkpoint with strict state validation and `torch.load(weights_only=True)`. Receipt: `results/entrypoint-native-decoder-fixture-20261205-retry13/receipt.json`; checkpoint SHA-256 `7499c31a55fffb3fe9292d607170a4b7bb7ed57ab8a5a79425e31f0dedad77d3`; fixture RNG SHA-256 `f8b8eb7918225ccd24c1f514eb7c0c943c90f2b40943f99d6a18857c76595de3`.
+
+## Original controller/journal transaction fixture (2026-12-05)
+
+The CPU fixture `test_shared_controller_fixture.py` imports the copied original `SharedTrainingController` and `TrainingWindowJournal` v2 and runs two adjacent one-batch windows across the full 16-cell journal contract with deterministic fixture-only producer data and Hybrid-shaped worker adapters. It injects an interruption during checkpoint publication in the second window, verifies that already committed cells remain durable while the shared cursor and producer RNG endpoint stay at the prior window, then reconstructs workers and replays the same plan. Final checks assert cursor 90523→90525, data endpoint cursor/RNG committed jointly, and committed cell progress advanced exactly once. The test additionally verifies that all committed cells' update counts remain unchanged when the active window is replayed (the controller skips them) and that the pending worker restores its last durable checkpoint. This is transaction/recovery fixture evidence only: it does not run Ray, the original producer actor, Hybrid model optimization, official pools, or prove original producer RNG recovery.
+
+Run with:
+
+```bash
+PYTHONHASHSEED=53 /opt/cv-shared/bin/python -I /home/raeyu/agent/hybrid-lg-direct-integration/test_shared_controller_fixture.py
+```
+
+Successful receipts are uniquely named under `results/shared-controller-fixture-20261205/`; their referenced temporary checkpoint trees are preserved. The recovered-data `NativeWindowDecoder` fixture above remains separate evidence using actual recovered image/depth files with synthetic seed-53 RNG, not the original producer state.
+
+## HybridNativeRuntime on the shared controller (2026-12-05)
+
+`test_hybrid_runtime_controller_fixture.py` now attaches the actual `HybridNativeRuntime` to the copied `SharedTrainingController` worker contract (`restore/consume/checkpoints`) and the joint model/data `TrainingWindowJournal`. The journal accepts an explicitly hashed single-cell contract named `hybrid_native`; it is not one of the legacy LG cells. Two adjacent windows ran through a real tiny Torch model and AdamW, with fixture objective/forward and fixture producer/data. The second window injected a failure before checkpoint publication; retry restored the preceding durable Hybrid checkpoint. Receipt records matching model/journal/data cursors 90525, two optimizer updates, persisted AdamW state, and changed model SHA. Successful run evidence is in `results/hybrid-runtime-controller-fixture-20261205/receipt.json` (additional receipts are PID-named to avoid overwriting).
+
+The legacy 16-cell transaction fixture remains a separate regression. On 2026-12-05, `py_compile`, `test_shared_controller_fixture.py`, `test_hybrid_runtime_controller_fixture.py`, and `test_hybrid_resume_fixture.py` all passed using `/opt/cv-shared/bin/python -I` (fixture runs used `PYTHONHASHSEED=53`). The 16-cell test is not evidence of Hybrid optimization; the one-cell test is not evidence of official producer/Ray operation. Although real recovered decoder batches have separately updated Hybrid weights in the earlier fixture above, that recovered-data batch has not yet been wired through this shared controller transaction. Full producer/RNG recovery and official pool/Ray execution remain unqualified; no Ray job was submitted.
+
+
+The entrypoint's qualified producer path calls `build_native_decoder` and streams batches, but it does not itself implement the original `WindowSupplier` acquisition/switch loop, the shared training journal/controller, or coupled Hybrid+producer checkpoint commits across windows. It accepts a bounded manifest and optional data RNG state; its Hybrid runtime/checkpoint cursor is separate. The original Ray orchestration's supplier acquire/switch and controller/journal commits remain in `ray_cv_shared_long.py` / `SharedTrainingController`; they have not been invoked or wired to this standalone Hybrid CLI. No safe minimal cross-window integration was added here because silently advancing the data stream without transactional Hybrid+journal commits would break the original resume contract. Full original-pool decoder testing still requires the qualified native metadata/pool mount and real saved data RNG state. No Ray job was submitted.
+
+
+Recovered batch 90523 was run through the full `run_original_producer_hybrid.py --mode recovered-batch` CLI. It SHA-verified 32 image/depth assets, applied one Hybrid/native Tiny optimizer update (loss `1.3525266200304031`, grad norm `1.5008952617645264`, cursor 90523→90524), and strictly reloaded the isolated checkpoint; `torch.load(weights_only=True)` also passed. Receipt: `results/entrypoint-recovered-90523-final3/receipt.json`; checkpoint SHA-256 `badb6be476a23e0f3d6643089eef169aa287dc3693fca2105224f6d01ba15f4d`.
+
+The mock CLI result is recorded as `results/entrypoint-mock-producer-20261205-retry2/receipt.json`; random synthetic inputs make loss/gradient values run-specific. It is not original decoder or Ray end-to-end. The exact official pool decoder still requires qualified native metadata and mount.
+
+
+Searched the original source support tree and restored the verbatim `tiny_staged_manifest.py` from `/home/raeyu/agent/g2l-xfeat-wsp-20261202/scripts`; that repository also has the original `shared_window_controller.py` and producer test fixtures. The exact original `NativeWindowDecoder` is still not runnable locally because qualified `prep_scene_info` and corresponding verified native mount are missing.
+
+`test_producer_batch_mock.py` passed: it supplied a producer-shaped mock batch directly to the real `HybridNativeRuntime.step`, performed one optimizer update (loss `2.3674607276916504`, grad norm `9.10114860534668`), wrote a temporary isolated Hybrid checkpoint and strictly reloaded it (`hybrid-native-window-checkpoint-v2`, SHA-256 `5b1d6a72d70a3cde040d97ab5a3728d2f812c4c94cdad0931d3e1a7b9fe08bec`, cursor 90524). It deliberately did **not** run the full `run_original_producer_hybrid.py` subprocess or original decoder; it validates only runtime handoff/checkpoint using a mock producer batch. The existing real recovered batch 90523 test above is separate evidence.
+
+Latest mock fixture run: loss `0.7283555269241333`, grad norm `4.493596076965332`, checkpoint SHA-256 `ddf804d30c8e6f8d604eaa30bb3cf1d49be50da13f35cfb5d29886b3f2778a17`. Mock tensors are random, so these scalar values are run-specific diagnostics, not reproducible model-quality results.
+
+
+```bash
+/opt/cv-shared/bin/python -I /home/raeyu/agent/hybrid-lg-direct-integration/test_producer_batch_mock.py
+/opt/cv-shared/bin/python -I /home/raeyu/agent/hybrid-lg-direct-integration/test_hybrid_resume_fixture.py
+```
+
+The production entrypoint requires an exact qualified original manifest/data mount, metadata hash inventory, optional saved decoder RNG state, original source root, and XFeat weights. No Ray job was submitted.
+
+## Production integration audit (2026-12-06)
+
+`hybrid_window_orchestrator.py` now imports `pathlib.Path`, fixing the reported adapter `NameError`. Initial window binding is a validation-only bind: it checks the live original producer's cursor/pool and verified window markers, then records the active manifest without forcing a redundant data-window switch. The source actor is constructed already bound to the initial manifest and saved RNG endpoint; later acquired windows still use the original `switch_window` API after the controller has drained leases. The original LG source checkout remains unchanged.
+
+This Desktop cannot qualify the requested two-window original-pool GPU route. `/opt/cv-shared/bin/python` reports CUDA available with one device, but Ray is not installed. The configured shared mount resolves to a dataset path absent from this Desktop; `/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results` is absent. The source snapshot required by the production CLI (`objects.git` plus `scripts/`) is also absent: the available source checkout has `scripts/` but no `objects.git`. Recovered local data contains the prior 90523 batch evidence, not the complete official pool, metadata mount and original data RNG checkpoint needed to build the production decoder. Existing recovered-data receipts remain explicitly limited evidence and are not being relabeled as a two-window production run.
+
+The qualified-original path accepts an explicit Hybrid optimizer target (default 100,000) separately from the absolute data-cursor ceiling, and its orchestrator iterates supplier windows until that target or an explicit positive window cap. It fails closed rather than committing a supplier manifest prefix: every supplied manifest must fit the remaining target. A committed-supply journal extension now records exact manifest/acquisition/native-data provenance as cursor-ranged rows in `committed_supplies`. A window's row is atomically promoted with its model/data endpoint and cursor; active-window provenance remains separate until that transaction. Legacy v2 journals without this history remain readable, but boundary resume rejects them because the exact prior producer source cannot be reconstructed. The production resume adapter is still incomplete: do not pass `--resume` expecting continuation until the startup path restores the original producer against the recorded manifest and restores Hybrid model/optimizer/RNG from the committed checkpoint without fresh initialization. Active windows still require their exact active supply and replay protocol. The original supplier's `indexed_gzip` dependency must be installed and importable in `--actor-python`'s isolated runtime; a `PYTHONPATH` entry alone does not provision it.
+
+No Ray job was submitted. The journal provenance contract is implemented and covered by local fixtures, but end-to-end production boundary resume remains unimplemented. The adapter contains preflight and supply-verification helpers; it still uses fresh-run Hybrid checkpoint/journal initialization and does not yet restore the existing model/optimizer/RNG checkpoint or enter orchestration from the committed cursor. Do not invoke `--resume` as a continuation path yet. The original accepted Ray run is untouched.
+
+## Recovered NativeWindowDecoder → Hybrid → joint controller transaction (2026-12-05)
+
+`test_native_decoder_controller_integration.py` is a reproducible CPU integration run combining the previously separate pieces: eight rows from recovered batch 90523 and 32 SHA-verified image/depth files flow through the unchanged `NativeWindowDecoder.plan → __call__ → author MegadepthScene getitem → default_collate → path verification`, then through the real `HybridTiny(native tiny_full) + HybridContext`, native `RobustLosses`, `HybridNativeRuntime`, controller worker contract, copied `SharedTrainingController`, and generalized `TrainingWindowJournal`. The thin `NativeDecoderControllerProducer` adapter wraps decoder `plan/call/checkpoint`; it does not reconstruct a dataset or augmentation path. It persists the decoder endpoint RNG in the journal's safe JSON data checkpoint. The single `hybrid_native` checkpoint was journal-committed and read back via `weights_only=True`; model and data cursors both advanced 90523→90524, one AdamW update was applied, and optimizer state persisted.
+
+Receipt: `results/real-decoder-hybrid-controller-20261205/receipt.json` (uniquely named if a receipt already exists). Model checkpoint SHA and size, data endpoint SHA, manifest SHA, all 32 asset hashes, loss/update receipt, input identity digest, and journal cursor are recorded there. Reproduce with:
+
+```bash
+PYTHONHASHSEED=53 /opt/cv-shared/bin/python -I /home/raeyu/agent/hybrid-lg-direct-integration/test_native_decoder_controller_integration.py
+```
+
+This remains a recovered-data fixture: author dataset rows are recovered-row-backed, decoder RNG starts from isolated synthetic seed 53, and it is not official full-pool/RNG qualification, Ray execution, or the source `WindowSupplier` lifecycle. Inspection confirms `run_original_producer_hybrid.py` still has a standalone update loop and does not call `WindowSupplier` or `SharedTrainingController` across windows. The original `WindowSupplier` acquires bounded manifest/data windows and the Ray orchestrator externally switches producer windows; the isolated CLI has no acquisition/switch implementation. This integration establishes the minimal local decoder/controller/joint-checkpoint bridge for the recovered one-batch case, not that full acquisition/switch orchestration is connected. No Ray job was submitted.

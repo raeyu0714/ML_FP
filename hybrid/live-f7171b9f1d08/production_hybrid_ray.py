@@ -1,0 +1,678 @@
+"""Production Ray entry using the original bounded supplier and data actor."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import sys
+import time
+import uuid
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parent
+sys.path.insert(0,str(ROOT))
+
+
+def _sha(path):
+    digest=hashlib.sha256()
+    with Path(path).open('rb') as handle:
+        for block in iter(lambda:handle.read(1<<20),b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def _json(path,digest):
+    path=Path(path)
+    raw=path.read_bytes()
+    if hashlib.sha256(raw).hexdigest()!=digest:
+        raise ValueError('Pinned JSON SHA-256 mismatch: '+str(path))
+    return json.loads(raw)
+
+
+_SUPPLY_KEYS={'root','manifest_path','manifest_sha256','acquisition_path',
+              'acquisition_sha256','native_data_root'}
+
+
+def _training_window_journal_class():
+    """Resolve the Hybrid joint journal from this integration bundle explicitly."""
+    from hybrid_lg_training_window_journal import TrainingWindowJournal
+    return TrainingWindowJournal
+
+
+def _committed_boundary(snapshot, descriptor, *, start, cursor_cap, target):
+    """Fail-closed validation and select the unique source window ending at cursor."""
+    if snapshot.get('schema')!='shared-training-window-journal-v2' or snapshot.get('active_window') is not None:
+        raise ValueError('Resume currently accepts only a v2 committed window boundary')
+    if snapshot.get('run_descriptor')!=descriptor:
+        raise ValueError('Joint journal is not bound to this immutable run descriptor')
+    cursor=snapshot.get('next_batch_index')
+    row=snapshot.get('cells',{}).get('hybrid_native')
+    if (type(cursor) is not int or not isinstance(row,dict)
+            or type(row.get('updates')) is not int or row['updates']!=cursor-start
+            or not start<=cursor<=cursor_cap or row.get('checkpoint') is None
+            or snapshot.get('data_checkpoint') is None
+            or snapshot.get('model_cursor_origin')!=start):
+        raise ValueError('Committed model/data progress is inconsistent with immutable run bounds')
+    if cursor>=start+target:
+        raise ValueError('Requested optimizer target is already committed; nothing to resume')
+    records=snapshot.get('committed_supplies')
+    if not isinstance(records,list) or not records:
+        raise ValueError('Resume blocked: journal lacks committed supplier provenance')
+    ending=[record for record in records if isinstance(record,dict)
+            and record.get('end_batch_index')==cursor]
+    if len(ending)!=1:
+        raise ValueError('Resume requires exactly one committed supplier record ending at journal cursor')
+    record=ending[0]
+    if (set(record)!={'start_batch_index','end_batch_index','supply'}
+            or type(record.get('start_batch_index')) is not int
+            or record['start_batch_index']<start
+            or record['start_batch_index']>=cursor
+            or record['end_batch_index']-record['start_batch_index']>1000):
+        raise ValueError('Committed supplier range does not identify one bounded preceding window')
+    supply=record['supply']
+    if not isinstance(supply,dict) or set(supply)!=_SUPPLY_KEYS:
+        raise ValueError('Committed supplier locator has an unexpected schema')
+    for key in _SUPPLY_KEYS:
+        if not isinstance(supply[key],str) or not supply[key]:
+            raise ValueError('Committed supplier locator has an invalid '+key)
+    for key in ('manifest_sha256','acquisition_sha256'):
+        if len(supply[key])!=64 or any(c not in '0123456789abcdef' for c in supply[key]):
+            raise ValueError('Committed supplier locator has invalid '+key)
+    return cursor,record
+
+
+def _verify_committed_supply(record, *, supplier_root, initial_root, initial_cursor):
+    """Verify exact previous-window artifact ownership and pinned JSON hashes."""
+    from tiny_staged_manifest import load_pinned_json
+    supply=record['supply']
+    root=Path(supply['root'])
+    if root.is_symlink(): raise ValueError('Committed supplier root cannot be a symlink')
+    root=root.resolve(strict=True)
+    if root!=initial_root:
+        if root.parent!=supplier_root or not root.name.startswith('window-'):
+            raise ValueError('Committed supplier root escaped exact run-owned supplier root')
+    artifacts=[]
+    for path_key,sha_key in (('manifest_path','manifest_sha256'),('acquisition_path','acquisition_sha256')):
+        candidate=Path(supply[path_key])
+        if candidate.is_symlink(): raise ValueError('Committed supplier artifact cannot be symlink')
+        path=candidate.resolve(strict=True); path.relative_to(root)
+        if not path.is_file(): raise ValueError('Committed supplier artifact must be regular')
+        artifacts.append(load_pinned_json(path,supply[sha_key],root))
+    manifest,acquisition=artifacts
+    start=record['start_batch_index']; end=record['end_batch_index']
+    if manifest.get('start_update')!=start or manifest.get('prepared_updates')!=end-start:
+        raise ValueError('Committed manifest range differs from journal range')
+    native=Path(supply['native_data_root'])
+    if native.is_symlink(): raise ValueError('Committed native data root cannot be symlink')
+    native=native.resolve(strict=True)
+    if native.parent!=root or native.name!='native_data':
+        raise ValueError('Committed native data root is not the exact window native_data child')
+    if acquisition.get('native_data_root')!=str(native):
+        raise ValueError('Committed acquisition receipt names another native data root')
+    for marker in ('Undistorted_SfM','phoenix'):
+        if (native/marker).is_symlink() or not (native/marker).is_dir():
+            raise ValueError('Committed native window marker is invalid: '+marker)
+    return manifest,acquisition,native
+
+
+def _finalize_production_run(*,journal,args,descriptor,outcomes,initial_updates,
+                             recipe,source_root,supplier_root,started):
+    """Verify the committed joint boundary and publish its truthful run receipt."""
+    state=journal.load()
+    target=args.optimizer_updates
+    start=args.start
+    if (state['next_batch_index']!=start+target
+            or state['cells']['hybrid_native']['updates']!=target
+            or state['model_cursor_origin']!=start
+            or state.get('active_window') is not None
+            or state.get('run_descriptor')!=dict(descriptor)
+            or state['data_checkpoint'] is None):
+        raise ValueError('Run ended without the exact configured optimizer target and data cursor')
+    receipt_path=Path(args.output_dir)/'receipt.json'
+    if receipt_path.exists():raise FileExistsError(receipt_path)
+    receipt={'status':'completed','scope':'Ray production integration using original WindowSupplier and NativeDataWorker actor contracts; Hybrid single cell/joint journal; Ray execution must be performed in qualified environment',
+        'run_id':recipe['run_id'],'start_cursor':start,'next_batch_index':state['next_batch_index'],
+        'model_initial_updates':0,'model_final_updates':state['cells']['hybrid_native']['updates'],
+        'model_updates_this_run':state['cells']['hybrid_native']['updates'],
+        'windows':len(outcomes),'initial_manifest_updates':initial_updates,
+        'initial_window_cursor':[start,start+initial_updates],
+        'subsequent_window_updates':args.window_updates,
+        'journal':str(journal.path),'hybrid_cell':state['cells']['hybrid_native'],
+        'run_identity':args.run_id,'source_bundle_sha256':os.environ.get('HYBRID_BUNDLE_SHA256'),
+        'data_endpoint':state['data_checkpoint'],'source_root':str(source_root),
+        'supplier_input_root':str(args.supplier_owned_root),'supplier_output_root':str(supplier_root),
+        'ray_address':args.ray_address,'elapsed_seconds':time.monotonic()-started,
+        'fixture_only':False,'ray_actually_executed':True}
+    receipt_path.write_text(json.dumps(receipt,indent=2)+'\n')
+    print(json.dumps(receipt,indent=2))
+    return receipt
+
+
+def run(args):
+    """Create the original actors, one Hybrid cell worker, and joint journal.
+
+    Qualified data paths and source roots are supplied by the caller. This does
+    not alter original modules/data or use the old LG model/checkpoint as Hybrid
+    state. Supplier acquisition still uses the exact original implementation.
+    """
+    support=Path(args.support_root).resolve()
+    source_root=Path(args.source_root).resolve()
+    raw_source_outputs=Path(args.supplier_owned_root)
+    if raw_source_outputs.is_symlink():
+        raise ValueError('Explicit original supplier input root cannot be a symlink')
+    source_outputs=raw_source_outputs.resolve(strict=True)
+    if not source_outputs.is_dir():
+        raise FileNotFoundError('Explicit original supplier input root must be a directory')
+    source_snapshot=Path(args.source_snapshot).resolve()
+    if support!=source_snapshot/'scripts':
+        raise ValueError('--support-root must be exactly --source-snapshot/scripts')
+    if (args.start!=90523
+            or not isinstance(getattr(args,'run_id',None),str)
+            or not args.run_id.startswith('hybrid-')):
+        raise ValueError('Production requires an explicit Hybrid run ID beginning at preserved data cursor 90523')
+    if getattr(args,'resume',False):
+        raise ValueError('Production boundary resume is not implemented; start a unique fresh run without --resume')
+    resuming=False
+    args_output=Path(args.output_dir or args.model_output_dir.parent/'hybrid-run-output')
+    out=args_output.resolve()
+    raw_journal=Path(args.journal_dir).absolute()
+    raw_model=Path(args.model_output_dir).absolute()
+    if raw_model!=raw_journal/'models':
+        raise ValueError('--model-output-dir must be exactly the journal-owned models/ subdirectory')
+    journal_root=raw_journal.resolve()
+    model_root=journal_root/'models'
+    if resuming:
+        if not (journal_root.is_dir() and model_root.is_dir() and out.is_dir()):
+            raise FileNotFoundError('Resume requires the existing run journal, model store, and output directory')
+        if raw_journal.is_symlink() or raw_model.is_symlink() or out.is_symlink():
+            raise ValueError('Resume output, journal, and model roots cannot be symlinks')
+    elif (raw_journal.is_symlink() or raw_model.is_symlink() or out.exists() or journal_root.exists()):
+        raise FileExistsError('Refusing to reuse existing production output/journal paths')
+    for label,path in (('output',out),('journal',journal_root)):
+        if args.run_id not in path.parts:
+            raise ValueError(f'Resumed {label} path must retain the exact run ID')
+    if type(args.optimizer_updates) is not int or not 1<=args.optimizer_updates<=250000-args.start:
+        raise ValueError('Optimizer target must fit within the remaining native data range')
+    if type(args.maximum_updates) is not int or args.maximum_updates<=args.start or args.maximum_updates>250000:
+        raise ValueError('Fresh production requires a strict absolute cursor ceiling within the native schedule')
+    cursor_cap=args.maximum_updates
+    if args.start+args.optimizer_updates!=cursor_cap:
+        raise ValueError('Fresh production cursor ceiling must equal start cursor plus exact optimizer target')
+    checkpoint_path=Path(args.initial_data_checkpoint).resolve(strict=True)
+    checkpoint_sha='5e883c41136b0d2e835ec1341d815a2c404ef09bfbe03b1103973a2a0f16ad81'
+    if not resuming and _sha(checkpoint_path)!=checkpoint_sha:
+        raise ValueError('Pinned original progress-90523 data checkpoint SHA-256 mismatch')
+    from hybrid_resume_descriptor import validate_descriptor
+    descriptor_path=journal_root/'run-descriptor.json'
+    supplier_parent=Path(args.supplier_output_root).resolve(strict=True)
+    if Path(args.supplier_output_root).is_symlink() or not supplier_parent.is_dir():
+        raise ValueError('Dedicated supplier output parent must be a nonsymlink directory')
+    if source_outputs.is_symlink() or not source_outputs.is_dir():
+        raise FileNotFoundError('Explicit original supplier input root must be a nonsymlink directory')
+    if supplier_parent==source_outputs or supplier_parent.is_relative_to(source_outputs):
+        raise ValueError('Dedicated supplier output parent must be outside original input/results root')
+    if source_outputs==supplier_parent or source_outputs.is_relative_to(supplier_parent):
+        raise ValueError('Original supplier input root cannot be nested beneath the supplier output parent')
+    if resuming:
+        if descriptor_path.is_symlink() or not descriptor_path.is_file():
+            raise FileNotFoundError('Resume requires a regular immutable run descriptor')
+        persisted=json.loads(descriptor_path.read_text(encoding='utf-8'))
+        descriptor_body={k:v for k,v in persisted.items() if k!='descriptor_sha256'}
+        if (persisted.get('run_id')!=args.run_id
+                or persisted.get('optimizer_updates_target')!=args.optimizer_updates
+                or persisted.get('model_cursor_origin')!=args.start
+                or persisted.get('data_cursor_ceiling')!=cursor_cap
+                or persisted.get('window_updates')!=args.window_updates
+                or persisted.get('source_snapshot')!=str(source_snapshot)
+                or persisted.get('native_root')!=str(Path(args.native_root).resolve())
+                or persisted.get('metadata_root')!=str(Path(args.metadata_root).resolve())
+                or persisted.get('supplier_input_root')!=str(source_outputs)):
+            raise ValueError('Resume request differs from immutable descriptor identity')
+        supplier_parent=Path(args.supplier_output_root).resolve(strict=True)
+        if Path(args.supplier_output_root).is_symlink() or not supplier_parent.is_dir():
+            raise ValueError('Dedicated supplier output parent must be a nonsymlink directory')
+        supplier_root=Path(persisted['supplier_root'])
+        validated=validate_descriptor(descriptor_path,expected=descriptor_body,
+            source_root=source_snapshot,runtime_file=args.xfeat,
+            initial_manifest=args.initial_manifest,initial_acquisition=args.initial_acquisition,
+            initial_checkpoint=checkpoint_path,supplier_input_root=source_outputs,
+            supplier_output_parent=supplier_parent)
+        if dict(validated)!=persisted:
+            raise ValueError('Validated immutable run descriptor differs from persisted bytes')
+    else:
+        supplier_root=supplier_parent/('hybrid-window-supply-'+uuid.uuid4().hex)
+    if resuming:
+        snapshot=json.loads((journal_root/'journal.json').read_text(encoding='utf-8'))
+        resume_cursor,resume_record=_committed_boundary(snapshot,persisted,start=args.start,
+            cursor_cap=cursor_cap,target=args.optimizer_updates)
+    sys.path[:0]=[str(ROOT),str(support),str(source_root)]
+    import ray
+    import torch
+    import wandb
+    if (args.device not in ('cuda','cuda:0') or not torch.cuda.is_available()
+            or torch.cuda.device_count()!=1):
+        raise ValueError('One-GPU production route requires exactly one CUDA device visible to the Hybrid worker')
+    torch.cuda.set_device(0)
+    wandb.log=lambda *unused_args,**unused_kwargs:None
+
+    from hybrid_lg_training_window_journal import TrainingWindowJournal
+    TrainingWindowJournal=_training_window_journal_class()
+    from shared_window_controller import SharedTrainingController
+    from shared_window_plan import canonical_sha
+    from shared_window_native_data import DATA_PROTOCOL
+    from shared_window_data_worker import RayDataProxy,TorchCheckpointStore
+    from hybrid_native_data_worker import ray_hybrid_data_actor_class
+    from hybrid_model import HybridTiny,HybridContext
+    from hybrid_native_runtime import HybridNativeRuntime,load_checkpoint
+    from tiny_official_model import training_model_class
+    from shared_window_native_tiny import native_rung_class
+    from romatch.losses.robust_loss_tiny_roma import RobustLosses
+    from vendor.xfeat.model import XFeatModel
+    from hybrid_window_orchestrator import run_original_ray_windows
+    from tiny_staged_manifest import load_pinned_json,verify_acquired_files
+    from shared_window_source import verify_owned_modules
+    from ray_cv_shared_long import WindowSupplier
+    import ray_cv_shared_long as original
+    window_module=original
+
+    args_output=Path(args.output_dir or args.model_output_dir.parent/'hybrid-run-output')
+    out=args_output.resolve()
+    raw_source_outputs=Path(args.supplier_owned_root)
+    if raw_source_outputs.is_symlink():
+        raise ValueError('Explicit original supplier input root cannot be a symlink')
+    source_outputs=raw_source_outputs.resolve(strict=True)
+    if not source_outputs.is_dir():
+        raise FileNotFoundError('Explicit original supplier input root must be a directory')
+    raw_journal=Path(args.journal_dir).absolute()
+    raw_model=Path(args.model_output_dir).absolute()
+    if raw_model!=raw_journal/'models':
+        raise ValueError('--model-output-dir must be exactly the journal-owned models/ subdirectory')
+    journal_root=raw_journal.resolve()
+    model_root=journal_root/'models'
+    resuming=bool(getattr(args,'resume',False))
+    if resuming:
+        if raw_journal.is_symlink() or raw_model.is_symlink() or out.is_symlink():
+            raise ValueError('Resume output, journal, and model roots cannot be symlinks')
+        if not (journal_root.is_dir() and model_root.is_dir() and out.is_dir()):
+            raise FileNotFoundError('Resume requires the existing run journal, model store, and output directory')
+        for label,path in (('output',out),('journal',journal_root)):
+            if args.run_id not in path.parts:
+                raise ValueError(f'Resumed {label} path must retain the exact run ID')
+    elif (raw_journal.is_symlink() or raw_model.is_symlink()
+            or out.exists() or journal_root.exists()):
+        raise FileExistsError('Refusing to reuse existing production output/journal paths')
+    for label,path in (('output',out),('journal',journal_root)):
+        if args.run_id not in path.parts:
+            raise ValueError(f'Run-specific {label} path must include the unique run ID component')
+    if not 90523<=args.start<250000:
+        raise ValueError('Hybrid data cursor must be within the native 250000-update schedule')
+    if type(args.optimizer_updates) is not int or not 1<=args.optimizer_updates<=250000-args.start:
+        raise ValueError('Fresh Hybrid optimizer target must fit within the remaining native data range')
+    if type(args.maximum_updates) is not int or args.maximum_updates<=args.start or args.maximum_updates>250000:
+        raise ValueError('Fresh production requires a strict absolute cursor ceiling within the native schedule')
+    cursor_cap=args.maximum_updates
+    if args.start+args.optimizer_updates!=cursor_cap:
+        raise ValueError('Fresh production cursor ceiling must equal start cursor plus exact optimizer target')
+    if args.windows<0 or args.window_updates<1 or args.window_updates>1000:
+        raise ValueError('Window cap must be nonnegative; supplier windows are bounded to 1..1000')
+    initial_sha=args.initial_manifest_sha256
+    raw_initial_manifest=Path(args.initial_manifest)
+    raw_initial_acquisition=Path(args.initial_acquisition)
+    raw_source_outputs=Path(args.supplier_owned_root)
+    if (raw_source_outputs.is_symlink() or raw_initial_manifest.is_symlink()
+            or raw_initial_acquisition.is_symlink()):
+        raise ValueError('Initial producer source artifacts must not be symlinks')
+    initial_manifest_path=raw_initial_manifest.resolve(strict=True)
+    source_outputs=raw_source_outputs.resolve(strict=True)
+    if not source_outputs.is_dir():
+        raise ValueError('Initial producer source root must be a directory')
+    initial_root=initial_manifest_path.parent.resolve(strict=True)
+    if initial_root==source_outputs or not initial_root.is_relative_to(source_outputs):
+        raise ValueError('Initial producer window must be nested beneath the declared read-only supplier source root')
+    initial_acquisition_path=raw_initial_acquisition.resolve(strict=True)
+    if initial_acquisition_path.parent!=initial_root:
+        raise ValueError('Initial acquisition receipt must be colocated with the exact initial manifest')
+    if len(args.initial_manifest_sha256)!=64 or _sha(initial_manifest_path)!=args.initial_manifest_sha256:
+        raise ValueError('Pinned initial manifest artifact SHA-256 mismatch')
+    if len(args.initial_acquisition_sha256)!=64 or _sha(initial_acquisition_path)!=args.initial_acquisition_sha256:
+        raise ValueError('Pinned initial acquisition artifact SHA-256 mismatch')
+    initial_manifest=_json(initial_manifest_path,args.initial_manifest_sha256)
+    initial_acquisition=_json(initial_acquisition_path,args.initial_acquisition_sha256)
+    if initial_acquisition.get('native_data_root')!=str(initial_root/'native_data'):
+        raise ValueError('Initial acquisition receipt must name the exact initial native_data child')
+    initial_native_root=(initial_root/'native_data').resolve(strict=True)
+    for marker in ('Undistorted_SfM','phoenix'):
+        if (initial_native_root/marker).is_symlink() or not (initial_native_root/marker).is_dir():
+            raise ValueError('Initial acquired native marker is invalid: '+marker)
+    raw_initial_checkpoint=Path(args.initial_data_checkpoint)
+    if raw_initial_checkpoint.is_symlink():
+        raise ValueError('Initial producer checkpoint cannot be a symlink')
+    if args.start!=90523:
+        raise ValueError('Hybrid model lineage origin must remain the preserved initial cursor 90523')
+    checkpoint_path=raw_initial_checkpoint.resolve(strict=True)
+    checkpoint_sha='5e883c41136b0d2e835ec1341d815a2c404ef09bfbe03b1103973a2a0f16ad81'
+    if not resuming and _sha(checkpoint_path)!=checkpoint_sha:
+        raise ValueError('Pinned original progress-90523 data checkpoint SHA-256 mismatch')
+    if resuming and not (checkpoint_path.is_file() and not checkpoint_path.is_symlink()):
+        raise FileNotFoundError('Resume requires the supplied original checkpoint artifact for provenance validation')
+    if (not args.initial_data_source_commit or len(args.initial_data_source_commit)!=40
+            or not args.initial_data_recipe_sha256 or len(args.initial_data_recipe_sha256)!=64):
+        raise ValueError('Original checkpoint source commit and recipe SHA-256 are required for envelope validation')
+    checkpoint_reference={'path':str(checkpoint_path),'sha256':checkpoint_sha,
+                          'bytes':checkpoint_path.stat().st_size}
+    old_data_store=TorchCheckpointStore(checkpoint_path.parent,
+        source_commit=args.initial_data_source_commit,recipe_sha256=args.initial_data_recipe_sha256,
+        max_total_bytes=max(checkpoint_path.stat().st_size,32*2**20),
+        max_checkpoint_bytes=max(checkpoint_path.stat().st_size,32*2**20),min_free_bytes=1)
+    saved_data_state=(old_data_store.load(checkpoint_reference,owner='data_stream',kind='data',progress=90523)
+                      if not resuming else None)
+    if not resuming:
+        if (saved_data_state.get('schema')!='shared-author-decoder-state-v1'
+                or saved_data_state.get('next_batch_index')!=90523
+                or saved_data_state.get('pool_identity_sha256')!=canonical_sha(initial_manifest['pool_order_and_identity'])
+                or saved_data_state.get('protocol_sha256')!=canonical_sha(DATA_PROTOCOL)):
+            raise ValueError('Original saved data state does not bind the initial manifest/protocol/cursor')
+    pool_identity=initial_manifest.get('pool_order_and_identity')
+    if not isinstance(pool_identity,list) or len(pool_identity)!=338:
+        raise ValueError('Initial manifest must carry the original ordered 338-pool identity list')
+    active_root=Path(args.native_root).resolve()
+    for marker in ('prep_scene_info','Undistorted_SfM','phoenix'):
+        if not (active_root/marker).is_dir():
+            raise FileNotFoundError('Qualified native root is missing '+marker)
+    metadata_path=Path(args.metadata_root).resolve(strict=True)
+    native_metadata=active_root/'prep_scene_info'
+    if native_metadata.resolve(strict=True)!=metadata_path:
+        raise ValueError('Explicit metadata root differs from qualified native-root metadata link')
+    metadata=json.loads(Path(args.metadata_hashes).read_text())
+    if not isinstance(metadata,dict) or not metadata:
+        raise ValueError('Metadata hash inventory must be a nonempty mapping')
+    present={entry.name for entry in metadata_path.iterdir() if entry.is_file()}
+    if present!=set(metadata):
+        raise ValueError('Metadata inventory must cover exactly the original metadata directory regular files')
+    for name,digest in metadata.items():
+        path=metadata_path/name
+        if (not isinstance(name,str) or Path(name).name!=name or path.is_symlink()
+                or not isinstance(digest,str) or len(digest)!=64
+                or _sha(path)!=digest):
+            raise ValueError('Unsafe metadata inventory or exact file SHA-256 mismatch: '+str(name))
+    commit=args.commit
+    if not commit or len(commit)!=40:
+        raise ValueError('Exact original source commit required')
+    config_keys={'repo','source_commit','recipe_sha256','native_root','manifest','manifest_sha256',
+        'metadata_hashes','checkpoint_root','start_batch_index','saved_data_state','max_host_tensor_bytes',
+        'max_batch_tensor_bytes','max_host_rss_bytes','min_shared_free_bytes','max_wall_seconds',
+        'generation','expected_input_sha256'}
+    if resuming:
+        # Existing run-owned paths are retained; no mkdir or overwrite.
+        pass
+    else:
+        out.mkdir(parents=True)
+        journal_root.mkdir(parents=True)
+        model_root.mkdir()
+        (journal_root/'data-state').mkdir()
+    ray.init(address=args.ray_address,ignore_reinit_error=False,log_to_driver=False)
+    supplier_actor=None;producer_actor=None;workers=[]
+    started=time.monotonic()
+    try:
+        def verify(acquisition,next_manifest,digest,owned_root):
+            owned_root=Path(owned_root).resolve(strict=True)
+            acquisition_root=Path(acquisition['native_data_root']).resolve(strict=True)
+            if acquisition_root.parent!=owned_root or acquisition_root.name!='native_data':
+                raise ValueError('Acquired native root must be the exact native_data child of its owned window')
+            native_data=Path(verify_acquired_files(
+                acquisition,next_manifest,digest,owned_root,lambda:None)).resolve(strict=True)
+            if native_data!=acquisition_root:
+                raise ValueError('Verified native root differs from acquisition receipt')
+            for marker in ('Undistorted_SfM','phoenix'):
+                path=native_data/marker
+                if path.is_symlink() or not path.is_dir():raise ValueError('Verified window marker must be a direct directory: '+marker)
+            return native_data
+        if resuming:
+            supplier_parent=Path(args.supplier_output_root).resolve(strict=True)
+            if Path(args.supplier_output_root).is_symlink() or not supplier_parent.is_dir():
+                raise ValueError('Dedicated supplier output parent must be a nonsymlink directory')
+            if supplier_root.parent!=supplier_parent or not supplier_root.name.startswith('hybrid-window-supply-'):
+                raise ValueError('Descriptor supplier root must be the exact unique child of the declared output parent')
+        else:
+            supplier_root=supplier_parent/('hybrid-window-supply-'+uuid.uuid4().hex)
+        if resuming:
+            if not supplier_root.is_dir() or supplier_root.is_symlink():
+                raise FileNotFoundError('Resume requires the exact existing supplier root')
+        elif supplier_root.exists():
+            raise FileExistsError('Unique supplier run directory already exists')
+        if not resuming:
+            supplier_root.mkdir()
+        if supplier_root.resolve().parent!=supplier_parent:
+            raise ValueError('Supplier output escaped its dedicated output parent')
+        original.RESULTS=source_outputs
+        window_module.RESULTS=source_outputs
+        original.G2L=source_root
+        window_module.G2L=source_root
+        for name,value in getattr(args,'supplier_path_overrides',{}).items():
+            if not hasattr(original,name):raise ValueError('Unknown original supplier path constant '+name)
+            setattr(original,name,Path(value).resolve())
+        if not all(hasattr(args,name) for name in ('supplier_full_result','supplier_full_sha256',
+                'supplier_base_result','supplier_base_sha256','supplier_owned_root')):
+            raise ValueError('Original supplier requires explicit full/base result artifacts and their pinned hashes')
+        original.FULL_RESULT=Path(args.supplier_full_result).resolve()
+        original.BASE_RESULT=Path(args.supplier_base_result).resolve()
+        original.FULL_SHA=args.supplier_full_sha256
+        original.BASE_SHA=args.supplier_base_sha256
+        if original.FULL_RESULT.is_symlink() or not original.FULL_RESULT.is_file():raise ValueError('Supplier full result must be a regular owned artifact')
+        if original.BASE_RESULT.is_symlink() or not original.BASE_RESULT.is_file():raise ValueError('Supplier base result must be a regular owned artifact')
+        original.FULL_RESULT.resolve().relative_to(source_outputs)
+        original.BASE_RESULT.resolve().relative_to(source_outputs)
+        if supplier_root.resolve().parent!=supplier_parent:
+            raise ValueError('Supplier output escaped its dedicated output parent')
+        original.INTERRUPTED_SUPPLIES=()
+        for module_name in ('tiny_full_content','audit_tiny_depth_complete_archive'):
+            module=__import__(module_name)
+            if hasattr(module,'RESULTS'):module.RESULTS=source_outputs
+            if hasattr(module,'RUN'):module.RUN=source_outputs
+        producer_cls=ray_hybrid_data_actor_class()
+        actor_python=Path(args.actor_python).resolve()
+        isolated_site=Path(args.isolated_site_packages).resolve()
+        if (not actor_python.is_file() or not os.access(actor_python,os.X_OK) or actor_python.is_symlink()
+                or not isolated_site.is_dir() or isolated_site.is_symlink()):
+            raise ValueError('Explicit executable actor Python and isolated dependency directory required')
+        actor_paths=[str(isolated_site),str(support),str(source_root),str(Path(args.adapter_root).resolve())]
+        inherited_pythonpath=os.environ.get('PYTHONPATH')
+        if inherited_pythonpath:
+            actor_paths.extend(p for p in inherited_pythonpath.split(os.pathsep) if p)
+        actor_env={'py_executable':str(actor_python),
+            'env_vars':{'PYTHONPATH':os.pathsep.join(dict.fromkeys(actor_paths)),
+                        'PYTHONHASHSEED':'53','CUBLAS_WORKSPACE_CONFIG':':4096:8',
+                        'OMP_NUM_THREADS':'2','HYBRID_RUN_ID':args.run_id}}
+        supplier_actor=ray.remote(num_cpus=1,num_gpus=0,max_restarts=0,
+            runtime_env=actor_env)(WindowSupplier).options(
+                name=args.run_id+'-supplier').remote(
+            str(supplier_root),commit,time.time()+83700,str(metadata_path),
+            initial_manifest['pool_order_and_identity'])
+        producer_start=args.start
+        producer_state=saved_data_state
+        original_root=initial_native_root
+        native_root=out/'native-data';native_root.mkdir()
+        (native_root/'prep_scene_info').symlink_to(metadata_path,target_is_directory=True)
+        for marker in ('Undistorted_SfM','phoenix'):
+            (native_root/marker).symlink_to((original_root/marker).resolve(strict=True),target_is_directory=True)
+        recipe={'schema':'hybrid-native-window-ray-v1','run_id':args.run_id,
+            'data_protocol':DATA_PROTOCOL,'initial_manifest_sha256':initial_sha,
+            'xfeat_sha256':_sha(args.xfeat),'model':'HybridTiny/native tiny_full',
+            'loss':'native RobustLosses'}
+        recipe_sha=canonical_sha(recipe)
+        from hybrid_resume_descriptor import make_descriptor,persist_descriptor,validate_descriptor
+        descriptor_body={'schema':'hybrid-run-descriptor-v1','run_id':args.run_id,
+            'recipe_sha256':recipe_sha,'optimizer_updates_target':args.optimizer_updates,
+            'data_cursor_ceiling':cursor_cap,'model_cursor_origin':args.start,
+            'initial_manifest_sha256':initial_sha,'initial_acquisition_sha256':args.initial_acquisition_sha256,
+            'initial_data_checkpoint_sha256':checkpoint_sha,'pool_identity_sha256':canonical_sha(pool_identity),
+            'protocol_sha256':canonical_sha(DATA_PROTOCOL),'source_commit':commit,
+            'source_snapshot':str(source_snapshot),'native_root':str(active_root),
+            'metadata_root':str(metadata_path),'metadata_inventory_sha256':_sha(args.metadata_hashes),
+            'xfeat_sha256':_sha(args.xfeat),'supplier_input_root':str(source_outputs),
+            'supplier_root':str(supplier_root),'window_updates':args.window_updates}
+        run_descriptor=make_descriptor(descriptor_body)
+        descriptor_path=journal_root/'run-descriptor.json'
+        if resuming:
+            run_descriptor=validate_descriptor(descriptor_path,expected=descriptor_body,
+                source_root=source_snapshot,runtime_file=args.xfeat,
+                initial_manifest=args.initial_manifest,initial_acquisition=args.initial_acquisition,
+                initial_checkpoint=checkpoint_path,supplier_input_root=source_outputs,
+                supplier_output_parent=supplier_parent)
+            if Path(run_descriptor['supplier_root'])!=supplier_root:
+                raise ValueError('Resume must reuse the exact descriptor-bound supplier root')
+        else:
+            persist_descriptor(descriptor_path,run_descriptor)
+        protocol_sha=canonical_sha(DATA_PROTOCOL)
+        pool_sha=canonical_sha(initial_manifest['pool_order_and_identity'])
+        data_root=journal_root/'data-state'
+        data_store=TorchCheckpointStore(data_root,source_commit=commit,recipe_sha256=recipe_sha,
+            max_total_bytes=32*2**20,max_checkpoint_bytes=2**20,min_free_bytes=5*2**30)
+        support_snapshot=source_snapshot
+        if source_snapshot.is_symlink() or not (source_snapshot/'objects.git').is_dir():
+            raise ValueError('Source snapshot must be an owned snapshot containing objects.git and scripts/')
+        verify_owned_modules(source_snapshot,commit,(
+            'shared_window_data_worker.py','shared_window_native_data.py','shared_window_cache.py',
+            'shared_window_rng.py','shared_window_source.py','tiny_staged_manifest.py','shared_window_telemetry.py'))
+        producer_config=dict(repo=str(support_snapshot),source_commit=commit,
+            recipe_sha256=recipe_sha,native_root=str(native_root),manifest=initial_manifest,
+            manifest_sha256=initial_sha,metadata_hashes=metadata,
+            checkpoint_root=str(data_root),start_batch_index=producer_start,
+            saved_data_state=producer_state,
+            max_host_tensor_bytes=512*2**20,max_batch_tensor_bytes=256*2**20,
+            max_host_rss_bytes=4*2**30,min_shared_free_bytes=5*2**30,
+            max_wall_seconds=83700,generation='hybrid',expected_input_sha256={})
+        if set(producer_config)!=config_keys:
+            raise ValueError('Original NativeDataWorker configuration contract changed')
+        producer_actor=producer_cls.options(runtime_env=actor_env,
+            name=args.run_id+'-producer').remote(producer_config)
+        producer=RayDataProxy(producer_actor,deadline=time.monotonic()+83700)
+        if resuming:
+            initial_data_ref_for_journal=None
+            saved_data_state=None
+        else:
+            initial_data_ref=producer._call('save_data','initial')
+            initial_data=data_store.load(initial_data_ref,owner='data_stream',kind='data',progress=args.start)
+            if initial_data.get('next_batch_index')!=args.start:
+                raise ValueError('Initial producer data checkpoint cursor differs from requested start')
+            initial_data_ref_for_journal=initial_data_ref
+
+        # Build the production Hybrid model from the same native Tiny factory and
+        # XFeat weights used by the native path; checkpoint storage is separate.
+        backbone=XFeatModel()
+        backbone.load_state_dict(torch.load(args.xfeat,map_location='cpu',weights_only=True),strict=True)
+        tiny=native_rung_class(training_model_class(Path(args.adapter_root)/'vendor/author/train_tiny_roma_v1_outdoor.py'))(backbone,'tiny_full','unfrozen')
+        tiny.exact_softmax=True
+        model=HybridTiny(tiny,HybridContext()).to(args.device)
+        objective=RobustLosses(ce_weight=.01,local_dist={4:4},depth_interpolation_mode='bilinear',
+            alpha={4:.15,8:.15},c=1e-4,epe_mask_prob_th=.001)
+        initial_updates=initial_manifest.get('prepared_updates')
+        if (initial_manifest.get('start_update')!=args.start
+                or type(initial_updates) is not int or initial_updates!=8):
+            raise ValueError('Fresh Hybrid run requires the exact eight-update initial producer bundle at the requested start cursor')
+        if args.start+initial_updates>cursor_cap:
+            raise ValueError('Initial original manifest exceeds the configured data-cursor ceiling')
+        plan=producer.plan(initial_updates)
+        if len(plan.get('batches',()))!=initial_updates:
+            raise ValueError('Original producer plan does not cover the complete initial manifest')
+        first_batch=plan['batches'][0]
+        identity={'source_manifest_sha256':initial_sha,'data_files_sha256':{},
+            'augmentation_sha256':first_batch['augmentation_sha256'],
+            'window_sha256':initial_sha,'window_end':initial_manifest['start_update']+initial_updates}
+        runtime=HybridNativeRuntime(model,objective,run_id=recipe['run_id'],recipe=recipe)
+        runtime.next_batch=args.start
+        runtime._controller_mode=True
+        runtime.controller_initial_state(identity)
+        runtime.updates=0
+        if runtime.next_batch!=args.start or runtime.updates!=0:
+            raise ValueError('Initial Hybrid checkpoint must pair the requested data cursor with zero optimizer updates')
+        initial_path=model_root/'hybrid-initial.pt'
+        runtime.controller_checkpoint(initial_path)
+        initial_ref={'path':str(initial_path),'sha256':_sha(initial_path),'bytes':initial_path.stat().st_size}
+        def data_loader(reference,progress):
+            return data_store.load(reference,owner='data_stream',kind='data',progress=progress)
+        journal=TrainingWindowJournal(journal_root,recipe_sha,protocol_sha256=protocol_sha,
+            pool_sha256=pool_sha,data_loader=data_loader,
+            cell_specs=[runtime.controller_cell_spec()])
+        journal.initialize({'hybrid_native':initial_ref},initial_data_ref_for_journal,start_batch_index=args.start)
+        journal.bind_run_descriptor(dict(run_descriptor))
+
+        class HybridWorker:
+            gpu_reservation=1
+            def __init__(self):self.runtime=None;self.pending_identity=None
+            def bind_window(self,identity):
+                self.pending_identity=identity
+            def restore(self,states):
+                if set(states)!={'hybrid_native'}:raise ValueError('Hybrid worker owns exactly one cell')
+                row=states['hybrid_native'];state=load_checkpoint(row['checkpoint']['path'])
+                fresh=HybridNativeRuntime(model,objective,run_id=recipe['run_id'],recipe=recipe)
+                fresh.restore_controller_state(state,data_identity=state['data_identity'])
+                if self.pending_identity is None:
+                    raise ValueError('Controller did not bind the active window before restore')
+                fresh.controller_bind_window(self.pending_identity)
+                self.pending_identity=None
+                self.runtime=fresh
+                return ['hybrid_native']
+            def consume(self,identity,batch,cells):
+                if cells!=['hybrid_native'] or self.runtime is None:raise ValueError('Hybrid cell worker not restored')
+                return {'hybrid_native':self.runtime.controller_consume(identity,batch)}
+            def checkpoints(self,cells):
+                if cells!=['hybrid_native'] or self.runtime is None:raise ValueError('Hybrid checkpoint ownership mismatch')
+                index=self.runtime.controller_next_batch()
+                path=model_root/f'hybrid-{index}-{time.time_ns()}.pt'
+                refpath=self.runtime.controller_checkpoint(path)
+                raw=refpath.read_bytes()
+                return {'hybrid_native':{'path':str(refpath),'sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw)}}
+        worker=HybridWorker()
+        groups=[['hybrid_native']]
+        worker_proxies=[worker]
+
+        initial_root=initial_manifest_path.parent.resolve(strict=True)
+        def load_supplier_artifact(path,digest):
+            candidate=Path(path)
+            if candidate.is_symlink():raise ValueError('Supplier manifest/acquisition cannot be symlinks')
+            artifact=candidate.resolve(strict=True)
+            if artifact.is_relative_to(supplier_root):
+                owned=supplier_root
+            elif artifact.is_relative_to(initial_root):
+                owned=source_outputs
+            else:
+                raise ValueError('Supplier manifest/acquisition is outside the initial window and this run output')
+            return load_pinned_json(artifact,digest,owned)
+        manifest_loader=load_supplier_artifact
+        acquisition_loader=load_supplier_artifact
+        def verify_owned(acquisition,next_manifest,digest,owned_window_root):
+            return verify(acquisition,next_manifest,digest,owned_window_root)
+
+        # Instantiate the original NativeDataWorker for the active manifest. Its
+        # actor's switch_window method updates only the run's native marker links.
+        # Existing active manifest was qualified by caller; the original supplier
+        # acquires each subsequent manifest/data bundle.
+        outcomes=run_original_ray_windows(supplier_actor=supplier_actor,
+            producer_actor=producer_actor,ray=ray,journal=journal,
+            worker_proxies=worker_proxies,groups=groups,manifest_loader=manifest_loader,
+            acquisition_loader=acquisition_loader,verify_acquired=verify_owned,
+            start=args.start,window_updates=args.window_updates,
+            windows=None if args.windows==0 else args.windows,
+            total_updates=args.optimizer_updates,
+            initial_manifest_sha=initial_sha,timeout=83700,
+            initial_native_root=str(original_root),data_store=data_store,
+            initial_window_updates=initial_updates,
+            initial_supply={'root':str(initial_acquisition_path.parent),
+                'manifest_path':str(initial_manifest_path),'manifest_sha256':initial_sha,
+                'acquisition_path':str(initial_acquisition_path),
+                'acquisition_sha256':args.initial_acquisition_sha256,
+                'start_update':args.start},
+            supplier_run_root=supplier_root,
+            initial_owned_root=source_outputs,
+            expected_total_updates=args.optimizer_updates)
+        _finalize_production_run(journal=journal,args=args,descriptor=run_descriptor,
+            outcomes=outcomes,initial_updates=initial_updates,recipe=recipe,
+            source_root=source_root,supplier_root=supplier_root,started=started)
+    finally:
+        for actor in workers+[producer_actor,supplier_actor]:
+            if actor is not None:
+                try:ray.kill(actor,no_restart=True)
+                except Exception:pass
+        ray.shutdown()

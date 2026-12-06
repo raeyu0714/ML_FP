@@ -1,0 +1,48 @@
+"""Hybrid-owned extension of the verified original native data actor."""
+from __future__ import annotations
+
+from shared_window_data_worker import NativeDataWorker
+from shared_window_cache import SharedBatchProducer
+
+
+class HybridNativeDataWorker(NativeDataWorker):
+    """Retain the original two-consumer producer contract for Hybrid."""
+    def restore_data_state(self, state, window_sha256):
+        import torch
+        from shared_window_native_data import NativeWindowDecoder
+        from shared_window_rng import IndependentRNG, RNGBackend, rng_digest
+        from shared_window_plan import canonical_sha
+
+        if self.producer.pending or self.references:
+            raise ValueError('Cannot restore while GPU consumers still own inputs')
+        if not isinstance(state, dict) or state.get('schema') != 'shared-author-decoder-state-v1':
+            raise ValueError('Journal data endpoint schema mismatch')
+        current = self.decoder.checkpoint()
+        if state.get('protocol_sha256') != current['protocol_sha256']:
+            raise ValueError('Journal data endpoint protocol differs from active decoder')
+        if state.get('pool_identity_sha256') != canonical_sha(self.decoder.manifest['pool_order_and_identity']):
+            raise ValueError('Journal data endpoint pool identity differs from active decoder')
+        if state.get('rng_sha256') != rng_digest(state.get('rng')):
+            raise ValueError('Journal data endpoint RNG digest mismatch')
+        if type(state.get('next_batch_index')) is not int:
+            raise ValueError('Journal data endpoint cursor is invalid')
+        if window_sha256 != self.decoder.manifest_sha:
+            raise ValueError('Journal data endpoint belongs to another manifest')
+
+        stream = IndependentRNG(RNGBackend(torch=torch, cuda=False), state=state['rng'])
+        restored = NativeWindowDecoder(
+            self.decoder.dataset, self.decoder.manifest, self.decoder.manifest_sha,
+            stream=stream, collate=self.decoder.collate, check=self.check,
+            start_update=state['next_batch_index'], state=state)
+        self.decoder = restored
+        self.producer = SharedBatchProducer(
+            restored,
+            max_host_tensor_bytes=self.config['max_host_tensor_bytes'],
+            max_batch_tensor_bytes=self.config['max_batch_tensor_bytes'])
+        self.references.clear()
+        return self.data_state()
+
+
+def ray_hybrid_data_actor_class():
+    import ray
+    return ray.remote(num_cpus=2, num_gpus=0, max_restarts=0)(HybridNativeDataWorker)
