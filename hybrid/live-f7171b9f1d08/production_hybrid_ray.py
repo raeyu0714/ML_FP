@@ -150,6 +150,20 @@ def _finalize_production_run(*,journal,args,descriptor,outcomes,initial_updates,
 
 
 def run(args):
+    """Single writer for a run, including producer marker links and checkpoints."""
+    import fcntl
+    raw=Path(args.journal_dir).absolute()
+    raw.parent.mkdir(parents=True,exist_ok=True)
+    lock=raw.parent.resolve()/('.'+raw.name+'.hybrid-run.lock')
+    fd=os.open(lock,os.O_CREAT|os.O_RDWR|getattr(os,'O_NOFOLLOW',0),0o600)
+    try:
+        fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        return _run(args)
+    finally:
+        os.close(fd)
+
+
+def _run(args):
     """Create the original actors, one Hybrid cell worker, and joint journal.
 
     Qualified data paths and source roots are supplied by the caller. This does
@@ -553,7 +567,7 @@ def run(args):
                 raise ValueError('Validated journal descriptor mismatch')
             producer_start=settled['next_batch_index']
             producer_state=journal.committed_data_state()
-            model_updates_at_start=producer_start-args.start
+            model_updates_at_start=settled['cells']['hybrid_native']['updates']
             active=settled['active_window']
             if active is not None and active.get('supply') is not None:
                 active_supply=dict(active['supply'],start_update=producer_start)
@@ -570,7 +584,11 @@ def run(args):
                 active_manifest=_json(active_supply['manifest_path'],active_sha)
                 acquired=_json(active_supply['acquisition_path'],active_supply['acquisition_sha256'])
                 owned=Path(active_supply['root']).resolve(strict=True)
-                if owned.parent!=supplier_root or owned.name!=f'window-{producer_start:06d}':
+                if owned==initial_root:
+                    if (producer_start!=args.start or active_sha!=initial_sha
+                            or active_supply['acquisition_sha256']!=args.initial_acquisition_sha256):
+                        raise ValueError('Resume initial supply differs from pinned origin')
+                elif owned.parent!=supplier_root or owned.name!=f'window-{producer_start:06d}':
                     raise ValueError('Resume supply escaped exact run-owned range')
                 original_root=verify(acquired,active_manifest,active_sha,owned)
             if active_manifest['start_update']!=producer_start:
@@ -586,9 +604,15 @@ def run(args):
         for marker in ('Undistorted_SfM','phoenix'):
             link=native_root/marker
             if resuming:
-                if not link.is_symlink(): raise ValueError('Resume marker must remain a run-owned symlink')
-                link.unlink()
-            link.symlink_to((original_root/marker).resolve(strict=True),target_is_directory=True)
+                if link.exists() and not link.is_symlink():
+                    raise ValueError('Resume marker must remain a run-owned symlink')
+                # A crash between unlink/symlink in the original switch is
+                # recoverable. Atomically replace only the run-owned link.
+                staging=native_root/('.'+marker+'-'+uuid.uuid4().hex)
+                staging.symlink_to((original_root/marker).resolve(strict=True),target_is_directory=True)
+                os.replace(staging,link)
+            else:
+                link.symlink_to((original_root/marker).resolve(strict=True),target_is_directory=True)
         support_snapshot=source_snapshot
         if source_snapshot.is_symlink() or not (source_snapshot/'objects.git').is_dir():
             raise ValueError('Source snapshot must be an owned snapshot containing objects.git and scripts/')
@@ -712,6 +736,45 @@ def run(args):
         def verify_owned(acquisition,next_manifest,digest,owned_window_root):
             return verify(acquisition,next_manifest,digest,owned_window_root)
 
+        class LoggedTraining(SharedTrainingController):
+            def after_batch(self,row):
+                # A log is diagnostic, not a durable commit. Resume may replay
+                # an uncommitted row; identify it by invocation and batch index.
+                row=dict(row,invocation=invocation)
+                row['cuda_peak_allocated_bytes']=torch.cuda.max_memory_allocated()
+                row['cuda_peak_reserved_bytes']=torch.cuda.max_memory_reserved()
+                with (out/'training.jsonl').open('a',encoding='utf-8') as handle:
+                    handle.write(json.dumps(row,allow_nan=False)+'\n')
+        invocation=uuid.uuid4().hex
+
+        def on_commit(result):
+            # Match LG retention: retain current + recent generations, never
+            # touch the original LG store or any referenced checkpoint.
+            state=journal.load()
+            if state.get('active_window') is not None:
+                raise ValueError('Cannot reclaim checkpoints during an active transaction')
+            protected={Path(state['cells']['hybrid_native']['checkpoint']['path']),
+                       Path(state['data_checkpoint']['path']),model_root/'hybrid-initial.pt'}
+            if os.environ.get('HYBRID_PRUNE_CHECKPOINTS','1')=='1':
+                for root,prefix in ((model_root,'hybrid-'),(data_root,'data-data_stream-hybrid-')):
+                    paths=[q for q in root.iterdir() if q.is_file() and not q.is_symlink()
+                           and q.name.startswith(prefix) and q.suffix=='.pt']
+                    paths.sort(key=lambda q:q.stat().st_mtime_ns,reverse=True)
+                    for q in paths[2:]:
+                        if q not in protected:
+                            q.unlink()
+            rows=result.get('actual_batch_receipts',[])
+            summary={k:v for k,v in result.items() if k!='actual_batch_receipts'}
+            summary['invocation']=invocation
+            summary['batches']=len(rows)
+            summary['data_wait_seconds']=sum(r['pipeline_cpu_wall_seconds']['data_wait'] for r in rows)
+            summary['worker_wait_seconds']=sum(r['pipeline_cpu_wall_seconds']['workers_wait'] for r in rows)
+            summary['journal_input_binding_seconds']=sum(r['pipeline_cpu_wall_seconds']['input_binding'] for r in rows)
+            with (out/'windows.jsonl').open('a',encoding='utf-8') as handle:
+                handle.write(json.dumps(summary,allow_nan=False)+'\n')
+            print(json.dumps(summary,allow_nan=False),flush=True)
+            return summary
+
         # Instantiate the original NativeDataWorker for the active manifest. Its
         # actor's switch_window method updates only the run's native marker links.
         # Existing active manifest was qualified by caller; the original supplier
@@ -730,7 +793,8 @@ def run(args):
             original_initial_supply_root=initial_root,
             supplier_run_root=supplier_root,
             initial_owned_root=source_outputs,
-            prefetch_batches=1,prefetch_windows=True,
+            prefetch_batches=1,prefetch_windows=True,controller_class=LoggedTraining,
+            window_commit_callback=on_commit,
             expected_total_updates=args.optimizer_updates)
         if journal.load()['next_batch_index']<cursor_cap and args.windows>0:
             print(json.dumps({'status':'paused_at_committed_boundary',

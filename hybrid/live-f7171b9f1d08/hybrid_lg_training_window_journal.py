@@ -23,6 +23,7 @@ class TrainingWindowJournal(WindowJournal):
         if not callable(data_loader): raise ValueError('Durable data checkpoint reader required')
         self.protocol_sha=protocol_sha256; self.pool_sha=pool_sha256; self.data_loader=data_loader
         self._verified_data={}
+        self._verified_supply_artifacts={}
 
     def data_checkpoint(self,ref,progress):
         self.checkpoint(ref)
@@ -135,8 +136,6 @@ class TrainingWindowJournal(WindowJournal):
                     or row['end_batch_index']<=row['start_batch_index']):
                 raise ValueError('Committed supplier provenance cursor chain is corrupt')
             self._validate_supply(row['supply'])
-            if row['supply']['manifest_sha256']!=self._manifest_hash(row['supply']['manifest_path']):
-                raise ValueError('Committed supply manifest identity mismatch')
             previous_end=row['end_batch_index']
         if supplies and previous_end!=value['next_batch_index']:
             raise ValueError('Committed supplier provenance does not reach journal cursor')
@@ -201,9 +200,13 @@ class TrainingWindowJournal(WindowJournal):
             path=candidate.resolve(strict=True)
             path.relative_to(root)
             if not path.is_file(): raise ValueError('Supplier artifact must be a regular file')
-            with path.open('rb') as handle:
-                digest=hashlib.file_digest(handle,'sha256').hexdigest()
-            if digest!=supply[sha_key]: raise ValueError('Supplier artifact SHA mismatch')
+            stat=path.stat()
+            signature=(stat.st_dev,stat.st_ino,stat.st_size,stat.st_mtime_ns,stat.st_ctime_ns,supply[sha_key])
+            if self._verified_supply_artifacts.get(str(path))!=signature:
+                with path.open('rb') as handle:
+                    digest=hashlib.file_digest(handle,'sha256').hexdigest()
+                if digest!=supply[sha_key]: raise ValueError('Supplier artifact SHA mismatch')
+                self._verified_supply_artifacts[str(path)]=signature
         native=Path(supply['native_data_root'])
         if native.is_symlink() or not native.resolve(strict=True).is_dir():
             raise ValueError('Native data root must be an existing nonsymlink directory')

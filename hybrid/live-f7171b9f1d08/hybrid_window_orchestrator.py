@@ -128,7 +128,8 @@ def run_original_ray_windows(*, supplier_actor, producer_actor, ray, journal,
                              data_store=None, initial_window_updates=None,
                              initial_supply=None, total_updates=None, initial_cursor=None,
                              supplier_run_root=None, initial_owned_root=None, expected_total_updates=None,
-                             original_initial_supply_root=None, prefetch_batches=0, prefetch_windows=False):
+                             original_initial_supply_root=None, prefetch_batches=0, prefetch_windows=False,
+                             window_commit_callback=None):
     """Run the original Ray supplier/producer lifecycle with the joint controller.
 
     This is production orchestration glue, not a fixture sampler. Callers own the
@@ -150,6 +151,7 @@ def run_original_ray_windows(*, supplier_actor, producer_actor, ray, journal,
         initial_owned_root=initial_owned_root,expected_total_updates=expected_total_updates)
     coordinator.journal=journal
     coordinator.prefetch_windows=prefetch_windows
+    coordinator.window_commit_callback=window_commit_callback
     if initial_supply is not None:
         coordinator.current=initial_supply
         coordinator.active_supply=initial_supply['root']
@@ -193,6 +195,7 @@ class HybridWindowOrchestrator:
         self.native_roots={}
         self.completed_updates=0
         self.prefetch_windows=False
+        self.window_commit_callback=None
 
     def acquire(self,start,updates):
         supply=self.supplier.acquire(start,updates)
@@ -393,7 +396,8 @@ class HybridWindowOrchestrator:
             result=self.controller_factory(self.producer).run_window(plan)
             if result.get('next_batch_index')!=self.cursor+count:
                 raise ValueError('Controller cursor differs from committed window length')
-            self.cursor=result['next_batch_index']; outcomes.append(result); completed+=count
+            self.cursor=result['next_batch_index']; completed+=count
+            outcomes.append(self.window_commit_callback(result) if self.window_commit_callback is not None else result)
             if ((windows is not None and len(outcomes)>=windows)
                     or (total_updates is not None and completed>=total_updates)):
                 break
