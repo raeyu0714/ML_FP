@@ -1,3 +1,14 @@
+# Hybrid runtime optimization and resume
+
+The latest revision restores one-batch CPU/GPU overlap and next-window supplier lookahead using the original offline LG/Tiny supplier. The full supplier window length now uses the requested `window_updates`, not the initial eight-update bundle. No source data or LG weights are modified.
+
+- `HYBRID_PAIR_MICROBATCH=1|2|4|8` sets physical pairs per forward/backward; effective batch remains eight. Default 1 preserves the legacy recipe. Start with 2 or 4 after measuring GPU peak memory. Values >1 create a distinct recipe and cannot be substituted on resume; loss reduction and normalization may differ. No AMP/TF32 changes.
+- Production `resume=True` / `--resume` (through the existing launcher) is wired to the immutable run descriptor, journal model/optimizer/RNG and data endpoint. It reuses the exact active supply/plan if interrupted mid-window and skips a durably committed cell during replay. A completed prefetched window may be reused; an incomplete staging directory is rejected rather than silently deleted or resampled. Use the same run ID, original inputs, output directories, optimizer target and microbatch. Never launch two drivers against the same run.
+- A positive window cap pauses at a committed boundary without writing a false completed receipt.
+- This revision is a source-level implementation; qualified Ray/CUDA end-to-end execution and restart qualification are still required before claiming production readiness. Earlier fixture results below describe the previous implementation, not validation of this revision.
+
+---
+
 # Hybrid direct integration with retained LG producer
 
 Isolated implementation at `/home/raeyu/agent/hybrid-lg-direct-integration`. The original producer/source tree and the separate adapter worktree were not edited. The copied Hybrid model/context/runtime uses independent `hybrid-*` run identity and no-overwrite checkpoint schema; it does not import or resume an LG checkpoint.

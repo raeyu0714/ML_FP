@@ -108,6 +108,9 @@ class HybridNativeRuntime:
         self.recipe = copy.deepcopy(recipe)
         self.recipe.update(schema=SCHEMA, run_id=run_id)
         self.recipe_sha256 = canonical_sha(self.recipe)
+        self.microbatch = self.recipe.get('pair_microbatch', 1)
+        if type(self.microbatch) is not int or self.microbatch not in (1, 2, 4, 8):
+            raise ValueError('pair_microbatch must be 1, 2, 4 or 8')
         self.optimizer = torch.optim.AdamW([
             {'params': model.tiny.parameters(), 'lr': lr_tiny},
             {'params': model.context.parameters(), 'lr': lr_context}],
@@ -205,23 +208,29 @@ class HybridNativeRuntime:
         self.model.tiny.xfeat[0].eval()
         self.optimizer.zero_grad(set_to_none=True)
         losses = []
-        for index in range(8):
-            pair = {k: (v[index:index + 1] if torch.is_tensor(v) and v.ndim > 0 and v.shape[0] == 8 else v)
-                    for k, v in batch.items()}
+        for index in range(0, 8, self.microbatch):
+            stop = index + self.microbatch
+            pair = {k: (v[index:stop] if torch.is_tensor(v) and v.ndim > 0 and v.shape[0] == 8
+                        else v[index:stop] if isinstance(v, (list, tuple)) and len(v) == 8
+                        else v) for k, v in batch.items()}
             output, _ = forward(self.model.tiny,self.model.context,pair['im_A'],pair['im_B'])
-            loss = self.objective(output, pair) / 8
-            if not bool(torch.isfinite(loss)):
-                raise ValueError('Nonfinite Hybrid objective')
+            loss = self.objective(output, pair) * (self.microbatch / 8)
             loss.backward()
-            losses.append(float(loss.detach()))
+            losses.append(loss.detach())
             del output, loss, pair
+        # Do not synchronize the host twice per pair. Reject nonfinite loss or
+        # gradients before the single optimizer update for the effective batch.
+        total_loss = torch.stack(losses).sum()
+        if not bool(torch.isfinite(total_loss)):
+            raise ValueError('Nonfinite Hybrid objective')
         grad = clip_grad_norm_(list(self.model.parameters()), 1., error_if_nonfinite=True)
         self.optimizer.step()
         self.updates += 1
         self.next_batch += 1
-        return dict(loss=sum(losses), optimizer_updates=1,
+        return dict(loss=float(total_loss), optimizer_updates=1,
                     grad_norm=float(grad), batch_index=identity['batch_index'],
-                    next_batch=self.next_batch, physical_batch=8, pair_microbatch=1)
+                    next_batch=self.next_batch, physical_batch=self.microbatch,
+                    effective_batch=8, pair_microbatch=self.microbatch)
 
     def state_dict(self):
         if self.data_identity is None:

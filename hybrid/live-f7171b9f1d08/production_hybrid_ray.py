@@ -117,7 +117,7 @@ def _verify_committed_supply(record, *, supplier_root, initial_root, initial_cur
 
 
 def _finalize_production_run(*,journal,args,descriptor,outcomes,initial_updates,
-                             recipe,source_root,supplier_root,started):
+                             recipe,source_root,supplier_root,started,model_initial_updates=0):
     """Verify the committed joint boundary and publish its truthful run receipt."""
     state=journal.load()
     target=args.optimizer_updates
@@ -133,8 +133,8 @@ def _finalize_production_run(*,journal,args,descriptor,outcomes,initial_updates,
     if receipt_path.exists():raise FileExistsError(receipt_path)
     receipt={'status':'completed','scope':'Ray production integration using original WindowSupplier and NativeDataWorker actor contracts; Hybrid single cell/joint journal; Ray execution must be performed in qualified environment',
         'run_id':recipe['run_id'],'start_cursor':start,'next_batch_index':state['next_batch_index'],
-        'model_initial_updates':0,'model_final_updates':state['cells']['hybrid_native']['updates'],
-        'model_updates_this_run':state['cells']['hybrid_native']['updates'],
+        'model_initial_updates':model_initial_updates,'model_final_updates':state['cells']['hybrid_native']['updates'],
+        'model_updates_this_run':state['cells']['hybrid_native']['updates']-model_initial_updates,
         'windows':len(outcomes),'initial_manifest_updates':initial_updates,
         'initial_window_cursor':[start,start+initial_updates],
         'subsequent_window_updates':args.window_updates,
@@ -171,9 +171,12 @@ def run(args):
             or not isinstance(getattr(args,'run_id',None),str)
             or not args.run_id.startswith('hybrid-')):
         raise ValueError('Production requires an explicit Hybrid run ID beginning at preserved data cursor 90523')
-    if getattr(args,'resume',False):
-        raise ValueError('Production boundary resume is not implemented; start a unique fresh run without --resume')
-    resuming=False
+    resuming=bool(getattr(args,'resume',False))
+    # Microbatch changes the loss reduction/BN execution; it is pinned in the
+    # recipe. Legacy step-1 runs keep exactly the old recipe hash.
+    microbatch=int(getattr(args,'pair_microbatch',None) or os.environ.get('HYBRID_PAIR_MICROBATCH','1'))
+    if microbatch not in (1,2,4,8):
+        raise ValueError('HYBRID_PAIR_MICROBATCH must be 1, 2, 4 or 8')
     args_output=Path(args.output_dir or args.model_output_dir.parent/'hybrid-run-output')
     out=args_output.resolve()
     raw_journal=Path(args.journal_dir).absolute()
@@ -244,8 +247,12 @@ def run(args):
         supplier_root=supplier_parent/('hybrid-window-supply-'+uuid.uuid4().hex)
     if resuming:
         snapshot=json.loads((journal_root/'journal.json').read_text(encoding='utf-8'))
-        resume_cursor,resume_record=_committed_boundary(snapshot,persisted,start=args.start,
-            cursor_cap=cursor_cap,target=args.optimizer_updates)
+        # The journal is fully validated after its original checkpoint store
+        # is opened below. Do not trust the unverified JSON to restore weights.
+        resume_cursor=snapshot.get('next_batch_index')
+        if (type(resume_cursor) is not int or not args.start<=resume_cursor<cursor_cap
+                or snapshot.get('run_descriptor')!=persisted):
+            raise ValueError('Resume journal cursor/descriptor mismatch')
     sys.path[:0]=[str(ROOT),str(support),str(source_root)]
     import ray
     import torch
@@ -492,14 +499,12 @@ def run(args):
         producer_start=args.start
         producer_state=saved_data_state
         original_root=initial_native_root
-        native_root=out/'native-data';native_root.mkdir()
-        (native_root/'prep_scene_info').symlink_to(metadata_path,target_is_directory=True)
-        for marker in ('Undistorted_SfM','phoenix'):
-            (native_root/marker).symlink_to((original_root/marker).resolve(strict=True),target_is_directory=True)
+        native_root=out/'native-data'
         recipe={'schema':'hybrid-native-window-ray-v1','run_id':args.run_id,
             'data_protocol':DATA_PROTOCOL,'initial_manifest_sha256':initial_sha,
             'xfeat_sha256':_sha(args.xfeat),'model':'HybridTiny/native tiny_full',
             'loss':'native RobustLosses'}
+        if microbatch!=1: recipe['pair_microbatch']=microbatch
         recipe_sha=canonical_sha(recipe)
         from hybrid_resume_descriptor import make_descriptor,persist_descriptor,validate_descriptor
         descriptor_body={'schema':'hybrid-run-descriptor-v1','run_id':args.run_id,
@@ -529,6 +534,61 @@ def run(args):
         data_root=journal_root/'data-state'
         data_store=TorchCheckpointStore(data_root,source_commit=commit,recipe_sha256=recipe_sha,
             max_total_bytes=32*2**20,max_checkpoint_bytes=2**20,min_free_bytes=5*2**30)
+        def data_loader(reference,progress):
+            return data_store.load(reference,owner='data_stream',kind='data',progress=progress)
+        journal=TrainingWindowJournal(journal_root,recipe_sha,protocol_sha256=protocol_sha,
+            pool_sha256=pool_sha,data_loader=data_loader,
+            cell_specs=[{'cell_id':'hybrid_native','trainable':True}])
+        initial_supply={'root':str(initial_acquisition_path.parent),
+            'manifest_path':str(initial_manifest_path),'manifest_sha256':initial_sha,
+            'acquisition_path':str(initial_acquisition_path),
+            'acquisition_sha256':args.initial_acquisition_sha256,'start_update':args.start}
+        active_supply=initial_supply
+        active_manifest=initial_manifest
+        active_sha=initial_sha
+        model_updates_at_start=0
+        if resuming:
+            settled=journal.load()
+            if settled['run_descriptor']!=dict(run_descriptor):
+                raise ValueError('Validated journal descriptor mismatch')
+            producer_start=settled['next_batch_index']
+            producer_state=journal.committed_data_state()
+            model_updates_at_start=producer_start-args.start
+            active=settled['active_window']
+            if active is not None and active.get('supply') is not None:
+                active_supply=dict(active['supply'],start_update=producer_start)
+            elif producer_start!=args.start:
+                if active is None:
+                    _committed_boundary(settled,dict(run_descriptor),start=args.start,
+                        cursor_cap=cursor_cap,target=args.optimizer_updates)
+                from hybrid_window_orchestrator import RayWindowSupplierProxy
+                active_supply=RayWindowSupplierProxy(supplier_actor,ray,timeout=83700,
+                    supplier_root=supplier_root).acquire(producer_start,
+                        min(args.window_updates,cursor_cap-producer_start))
+            if active_supply is not initial_supply:
+                active_sha=active_supply['manifest_sha256']
+                active_manifest=_json(active_supply['manifest_path'],active_sha)
+                acquired=_json(active_supply['acquisition_path'],active_supply['acquisition_sha256'])
+                owned=Path(active_supply['root']).resolve(strict=True)
+                if owned.parent!=supplier_root or owned.name!=f'window-{producer_start:06d}':
+                    raise ValueError('Resume supply escaped exact run-owned range')
+                original_root=verify(acquired,active_manifest,active_sha,owned)
+            if active_manifest['start_update']!=producer_start:
+                raise ValueError('Resume manifest must begin at the committed data cursor')
+            if active is not None and active['identity']['window_sha256']!=active_sha:
+                raise ValueError('Resume cannot substitute the active manifest')
+        # Only this run's marker symlinks may be reset, never the source cache.
+        if not resuming:
+            native_root.mkdir()
+            (native_root/'prep_scene_info').symlink_to(metadata_path,target_is_directory=True)
+        elif native_root.is_symlink() or not native_root.is_dir() or (native_root/'prep_scene_info').resolve(strict=True)!=metadata_path:
+            raise ValueError('Existing run-owned native root/metadata differs')
+        for marker in ('Undistorted_SfM','phoenix'):
+            link=native_root/marker
+            if resuming:
+                if not link.is_symlink(): raise ValueError('Resume marker must remain a run-owned symlink')
+                link.unlink()
+            link.symlink_to((original_root/marker).resolve(strict=True),target_is_directory=True)
         support_snapshot=source_snapshot
         if source_snapshot.is_symlink() or not (source_snapshot/'objects.git').is_dir():
             raise ValueError('Source snapshot must be an owned snapshot containing objects.git and scripts/')
@@ -536,13 +596,13 @@ def run(args):
             'shared_window_data_worker.py','shared_window_native_data.py','shared_window_cache.py',
             'shared_window_rng.py','shared_window_source.py','tiny_staged_manifest.py','shared_window_telemetry.py'))
         producer_config=dict(repo=str(support_snapshot),source_commit=commit,
-            recipe_sha256=recipe_sha,native_root=str(native_root),manifest=initial_manifest,
-            manifest_sha256=initial_sha,metadata_hashes=metadata,
+            recipe_sha256=recipe_sha,native_root=str(native_root),manifest=active_manifest,
+            manifest_sha256=active_sha,metadata_hashes=metadata,
             checkpoint_root=str(data_root),start_batch_index=producer_start,
             saved_data_state=producer_state,
             max_host_tensor_bytes=512*2**20,max_batch_tensor_bytes=256*2**20,
             max_host_rss_bytes=4*2**30,min_shared_free_bytes=5*2**30,
-            max_wall_seconds=83700,generation='hybrid',expected_input_sha256={})
+            max_wall_seconds=83700,generation='hybrid-'+uuid.uuid4().hex,expected_input_sha256={})
         if set(producer_config)!=config_keys:
             raise ValueError('Original NativeDataWorker configuration contract changed')
         producer_actor=producer_cls.options(runtime_env=actor_env,
@@ -573,30 +633,32 @@ def run(args):
             raise ValueError('Fresh Hybrid run requires the exact eight-update initial producer bundle at the requested start cursor')
         if args.start+initial_updates>cursor_cap:
             raise ValueError('Initial original manifest exceeds the configured data-cursor ceiling')
-        plan=producer.plan(initial_updates)
-        if len(plan.get('batches',()))!=initial_updates:
-            raise ValueError('Original producer plan does not cover the complete initial manifest')
-        first_batch=plan['batches'][0]
-        identity={'source_manifest_sha256':initial_sha,'data_files_sha256':{},
-            'augmentation_sha256':first_batch['augmentation_sha256'],
-            'window_sha256':initial_sha,'window_end':initial_manifest['start_update']+initial_updates}
-        runtime=HybridNativeRuntime(model,objective,run_id=recipe['run_id'],recipe=recipe)
-        runtime.next_batch=args.start
-        runtime._controller_mode=True
-        runtime.controller_initial_state(identity)
-        runtime.updates=0
-        if runtime.next_batch!=args.start or runtime.updates!=0:
-            raise ValueError('Initial Hybrid checkpoint must pair the requested data cursor with zero optimizer updates')
-        initial_path=model_root/'hybrid-initial.pt'
-        runtime.controller_checkpoint(initial_path)
-        initial_ref={'path':str(initial_path),'sha256':_sha(initial_path),'bytes':initial_path.stat().st_size}
-        def data_loader(reference,progress):
-            return data_store.load(reference,owner='data_stream',kind='data',progress=progress)
-        journal=TrainingWindowJournal(journal_root,recipe_sha,protocol_sha256=protocol_sha,
-            pool_sha256=pool_sha,data_loader=data_loader,
-            cell_specs=[runtime.controller_cell_spec()])
-        journal.initialize({'hybrid_native':initial_ref},initial_data_ref_for_journal,start_batch_index=args.start)
-        journal.bind_run_descriptor(dict(run_descriptor))
+        if not resuming:
+            plan=producer.plan(initial_updates)
+            if len(plan.get('batches',()))!=initial_updates:
+                raise ValueError('Original producer plan does not cover the complete initial manifest')
+            first_batch=plan['batches'][0]
+            identity={'source_manifest_sha256':initial_sha,'data_files_sha256':{},
+                'augmentation_sha256':first_batch['augmentation_sha256'],
+                'window_sha256':initial_sha,'window_end':initial_manifest['start_update']+initial_updates}
+            runtime=HybridNativeRuntime(model,objective,run_id=recipe['run_id'],recipe=recipe)
+            runtime.next_batch=args.start
+            runtime.controller_initial_state(identity)
+            initial_path=model_root/'hybrid-initial.pt'
+            runtime.controller_checkpoint(initial_path)
+            initial_ref={'path':str(initial_path),'sha256':_sha(initial_path),'bytes':initial_path.stat().st_size}
+            journal.initialize({'hybrid_native':initial_ref},initial_data_ref_for_journal,start_batch_index=args.start)
+            journal.bind_run_descriptor(dict(run_descriptor))
+        else:
+            # Validate the durable model/optimizer/RNG before starting training.
+            row=journal.load()['cells']['hybrid_native']
+            journal.checkpoint(row['checkpoint'])
+            state=load_checkpoint(row['checkpoint']['path'])
+            runtime=HybridNativeRuntime(model,objective,run_id=recipe['run_id'],recipe=recipe)
+            runtime.restore_controller_state(state,data_identity=state['data_identity'])
+            if runtime.updates!=row['updates'] or runtime.next_batch!=args.start+row['updates']:
+                raise ValueError('Resume model checkpoint progress differs from journal')
+            del state
 
         class HybridWorker:
             gpu_reservation=1
@@ -604,8 +666,12 @@ def run(args):
             def bind_window(self,identity):
                 self.pending_identity=identity
             def restore(self,states):
+                if not states:
+                    self.runtime=None; self.pending_identity=None
+                    return []
                 if set(states)!={'hybrid_native'}:raise ValueError('Hybrid worker owns exactly one cell')
-                row=states['hybrid_native'];state=load_checkpoint(row['checkpoint']['path'])
+                row=states['hybrid_native'];journal.checkpoint(row['checkpoint'])
+                state=load_checkpoint(row['checkpoint']['path'])
                 fresh=HybridNativeRuntime(model,objective,run_id=recipe['run_id'],recipe=recipe)
                 fresh.restore_controller_state(state,data_identity=state['data_identity'])
                 if self.pending_identity is None:
@@ -615,15 +681,16 @@ def run(args):
                 self.runtime=fresh
                 return ['hybrid_native']
             def consume(self,identity,batch,cells):
+                if not cells: return {}
                 if cells!=['hybrid_native'] or self.runtime is None:raise ValueError('Hybrid cell worker not restored')
                 return {'hybrid_native':self.runtime.controller_consume(identity,batch)}
             def checkpoints(self,cells):
+                if not cells: return {}
                 if cells!=['hybrid_native'] or self.runtime is None:raise ValueError('Hybrid checkpoint ownership mismatch')
                 index=self.runtime.controller_next_batch()
                 path=model_root/f'hybrid-{index}-{time.time_ns()}.pt'
                 refpath=self.runtime.controller_checkpoint(path)
-                raw=refpath.read_bytes()
-                return {'hybrid_native':{'path':str(refpath),'sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw)}}
+                return {'hybrid_native':{'path':str(refpath),'sha256':_sha(refpath),'bytes':refpath.stat().st_size}}
         worker=HybridWorker()
         groups=[['hybrid_native']]
         worker_proxies=[worker]
@@ -656,20 +723,24 @@ def run(args):
             start=args.start,window_updates=args.window_updates,
             windows=None if args.windows==0 else args.windows,
             total_updates=args.optimizer_updates,
-            initial_manifest_sha=initial_sha,timeout=83700,
+            initial_manifest_sha=active_sha,timeout=83700,
             initial_native_root=str(original_root),data_store=data_store,
-            initial_window_updates=initial_updates,
-            initial_supply={'root':str(initial_acquisition_path.parent),
-                'manifest_path':str(initial_manifest_path),'manifest_sha256':initial_sha,
-                'acquisition_path':str(initial_acquisition_path),
-                'acquisition_sha256':args.initial_acquisition_sha256,
-                'start_update':args.start},
+            initial_window_updates=active_manifest['prepared_updates'],
+            initial_supply=active_supply,initial_cursor=producer_start,
+            original_initial_supply_root=initial_root,
             supplier_run_root=supplier_root,
             initial_owned_root=source_outputs,
+            prefetch_batches=1,prefetch_windows=True,
             expected_total_updates=args.optimizer_updates)
-        _finalize_production_run(journal=journal,args=args,descriptor=run_descriptor,
-            outcomes=outcomes,initial_updates=initial_updates,recipe=recipe,
-            source_root=source_root,supplier_root=supplier_root,started=started)
+        if journal.load()['next_batch_index']<cursor_cap and args.windows>0:
+            print(json.dumps({'status':'paused_at_committed_boundary',
+                'next_batch_index':journal.load()['next_batch_index'],
+                'journal':str(journal.path),'windows':len(outcomes)}),flush=True)
+        else:
+            _finalize_production_run(journal=journal,args=args,descriptor=run_descriptor,
+                outcomes=outcomes,initial_updates=initial_updates,recipe=recipe,
+                source_root=source_root,supplier_root=supplier_root,started=started,
+                model_initial_updates=model_updates_at_start)
     finally:
         for actor in workers+[producer_actor,supplier_actor]:
             if actor is not None:

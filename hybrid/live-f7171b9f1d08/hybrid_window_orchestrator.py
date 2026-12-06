@@ -14,11 +14,45 @@ from shared_window_controller import SharedTrainingController
 
 class RayWindowSupplierProxy:
     """Invoke the original WindowSupplier actor without owning its acquisition logic."""
-    def __init__(self, actor, ray, *, timeout=None):
+    def __init__(self, actor, ray, *, timeout=None, supplier_root=None):
         self.actor=actor; self.ray=ray; self.timeout=timeout
+        self.supplier_root=Path(supplier_root).resolve(strict=True) if supplier_root else None
+
+    def submit(self,start,updates):
+        # A successfully staged lookahead survives a driver restart. Reuse only
+        # the exact run-owned completed window; downstream verification checks
+        # its manifest, acquisition receipt and all endpoint hashes.
+        if self.supplier_root is not None:
+            import json
+            import hashlib
+            root=self.supplier_root/f'window-{start:06d}'
+            if root.exists() or root.is_symlink():
+                if root.is_symlink() or not root.is_dir():
+                    raise ValueError('Unsafe retained supplier window')
+                receipt=root/'supply-result.json'
+                manifest=root/'sample_manifest.json'
+                acquisition=root/'acquisition.json'
+                if any(q.is_symlink() or not q.is_file() for q in (receipt,manifest,acquisition)):
+                    raise ValueError('Incomplete staged window; preserve it for explicit recovery before retry: '+str(root))
+                row=json.loads(receipt.read_text())
+                m=json.loads(manifest.read_text())
+                a=json.loads(acquisition.read_text())
+                digest=hashlib.sha256(manifest.read_bytes()).hexdigest()
+                count=m.get('prepared_updates')
+                if (row.get('status')!='completed' or row.get('start_update')!=start
+                        or m.get('start_update')!=start or type(count) is not int
+                        or not 1<=count<=updates or a.get('native_data_root')!=str(root/'native_data')):
+                    raise ValueError('Retained supplier window is not a completed matching range: '+str(root))
+                return ('ready',dict(root=str(root),manifest_path=str(manifest),manifest_sha256=digest,
+                    acquisition_path=str(acquisition),acquisition_sha256=hashlib.sha256(acquisition.read_bytes()).hexdigest()))
+        return ('remote',self.actor.acquire.remote(start,updates))
+
+    def wait(self,ticket):
+        kind,value=ticket
+        return value if kind=='ready' else self.ray.get(value,timeout=self.timeout)
+
     def acquire(self,start,updates):
-        ref=self.actor.acquire.remote(start,updates)
-        return self.ray.get(ref,timeout=self.timeout)
+        return self.wait(self.submit(start,updates))
 
 
 class RaySwitchableNativeProducer:
@@ -93,36 +127,40 @@ def run_original_ray_windows(*, supplier_actor, producer_actor, ray, journal,
                              coordinator_callback=None, initial_native_root=None,
                              data_store=None, initial_window_updates=None,
                              initial_supply=None, total_updates=None, initial_cursor=None,
-                             supplier_run_root=None, initial_owned_root=None, expected_total_updates=None):
+                             supplier_run_root=None, initial_owned_root=None, expected_total_updates=None,
+                             original_initial_supply_root=None, prefetch_batches=0, prefetch_windows=False):
     """Run the original Ray supplier/producer lifecycle with the joint controller.
 
     This is production orchestration glue, not a fixture sampler. Callers own the
     already-qualified actor configs and must provide the original verification
     functions and a Hybrid-only worker group/checkpoint journal.
     """
-    supplier=RayWindowSupplierProxy(supplier_actor,ray,timeout=timeout)
+    supplier=RayWindowSupplierProxy(supplier_actor,ray,timeout=timeout,supplier_root=supplier_run_root)
     producer=RaySwitchableNativeProducer(producer_actor,ray,timeout=timeout,
                                          initial_manifest_sha=initial_manifest_sha,
                                          initial_root=initial_native_root,data_store=data_store)
     def controller_factory(active_producer):
-        return controller_class(journal,active_producer,worker_proxies,groups,prefetch_batches=0)
+        return controller_class(journal,active_producer,worker_proxies,groups,prefetch_batches=prefetch_batches)
     coordinator=HybridWindowOrchestrator(supplier=supplier,producer=producer,
         controller_factory=controller_factory,manifest_loader=manifest_loader,
         acquisition_loader=acquisition_loader,verify_acquired=verify_acquired,
         start=start,window_updates=window_updates,
-        next_window_updates=initial_window_updates or window_updates,
+        next_window_updates=window_updates,
         initial_cursor=initial_cursor,supplier_run_root=supplier_run_root,
         initial_owned_root=initial_owned_root,expected_total_updates=expected_total_updates)
     coordinator.journal=journal
+    coordinator.prefetch_windows=prefetch_windows
     if initial_supply is not None:
         coordinator.current=initial_supply
         coordinator.active_supply=initial_supply['root']
-        coordinator.initial_supply_root=Path(initial_supply['root']).resolve(strict=True)
+        coordinator.initial_supply_root=Path(original_initial_supply_root or initial_supply['root']).resolve(strict=True)
         if (coordinator.initial_owned_root is None
                 or coordinator.initial_supply_root==coordinator.initial_owned_root
                 or not coordinator.initial_supply_root.is_relative_to(coordinator.initial_owned_root)):
             raise ValueError('Initial supply is outside its exact read-only source root')
-        manifest=manifest_loader(initial_supply['manifest_path'],initial_supply['manifest_sha256'])
+        manifest,native=coordinator._load_supply(initial_supply)
+        if Path(initial_native_root).resolve(strict=True)!=native:
+            raise ValueError('Initial producer native root differs from verified supply')
         coordinator.native_roots[initial_supply['manifest_sha256']]=str(initial_native_root)
         producer.bind_initial_window(manifest,initial_supply['manifest_sha256'])
     if coordinator_callback is not None:coordinator_callback(coordinator)
@@ -154,9 +192,13 @@ class HybridWindowOrchestrator:
         self.window_hashes={}
         self.native_roots={}
         self.completed_updates=0
+        self.prefetch_windows=False
 
     def acquire(self,start,updates):
         supply=self.supplier.acquire(start,updates)
+        return self.validate_supply_locator(supply,start)
+
+    def validate_supply_locator(self,supply,start):
         if self.supplier_owned_root is not None or Path(supply['root']).exists():
             root=Path(supply['root']).resolve(strict=True)
             if root.parent!=self.supplier_owned_root or root.name!='window-'+format(start,'06d'):
@@ -341,6 +383,13 @@ class HybridWindowOrchestrator:
                     manifest_sha256=self.current['manifest_sha256'],
                     acquisition_path=str(Path(self.current['acquisition_path']).resolve(strict=True)),
                     acquisition_sha256=self.current['acquisition_sha256'],native_data_root=str(native_root)))
+            # The next immutable source range starts at the ACTUAL fitted
+            # manifest end, not the requested window size.
+            after=completed+count
+            more=(windows is None or len(outcomes)+1<windows) and (total_updates is None or after<total_updates)
+            next_count=min(self.next_window_updates,total_updates-after) if total_updates is not None else self.next_window_updates
+            if self.prefetch_windows and more:
+                self.upcoming=self.supplier.submit(self.cursor+count,next_count)
             result=self.controller_factory(self.producer).run_window(plan)
             if result.get('next_batch_index')!=self.cursor+count:
                 raise ValueError('Controller cursor differs from committed window length')
@@ -349,7 +398,11 @@ class HybridWindowOrchestrator:
                     or (total_updates is not None and completed>=total_updates)):
                 break
             remaining=(total_updates-completed if total_updates is not None else self.next_window_updates)
-            self.current=self.acquire(self.cursor,min(self.next_window_updates,remaining))
+            if self.upcoming is not None:
+                self.current=self.validate_supply_locator(self.supplier.wait(self.upcoming),self.cursor)
+                self.upcoming=None
+            else:
+                self.current=self.acquire(self.cursor,min(self.next_window_updates,remaining))
             self.active_supply=self.current['root']
         return outcomes
 
