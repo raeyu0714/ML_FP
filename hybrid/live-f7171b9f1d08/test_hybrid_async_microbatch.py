@@ -48,6 +48,20 @@ class LookaheadTests(unittest.TestCase):
             self.assertEqual(actor.acquire.calls,[])
             with self.assertRaises(ValueError): proxy.submit(90531,4)
 
+    def test_explicit_retry_preserves_incomplete_window(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder); w=root/'window-090531'; w.mkdir()
+            (w/'partial').write_text('keep')
+            actor=Actor()
+            proxy=RayWindowSupplierProxy(actor,FakeRay,supplier_root=root,retry_incomplete=True)
+            ticket=proxy.submit(90531,50)
+            self.assertEqual(actor.acquire.calls,[(90531,50)])
+            self.assertFalse(w.exists())
+            quarantined=list(root.glob('.incomplete-window-090531-*'))
+            self.assertEqual(len(quarantined),1)
+            self.assertEqual((quarantined[0]/'partial').read_text(),'keep')
+            self.assertEqual(proxy.wait(ticket),{'start':90531,'updates':50})
+
 class MicrobatchTests(unittest.TestCase):
     def test_mean_objective_gradient_accumulation(self):
         import torch

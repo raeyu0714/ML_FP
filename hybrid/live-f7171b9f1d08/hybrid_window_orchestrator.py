@@ -14,9 +14,20 @@ from shared_window_controller import SharedTrainingController
 
 class RayWindowSupplierProxy:
     """Invoke the original WindowSupplier actor without owning its acquisition logic."""
-    def __init__(self, actor, ray, *, timeout=None, supplier_root=None):
+    def __init__(self, actor, ray, *, timeout=None, supplier_root=None, retry_incomplete=False):
         self.actor=actor; self.ray=ray; self.timeout=timeout
         self.supplier_root=Path(supplier_root).resolve(strict=True) if supplier_root else None
+        self.retry_incomplete=retry_incomplete
+
+    def _retry_unbound(self,root,start,updates):
+        # Only a not-yet-bound supply may reach submit(). Preserve incomplete
+        # staging as evidence; never move an active journal's exact supply.
+        if not self.retry_incomplete:
+            raise ValueError('Incomplete staged window; inspect it or explicitly set HYBRID_RETRY_INCOMPLETE_SUPPLY=1: '+str(root))
+        import uuid
+        quarantine=root.parent/('.incomplete-'+root.name+'-'+uuid.uuid4().hex)
+        root.rename(quarantine)
+        return ('remote',self.actor.acquire.remote(start,updates))
 
     def submit(self,start,updates):
         # A successfully staged lookahead survives a driver restart. Reuse only
@@ -33,16 +44,19 @@ class RayWindowSupplierProxy:
                 manifest=root/'sample_manifest.json'
                 acquisition=root/'acquisition.json'
                 if any(q.is_symlink() or not q.is_file() for q in (receipt,manifest,acquisition)):
-                    raise ValueError('Incomplete staged window; preserve it for explicit recovery before retry: '+str(root))
+                    return self._retry_unbound(root,start,updates)
                 row=json.loads(receipt.read_text())
                 m=json.loads(manifest.read_text())
                 a=json.loads(acquisition.read_text())
                 digest=hashlib.sha256(manifest.read_bytes()).hexdigest()
                 count=m.get('prepared_updates')
-                if (row.get('status')!='completed' or row.get('start_update')!=start
-                        or m.get('start_update')!=start or type(count) is not int
-                        or not 1<=count<=updates or a.get('native_data_root')!=str(root/'native_data')):
-                    raise ValueError('Retained supplier window is not a completed matching range: '+str(root))
+                if row.get('status')!='completed':
+                    return self._retry_unbound(root,start,updates)
+                if (row.get('start_update')!=start or m.get('start_update')!=start
+                        or type(count) is not int or not 1<=count<=updates
+                        or a.get('native_data_root')!=str(root/'native_data')
+                        or (row.get('manifest_sha256') is not None and row['manifest_sha256']!=digest)):
+                    raise ValueError('Retained completed supplier window has a mismatched range or digest: '+str(root))
                 return ('ready',dict(root=str(root),manifest_path=str(manifest),manifest_sha256=digest,
                     acquisition_path=str(acquisition),acquisition_sha256=hashlib.sha256(acquisition.read_bytes()).hexdigest()))
         return ('remote',self.actor.acquire.remote(start,updates))
@@ -129,14 +143,15 @@ def run_original_ray_windows(*, supplier_actor, producer_actor, ray, journal,
                              initial_supply=None, total_updates=None, initial_cursor=None,
                              supplier_run_root=None, initial_owned_root=None, expected_total_updates=None,
                              original_initial_supply_root=None, prefetch_batches=0, prefetch_windows=False,
-                             window_commit_callback=None):
+                             window_commit_callback=None,retry_incomplete_supply=False):
     """Run the original Ray supplier/producer lifecycle with the joint controller.
 
     This is production orchestration glue, not a fixture sampler. Callers own the
     already-qualified actor configs and must provide the original verification
     functions and a Hybrid-only worker group/checkpoint journal.
     """
-    supplier=RayWindowSupplierProxy(supplier_actor,ray,timeout=timeout,supplier_root=supplier_run_root)
+    supplier=RayWindowSupplierProxy(supplier_actor,ray,timeout=timeout,supplier_root=supplier_run_root,
+        retry_incomplete=retry_incomplete_supply)
     producer=RaySwitchableNativeProducer(producer_actor,ray,timeout=timeout,
                                          initial_manifest_sha=initial_manifest_sha,
                                          initial_root=initial_native_root,data_store=data_store)

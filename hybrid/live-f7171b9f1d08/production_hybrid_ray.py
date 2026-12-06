@@ -187,9 +187,11 @@ def _run(args):
         raise ValueError('Production requires an explicit Hybrid run ID beginning at preserved data cursor 90523')
     resuming=bool(getattr(args,'resume',False))
     # Microbatch changes the loss reduction/BN execution; it is pinned in the
-    # recipe. Legacy step-1 runs keep exactly the old recipe hash.
-    microbatch=int(getattr(args,'pair_microbatch',None) or os.environ.get('HYBRID_PAIR_MICROBATCH','1'))
-    if microbatch not in (1,2,4,8):
+    # recipe. On resume infer the stored setting when not supplied explicitly.
+    setting=getattr(args,'pair_microbatch',None)
+    if setting is None: setting=os.environ.get('HYBRID_PAIR_MICROBATCH')
+    microbatch=int(setting) if setting is not None else None
+    if microbatch is not None and microbatch not in (1,2,4,8):
         raise ValueError('HYBRID_PAIR_MICROBATCH must be 1, 2, 4 or 8')
     args_output=Path(args.output_dir or args.model_output_dir.parent/'hybrid-run-output')
     out=args_output.resolve()
@@ -518,8 +520,19 @@ def _run(args):
             'data_protocol':DATA_PROTOCOL,'initial_manifest_sha256':initial_sha,
             'xfeat_sha256':_sha(args.xfeat),'model':'HybridTiny/native tiny_full',
             'loss':'native RobustLosses'}
+        if microbatch is None:
+            if resuming:
+                matches=[n for n in (1,2,4,8)
+                    if canonical_sha(recipe if n==1 else dict(recipe,pair_microbatch=n))==persisted['recipe_sha256']]
+                if len(matches)!=1:
+                    raise ValueError('Cannot infer immutable microbatch from saved recipe')
+                microbatch=matches[0]
+            else:
+                microbatch=2
         if microbatch!=1: recipe['pair_microbatch']=microbatch
         recipe_sha=canonical_sha(recipe)
+        if resuming and recipe_sha!=persisted['recipe_sha256']:
+            raise ValueError('Resume microbatch/recipe differs from saved run')
         from hybrid_resume_descriptor import make_descriptor,persist_descriptor,validate_descriptor
         descriptor_body={'schema':'hybrid-run-descriptor-v1','run_id':args.run_id,
             'recipe_sha256':recipe_sha,'optimizer_updates_target':args.optimizer_updates,
@@ -577,7 +590,8 @@ def _run(args):
                         cursor_cap=cursor_cap,target=args.optimizer_updates)
                 from hybrid_window_orchestrator import RayWindowSupplierProxy
                 active_supply=RayWindowSupplierProxy(supplier_actor,ray,timeout=83700,
-                    supplier_root=supplier_root).acquire(producer_start,
+                    supplier_root=supplier_root,
+                    retry_incomplete=os.environ.get('HYBRID_RETRY_INCOMPLETE_SUPPLY')=='1').acquire(producer_start,
                         min(args.window_updates,cursor_cap-producer_start))
             if active_supply is not initial_supply:
                 active_sha=active_supply['manifest_sha256']
@@ -795,6 +809,7 @@ def _run(args):
             initial_owned_root=source_outputs,
             prefetch_batches=1,prefetch_windows=True,controller_class=LoggedTraining,
             window_commit_callback=on_commit,
+            retry_incomplete_supply=resuming and os.environ.get('HYBRID_RETRY_INCOMPLETE_SUPPLY')=='1',
             expected_total_updates=args.optimizer_updates)
         if journal.load()['next_batch_index']<cursor_cap and args.windows>0:
             print(json.dumps({'status':'paused_at_committed_boundary',
