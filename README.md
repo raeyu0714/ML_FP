@@ -1,398 +1,329 @@
-# XFeat × RoMa：影像配對 baseline、研究結果與 Hybrid 改善
+# XFeat × RoMa: Toward Efficient Image Matching
 
-> I2ML-2026 Investigation Track 專題 README  
-> 本文件依照「先理解影像配對，再比較兩個 baseline，最後分析改善」的順序撰寫。互動深度與粗到細定位的數據來自已完成的 pilot；第 5.1 節收錄 Proposal 的 baseline 實測結果，正式統一協定重跑與最後 Hybrid 結果仍需完成。
+**I2ML-2026 · Investigation Track**
 
-## 1. 什麼是影像配對模型
+在維持 XFeat 輕量化特徵提取效率的前提下，研究跨影像特徵互動（Cross-image Interaction）與粗到細定位（Coarse-to-Fine Refinement）對影像配對準確率的影響，最後將兩種機制整合為 Hybrid Matcher。
 
-影像配對（image matching）是給定兩張不同視角的影像，找出代表同一個三維場景位置的像素對應：
+[研究動機](#1-研究動機) · [Baseline](#2-baseline) · [實驗設計](#3-實驗設計) · [互動深度](#4-跨影像互動) · [粗到細定位](#5-粗到細定位) · [效率比較](#6-效率比較) · [Hybrid](#7-hybrid) · [詳細結果](RESULTS_DETAILS.md)
 
-```text
-Image A: pixel p_A  ─────────┐
-                             ├─ same 3D point
-Image B: pixel p_B  ─────────┘
-```
+## 1. 研究動機
 
-一個配對模型通常包含：
+影像配對（Image Matching）旨在找出兩張不同視角影像中對應同一三維位置的像素，為相機姿態估計、Structure-from-Motion 與 3D 重建提供幾何資訊。
 
-1. **特徵提取**：把 RGB 影像轉成能描述局部結構的 feature map 或 descriptor。
-2. **對應搜尋**：在另一張影像中找可能的對應位置。
-3. **匹配判定與定位**：計算相似度、confidence，並輸出像素座標。
-4. **幾何驗證**：把配對交給 RANSAC/PoseLib 等姿態 solver，估計相機相對姿態。
+<p align="center">
+  <img src="assets/xfeat_matching_clean.jpg" width="80%" alt="Image matching example">
+</p>
 
-配對模型的結果會用在：
+現有方法面臨準確率與運算成本的取捨：
 
-- 相機姿態估計
-- Structure-from-Motion 與 3D 重建
-- 視覺定位與地圖建立
-- 影像拼接與跨視角搜尋
+- **XFeat**：輕量 CNN 與稀疏特徵匹配，速度快，但搜尋受候選點限制。
+- **RoMa**：全局搜尋與粗到細定位，能處理更複雜的影像關係，但運算成本較高。
 
-我們把錯誤分成兩種：
+本研究將問題拆成兩個面向：**如何找到正確對應區域**，以及**如何在區域內精確定位**。
 
-- **搜尋錯誤**：正確位置根本沒有被搜尋到。
-- **定位錯誤**：已經在正確區域附近，但座標誤差仍超過像素門檻。
+## 2. Baseline
 
-![配對示意圖](assets/xfeat_matching_clean.jpg)
+### 2.1 XFeat — Sparse Feature Matching
 
-*圖 1：圖片配對示意圖。*
+<p align="center"><img src="assets/xfeat_architecture_ppt.svg" width="95%" alt="XFeat architecture"></p>
 
-
-## 2. 目標模型與兩個 baseline
-
-本專案的兩個目標模型：
-
-- **XFeat baseline**：代表輕量、稀疏候選、低延遲的配對路徑。
-- **RoMa baseline**：代表全局 coarse matching、連續座標和 coarse-to-fine refinement 的配對路徑。
-
-兩者先作為共同比較起點。只有在完成相同資料、相同解析度、相同姿態 solver 和相同計時邊界的 baseline 評估後，才開始加入新模組。
-
-| 比較項目 | XFeat baseline | RoMa baseline |
-|---|---|---|
-| 特徵 | 輕量共享 CNN、多尺度特徵、64D descriptor | 粗尺度 foundation features 加專用 fine features |
-| 搜尋介面 | detector 選出的稀疏候選點 | 粗特徵圖上的全局位置分布 |
-| 座標輸出 | 從候選位置中選擇 | 連續 coarse 座標，再做局部細化 |
-| 配對輸出 | sparse pairs，可做 mutual nearest filtering | dense / semi-dense correspondence 與 confidence |
-| baseline 目的 | 測量效率與候選限制 | 測量完整搜尋與定位能力 |
-
-## 3. 兩個 baseline 的架構與優缺點
-
-### XFeat baseline
-
-![XFeat baseline architecture](assets/xfeat_architecture_ppt.svg)
-
-*圖 3：依照提供的 G2L_XFeat_architecture 簡報整理。x3 約 1/8、x4 約 1/16、x5 約 1/32；融合後產生 keypoint/reliability 與 64D descriptor。*
+共享 CNN 提取多尺度特徵，融合為 64 維 descriptor，並以 detector 選擇稀疏候選點，再透過 Mutual Nearest Neighbor（MNN）建立配對。
 
 ```text
-Image A / Image B
-  → shared XFeat CNN
-  → x3 (1/8), x4 (1/16), x5 (1/32)
-  → s = x3 + up(x4), deep feature d = x5
-  → keypoint / reliability + 64D descriptor
-  → sparse candidate points
-  → descriptor similarity + mutual nearest filtering
-  → matched pairs → pose / 3D geometry
+Images → Shared CNN → Keypoints & Descriptors → MNN → Sparse Matches
 ```
 
-**優點**
+其主要優勢是低延遲與低記憶體成本；若真實位置未被 detector 選入，後續 matcher 無法直接從候選集合外取得座標。
 
-- CNN 和 descriptor 輕量，CPU 推論速度快。
-- 只比較稀疏候選，記憶體與相似度計算量低。
-- 適合低延遲或資源有限的部署。
+### 2.2 RoMa — Dense Coarse-to-Fine Matching
 
-**限制**
+<p align="center"><img src="assets/roma_architecture_paper.svg" width="95%" alt="RoMa architecture"></p>
 
-- 真實位置若不在候選集合，後端無法輸出集合外的座標。
-- 重複紋理或弱紋理可能讓 detector 漏掉幾何有效位置。
-- 候選覆蓋、descriptor 選擇和座標精度混在同一條稀疏介面，失敗來源不容易單獨修正。
-
-### RoMa baseline
-
-![RoMa baseline architecture](assets/roma_architecture_paper.svg)
-
-*圖 4：依 RoMa 論文 Figure 2 重畫。粗特徵、細特徵、Transformer match decoder、warp refiner 和兩種 supervision 分開表示。*
-
-![RoMa 論文架構原圖](assets/roma_paper_architecture.jpg)
-
-*圖 5：RoMa 論文 Figure 2 原圖裁切，說明 coarse encoder、fine encoder、match decoder 和 loss 的角色。*
+RoMa 使用粗尺度全局特徵進行匹配，再利用 fine features 與 warp refinement 細化座標。其全局搜尋有較大的對應範圍，但也需要更多運算及記憶體。[原始論文架構圖](assets/roma_paper_architecture.jpg)
 
 ```text
-Image A / Image B
-  → frozen foundation coarse features
-  → global coarse matching distribution
-  → anchor probabilities / continuous coarse coordinate
-  → specialized fine features
-  → warp refinement
-  → dense correspondence + confidence
-  → pose / geometry evaluation
+Images → Coarse Features → Global Matching → Fine Refinement → Dense Matches
 ```
 
-**優點**
+### 2.3 Proposal Baseline Results
 
-- 不必先把真值限制在 detector 候選點中。
-- 可以先搜尋全局粗位置，再輸出連續座標。
-- coarse 與 fine 階段分工，能分別處理大範圍搜尋和局部定位。
+| Metric | XFeat | RoMa |
+|:--|--:|--:|
+| **AUC@5 (%) ↑** | 43.10 | **70.10** |
+| AUC@10 (%) ↑ | 56.56 | **81.48** |
+| AUC@20 (%) ↑ | 67.58 | **89.39** |
+| Correct@3 (%) ↑ | 51.08 | **90.15** |
+| Correct@5 (%) ↑ | 65.89 | **94.52** |
+| CPU latency (s/pair) ↓ | **1.133** | 126.823 |
+| GPU latency (ms/pair) ↓ | **59.55** | 326.56 |
+| Peak GPU memory (GB) ↓ | **0.560** | 4.263 |
 
-**限制**
+*來源：ML_Proposal_Final.pptx，第 7 頁；MegaDepth、單執行緒 CPU、RTX 5090。原簡報未完整記錄 split 與計時邊界，因此本表保留為 Proposal 基準，不與後續不同協定直接計算加速比。*
 
-- 全局相關性和 dense/sami-dense 輸出需要較多計算、記憶體和資料搬移。
-- coarse stage 若已經跑到錯誤區域，fine refinement 未必能救回來。
-- 完整模型的速度和準確率不能只用參數量推算，必須在相同硬體實測。
+RoMa 的 AUC@5 比 XFeat 高出 **27.00 個百分點**，但 GPU latency 約為 **5.48 倍**。因此，本研究希望在準確率與推論效率之間取得更好的平衡。
 
-## 相關性與連續座標公式
+## 3. 實驗設計
 
-RoMa-style coarse matching 先對兩張影像的粗特徵建立位置相似度。對 A 圖位置 i 和 B 圖位置 j：
+### 3.1 Dataset & Training
+
+使用 MegaDepth 的多視角 RGB、深度、相機內參與相對姿態，建立幾何監督並評估配對結果。
+
+<p align="center"><img src="assets/megadepth_a_c_pair_v2.jpg" width="80%" alt="MegaDepth RGB and depth"></p>
+
+| Setting | Configuration |
+|:--|:--|
+| Training data | MegaDepth training scenes |
+| Historical development | 464 image pairs，training-derived（非獨立驗證集） |
+| Official test | MegaDepth1500，1,500 image pairs |
+| Native training resolution | 768 × 1024 |
+| Batch size | 8 image pairs |
+| Checkpoint evaluation | 100,000 optimizer updates |
+| Full training budget (proposal) | 250,000 updates / 2,000,000 pair exposures |
+| Backbone variants | Frozen / Unfrozen XFeat |
+
+100k updates 對應固定 batch 8 時的 800,000 次 pair exposure，而非 800,000 組不同影像。完整 250k 訓練預算仍為研究規劃。
+
+### 3.2 Research Questions
+
+| 研究方向 | 改變的模組 | 核心問題 |
+|:--|:--|:--|
+| Interaction | LightGlue-style self / cross-attention | 影像間資訊交換能否提升特徵匹配能力？ |
+| Localization | TinyRoMa-style correlation / refinement | 全局搜尋及粗到細細化如何影響座標定位？ |
+| Hybrid | Cross-image context + native coarse-to-fine | 兩種機制能否互補？ |
+
+### 3.3 Evaluation Metrics
+
+AUC@5 / @10 / @20 評估配對經姿態 solver 後的幾何準確率；Correct@3 / @5 評估具幾何真值的配對點像素誤差。Latency 與 peak memory 用於衡量效率。
+
+<p align="center"><img src="assets/auc5_explainer.svg" width="65%" alt="Pose AUC explanation"></p>
+
+## 4. 跨影像互動
+
+由基本匹配頭逐步增加圖內上下文與跨圖互動，觀察交互深度、準確率及成本的關係。
+
+### 4.1 Pilot — Interaction Depth
+
+| Architecture | Frozen AUC@5 | Unfrozen AUC@5 | Frozen CPU (s/pair) | Unfrozen CPU (s/pair) |
+|:--|--:|--:|--:|--:|
+| I0 · Matching head | 27.82% | 20.00% | 1.139 | 1.448 |
+| I1 · Self context | 32.55% | 37.42% | 1.469 | 1.678 |
+| I2 · Self + cross | 35.33% | 38.15% | 1.947 | 2.231 |
+| I4 · Repeated interaction | 36.63% | 42.72% | 2.795 | 3.041 |
+| I6 · Deep interaction | **46.85%** | **49.10%** | 6.128 | 6.390 |
+
+| Accuracy | CPU latency |
+|:--:|:--:|
+| <img src="assets/focus_int_auc.png" width="100%" alt="Interaction AUC"> | <img src="assets/focus_int_cpu.png" width="100%" alt="Interaction CPU latency"> |
+
+Pilot 顯示增加互動深度通常伴隨準確率上升，但 CPU 成本也增加。這些是早期 pilot，與以下 100k checkpoint 評估分開。
+
+### 4.2 Training Loss — 100k Checkpoint
+
+<p align="center"><img src="assets/v58_100k_loss_lg.svg" width="100%" alt="LightGlue-family continuation training loss"></p>
+
+*LightGlue-family continuation loss；目前可重現的紀錄涵蓋 batch 90,523–99,999，並非完整 0–100k loss 歷史。[Loss evidence](assets/v58_100k_loss_binned.json)*
+
+### 4.3 MegaDepth1500 — 100k Checkpoint Results
+
+在原始 1,500 對測試影像上，使用 same-run XFeat MNN 作為對照。以下 AUC 皆為百分比，ΔAUC@5 為相對該次對照的百分點差值。
+
+| Model | Backbone | AUC@5 ↑ | AUC@10 ↑ | AUC@20 ↑ | ΔAUC@5 | Pose failures |
+|:--|:--|--:|--:|--:|--:|--:|
+| XFeat MNN (pair1 run) | Original | 42.96 | 56.69 | 67.79 | — | 0 |
+| LG Pair1 | Unfrozen | 46.16 | 60.57 | 72.86 | +3.21 | 0 |
+| XFeat MNN (other runs) | Original | 42.67 | 56.48 | 67.75 | — | 0 |
+| LG Self1 | Frozen | 42.25 | 56.29 | 68.76 | −0.42 | 0 |
+| LG Pair2 | Frozen | 46.70 | 61.65 | 74.13 | +4.03 | 5 |
+| **LG Pair6** | Frozen | **54.78** | **69.41** | **80.53** | **+12.11** | 0 |
+
+Pair1 為三個 solver passes 的 AUC 平均；Self1、Pair2、Pair6 各為一次有效評估，不視為三次獨立實驗。所有 1,500 對（含失敗 pose）均納入 AUC。精確數值、solver 設定、seed 限制及逐 scene 結果見[詳細結果](RESULTS_DETAILS.md)與[原始逐對證據](assets/md1500_v58_pose_evidence.json)。
+
+**觀察：** 在相同 frozen backbone 條件下，Self1 未提升 AUC@5，Pair2 與 Pair6 則優於各自的 XFeat 對照。Pair6 目前取得最高 AUC@5，提升 12.11 個百分點，支持進一步研究跨影像互動；尚需同預算 self/cross 消融才能隔離因果效果。
+
+### 4.4 Historical-dev — Additional Diagnostics
+
+<details>
+<summary>464-pair checkpoint evaluation（點擊展開）</summary>
+
+以下沿用原始 historical-dev evaluator 的 AUC 數值表示方式，不自行換算百分比；不可與 MegaDepth1500 的百分比表直接比較。
+
+| Model | Backbone | AUC@5 | AUC@10 | AUC@20 | Pose failures / 464 |
+|:--|:--|--:|--:|--:|--:|
+| XFeat MNN | Original | 0.08145 | 0.13823 | 0.21862 | 0 |
+| LG Head | Frozen | 0.03194 | 0.06187 | 0.11152 | 166 |
+| LG Self1 | Frozen | 0.03057 | 0.05724 | 0.11229 | 143 |
+| LG Pair1 | Frozen | 0.06238 | 0.11688 | 0.19523 | 85 |
+| LG Pair2 | Frozen | 0.07953 | 0.12970 | 0.19912 | 138 |
+| LG Pair6 | Frozen | 0.15481 | 0.23397 | 0.33297 | 73 |
+| LG Head | Unfrozen | 0.00894 | 0.02728 | 0.07386 | 204 |
+| LG Pair1 | Unfrozen | 0.09216 | 0.16364 | 0.24971 | 54 |
+
+這是兩個 training-derived 場景的單次工程比較。Correct@3 / @5、match counts、分母與 checkpoint provenance 保留在[詳細結果](RESULTS_DETAILS.md)。
+
+</details>
+
+## 5. 粗到細定位
+
+以 TinyRoMa-style 全局相關性與局部細化為研究對象，使用 XFeat backbone 的粗細尺度特徵，在不限制於稀疏 keypoint 候選的條件下估計連續座標。
+
+對兩張影像的 coarse feature，相關性與座標期望可表示為：
 
 $$
-C(i,j)=\frac{F_A(i)^\top F_B(j)}{\sqrt{d}}
+C(i,j)=\frac{F_A(i)^\top F_B(j)}{\sqrt{d}},\qquad
+s_{ij}=\operatorname{softmax}_j C(i,j)
 $$
-
-把同一個 A 圖位置對 B 圖所有位置的相似度轉成權重：
-
-$$
-s_{ij}=\frac{\exp(C(i,j))}{\sum_k\exp(C(i,k))}
-$$
-
-再用權重讀出 B 圖的連續座標：
 
 $$
 \hat p_B(i)=\sum_j s_{ij}p_B(j)
 $$
 
-這些公式只說明「相似度 → 位置分布 → 連續座標期望」；完整 RoMa baseline 還包含特徵編碼、match decoder、confidence 和 warp refinement。
+以上為相關性與座標期望的核心概念，完整 matcher 另包含 confidence 與 refinement。
 
-## 4. 資料集、切割與訓練預算
+### 5.1 Pilot — Localization Stages
 
-### 為什麼使用 MegaDepth
+| Architecture | Frozen AUC@5 | Unfrozen AUC@5 | Frozen CPU (s/pair) | Unfrozen CPU (s/pair) |
+|:--|--:|--:|--:|--:|
+| L0 · Correlation + coordinate expectation | 5.59% | 7.92% | 1.507 | 1.525 |
+| L1 · + Coarse refinement | 5.27% | 15.65% | 1.981 | 1.992 |
+| L2 · + Fine refinement | **7.39%** | **16.56%** | 2.127 | 2.135 |
 
-MegaDepth 適合當作共同資料，因為：
+| Accuracy | CPU latency |
+|:--:|:--:|
+| <img src="assets/focus_stage_auc.png" width="100%" alt="Localization AUC"> | <img src="assets/focus_stage_cpu.png" width="100%" alt="Localization CPU latency"> |
 
-- **多視角場景**：同一建築或場景有不同視角，能測大視角、遮擋和尺度變化。
-- **幾何標註**：SfM/MVS 提供深度、相機和可見性，可計算像素級真值。
-- **場景多樣**：網路照片涵蓋不同光線、相機、紋理和拍攝距離。
-- **可比較兩個 baseline**：同一組 RGB、深度和相機條件能支援稀疏與密集配對。
-- **可做 scene-disjoint 驗證**：驗證場景與訓練場景分開，降低記住建築外觀的風險。
+Unfrozen pilot 中，L0→L1 提升 7.73 個百分點，L1→L2 再提升 0.91 個百分點。粗定位能力對後續 refinement 有重要影響。
 
-MegaDepth 的限制是 MVS 深度可能有噪聲、空洞和不可重建區域；資料下載、解壓和前處理也很大。因此每次訓練要保存 manifest、有效 pair 數、深度完整性和資料 hash。
+### 5.2 Training Loss — 100k Checkpoint
 
-![MegaDepth RGB 與深度示例](assets/megadepth_a_c_pair_v2.jpg)
+<p align="center"><img src="assets/v58_100k_loss_tiny.svg" width="100%" alt="Tiny-family continuation training loss"></p>
 
-*圖 6：MegaDepth 同一場景的 RGB 影像與對應深度圖示例。*
+*Tiny-family continuation loss，同樣僅涵蓋 batch 90,523–99,999；training loss 不等同於 validation loss 或 pose AUC。*
 
-### 訓練與驗證切割
+### 5.3 Historical-dev — Localization Evaluation
 
-| 部分 | 規劃 |
-|---|---|
-| 訓練 split | MegaDepth 官方訓練場景，依 scene 固定 manifest |
-| validation split | 與訓練場景不重疊的 464 對 dev 影像 |
-| 最終測試 split | 保留未參與選型的場景，模型選定後才開封 |
-| 每對資料 | RGB、深度、相機參數、可見性與 pair metadata |
-| 固定條件 | 輸入解析度、pair sampling、姿態 solver、solver seeds |
+| Model | Training state | AUC@5 | AUC@10 | AUC@20 |
+|:--|:--|--:|--:|--:|
+| XFeat MNN | Original | 0.08145 | 0.13823 | 0.21862 |
+| TinyCorr (scale-8) | Frozen, 0 updates | 0.00755 | 0.02127 | 0.04968 |
+| TinyCorr (scale-8) | Unfrozen, 100k | 0.02055 | 0.04959 | 0.10976 |
+| RoMa outdoor | Native reference | 0.64921 | 0.75096 | 0.82332 |
 
-### 預計訓練曝光數
+*464-pair historical-dev；原始 evaluator 數值，不另作單位換算。TinyCorr 使用探索性 scale-8 輸出與取樣協定，不是原生 TinyRoMa scale-4 match()；RoMa 與 XFeat 的輸入、輸出候選集合不同。四列均無 pose failure。*
 
-- 每個可訓練分支目標為 **2,000,000 次 image-pair exposure**。
-- batch size 為 **8 對影像**；若每一步固定取 8 對，約等於 **250,000 optimizer steps**。
-- exposure 是累計看到的影像對，不是 2,000,000 組互不重複影像，也不是 2,000,000 steps。
-- XFeat 和 RoMa baseline 先以官方權重做 inference；需要訓練的改善分支再使用相同 exposure 預算。
-- 每個分支保存 model、optimizer、scheduler/scaler、step、data progress、loss log 和 config，確保可中斷恢復。
-- 若有效 pair 數不足，要記錄實際曝光和重複取樣規則，不能把縮減資料版寫成完整重現。
+TinyCorr 訓練後有所提升，但在此協定下仍低於 XFeat MNN。RoMa 則顯示完整 dense matching 路徑具備較強的幾何定位能力。這提供了 Hybrid 整合的研究動機，但尚不能單獨歸因於 fine refinement。
 
-## 5. 研究結果
+## 6. 效率比較
 
-### 5.1 Baseline 首輪實測結果
+### RTX 5070 / CPU — Native Inference Benchmark
 
-以下數據來自 Proposal 簡報 `ML_Proposal_Final.pptx` 第 7 頁（Motivation & Baseline Comparison），資料集為 MegaDepth；CPU 使用單執行緒，GPU 使用 NVIDIA RTX 5090。簡報未列出完整 split、solver seeds 與計時邊界，因此保留正式統一協定重跑的要求，不直接將此表視為後續 pilot 的 matched control。
+使用相同 historical-dev 的 16 對影像，每對先 warm-up 一次、計時五次。表中為每對 median 的 median。
 
-| 指標 | XFeat baseline | RoMa baseline | 評估規則 |
-|---|---:|---:|---|
-| Pose AUC@5 (%) ↑ | 43.10 | 70.10 | 0°–5° 姿態誤差曲線面積 |
-| Pose AUC@10 (%) ↑ | 56.56 | 81.48 | 0°–10° 姿態誤差曲線面積 |
-| Pose AUC@20 (%) ↑ | 67.58 | 89.39 | 0°–20° 姿態誤差曲線面積 |
-| correct@3 (%) ↑ | 51.08 | 90.15 | 配對像素誤差小於 3 px |
-| correct@5 (%) ↑ | 65.89 | 94.52 | 配對像素誤差小於 5 px |
-| candidate / dense coverage | 未測量 | 未測量 | 幾何有效真值是否被搜尋介面涵蓋 |
-| CPU latency (s/pair) ↓ | 1.133 | 126.823 | 單執行緒；計時邊界待確認 |
-| CPU p50 / p95 s/pair | 未測量 | 未測量 | 相同 warm-up 和計時範圍 |
-| GPU latency (ms/pair) ↓ | 59.55 | 326.56 | NVIDIA RTX 5090；batch 與同步方式待確認 |
-| 峰值 GPU 記憶體 (GB) ↓ | 0.560 | 4.263 | NVIDIA RTX 5090 |
-| 參數量 | 未測量 | 未測量 | 以實際 checkpoint 計算 |
+| Model | GPU latency (ms) ↓ | CPU latency (ms) ↓ | GPU peak allocated (MiB) ↓ |
+|:--|--:|--:|--:|
+| XFeat MNN | 22.26 | 53.43 | 1,088.62 |
+| LG Pair1 Unfrozen | 25.99 | 122.86 | 1,155.98 |
+| TinyCorr scale-8 Unfrozen | **20.43** | **47.67** | **1,080.98** |
+| RoMa outdoor | 256.73 | — | 2,660.13 |
+| Hybrid | — | — | — |
 
-RoMa 的 AUC@5 高出 XFeat **27.00 個百分點**，但 GPU latency 約為 XFeat 的 **5.48 倍**，峰值 GPU 記憶體約為 **7.61 倍**。這是後續研究在維持 XFeat 效率的同時提升準確度的動機。表中其餘未測量欄位為 Proposal 未提供的數據。
+計時包含 decode/resize、transfer、model inference 與 native output decode，不含模型載入、GT、correspondence sampling 或 pose solver；各模型 native resolution 與輸出工作量不同，因此不是等工作量或完整 end-to-end benchmark。RoMa CPU 只有獨立單對測試（42.98 s），不列為 16-pair median。
 
-### 5.2 AUC@5 的解釋
+LG Pair1 在此 GPU benchmark 比 XFeat 多約 3.73 ms，CPU 時間則約為 2.30 倍。尚無 LG Pair6 的同協定 latency，因此不能從 AUC 表推定其效率。
 
-AUC@5 是姿態誤差曲線在 0° 到 5° 範圍內的 area under curve，通常正規化成百分比，越高越好。
+[完整 CPU/GPU benchmark、peak reserved memory 與 RSS](RESULTS_DETAILS.md) · [Benchmark provenance](assets/v58_100k_eval_provenance.json)
 
-![AUC@5 示意](assets/auc5_explainer.svg)
+## 7. Hybrid
 
-*圖 7：橫軸是估計姿態誤差，縱軸是誤差不超過該值的影像對比例。AUC@5 累積 0–5° 的整段曲線，不是單一 5° 通過率。*
+### 7.1 Architecture — Cross-image Context + Coarse-to-Fine
 
-AUC、correct@3 和 coverage 是不同層級的指標，不能互換：
-
-- AUC 評估配對交給姿態 solver 後的整體幾何結果。
-- correct@3 / correct@5 評估單一配對點的像素誤差。
-- coverage 評估搜尋介面是否包含幾何有效真值位置。
-
-## 6. 已有研究結果：互動深度階梯
-
-以下為原有互動深度 pilot，**非** v58 100k continuation、historical-dev 評估或 official MegaDepth1500 test。表格和圖保留原數值；training loss 不可用來推斷 AUC、correctness 或泛化。
-
-| 分支 | Frozen AUC@5 | Unfrozen AUC@5 | Frozen CPU s/pair | Unfrozen CPU s/pair |
-|---|---:|---:|---:|---:|
-| I0：基本匹配頭 | 27.82% | 20.00% | 1.139 | 1.448 |
-| I1：一層圖內上下文 | 32.55% | 37.42% | 1.469 | 1.678 |
-| I2：一層圖內加跨圖互動 | 35.33% | 38.15% | 1.947 | 2.231 |
-| I4：兩次重複互動 | 36.63% | 42.72% | 2.795 | 3.041 |
-| I6：六次重複互動 | 46.85% | 49.10% | 6.128 | 6.390 |
-
-![互動深度 AUC](assets/focus_int_auc.png)
-
-![互動深度 CPU](assets/focus_int_cpu.png)
-
-此 pilot 顯示互動深度增加通常伴隨 AUC 和 CPU 成本上升；仍需 matched control 與未見 scene 驗證。
-
-## 7. 已有研究結果：粗到細定位階梯
-
-以下 L0/L1/L2 結果為原有 pilot，**非** v58 100k continuation 或驗證集結果。
-
-| 分支 | Frozen AUC@5 | Unfrozen AUC@5 | Frozen CPU s/pair | Unfrozen CPU s/pair |
-|---|---:|---:|---:|---:|
-| L0：global correlation + coordinate expectation | 5.59% | 7.92% | 1.507 | 1.525 |
-| L1：L0 + coarse refinement | 5.27% | 15.65% | 1.981 | 1.992 |
-| L2：L1 + fine refinement | 7.39% | 16.56% | 2.127 | 2.135 |
-
-![粗細定位 AUC](assets/focus_stage_auc.png)
-
-![粗細定位 CPU](assets/focus_stage_cpu.png)
-
-在此 pilot 的 unfrozen 條件下，L0→L1 增加 7.73 個百分點、L1→L2 增加 0.91 個百分點；這不代表 fine stage 無效。
-
-### v58 continuation 與評估摘要
-
-以下結果各自標明資料範圍，不混合 pilot、training-derived historical-dev 與原始 MegaDepth1500 test。詳細 protocol、逐項指標、artifact hashes 和 caveats 保留於[詳細結果附錄](RESULTS_DETAILS.md)、[historical-dev provenance](assets/v58_100k_eval_provenance.md)及[機器可讀 provenance](assets/v58_100k_eval_provenance.json)。
-
-#### Continuation loss（非完整訓練歷史）
-
-Run `g2l-v58-target100k-a3bc66ea93c9` 的可重現圖表只涵蓋 batch 90523–99999 binned training objective。原始 log 不在 checkout；圖表不代表完整 100k-step run、validation loss 或 checkpoint audit。Binned evidence SHA-256：`e9069d361febb9ae55888e4af3506cf53933032a3f12d5520a5ba516aa2298de`；重現命令及驗證細節見[附錄](RESULTS_DETAILS.md)。
-
-![v58 continuation loss — LightGlue family](assets/v58_100k_loss_lg.svg)
-
-![v58 continuation loss — Tiny family](assets/v58_100k_loss_tiny.svg)
-
-#### Historical-dev 品質評估（464 對；training-derived，非 blind validation / official test）
-
-Pose AUC 為失敗納入的姿態誤差 recall 曲線正規化面積，單位為百分比；分母為該組全部 464 對，失敗視為無限誤差。Correct@3/5 的分母是 depth-known predicted matches，而非 pair 數。不同 correspondence populations 的點數與 precision 不可直接當作同一候選集合比較。
-
-| Evaluation | Pose failures / 464 | AUC@5 / @10 / @20 |
-|---|---:|---:|
-| Frozen `lg_head` | 166 | 0.03194 / 0.06187 / 0.11152 |
-| Frozen `lg_self1` | 143 | 0.03057 / 0.05724 / 0.11229 |
-| Frozen `lg_pair1` | 85 | 0.06238 / 0.11688 / 0.19523 |
-| Frozen `lg_pair2` | 138 | 0.07953 / 0.12970 / 0.19912 |
-| Frozen `lg_pair6` | 73 | 0.15481 / 0.23397 / 0.33297 |
-| Unfrozen `lg_head` | 204 | 0.00894 / 0.02728 / 0.07386 |
-| Unfrozen `lg_pair1` | 54 | 0.09216 / 0.16364 / 0.24971 |
-| Exploratory TinyCorr scale-8 frozen / unfrozen | 0 / 0 | 0.00755 / 0.02127 / 0.04968; 0.02055 / 0.04959 / 0.10976 |
-| RoMa outdoor (single run) | 0 | 0.64921 / 0.75096 / 0.82332 |
-| XFeat MNN comparator | 0 | 0.08145 / 0.13823 / 0.21862 |
-
-TinyCorr scale-8 is not upstream scale-4 `match()`; RoMa outdoor uses dense sampled matches while XFeat MNN is sparse. Results are single runs on two training-derived scenes, not generalization estimates; no matched latency/memory claim is made. Full correctness tables, denominators, model protocols and audit limitations are in the [detail appendix](RESULTS_DETAILS.md).
-
-#### 工程 benchmark 摘要（historical-dev 16-pair subset）
-
-RTX 5070 CUDA: one warm-up and five repetitions per pair; time includes decode/resize, transfer, inference and native output decode, excluding model load, GT/meta reads, sampling and pose solver. Paths have different workloads and are not equal-work/full-pipeline comparisons.
-
-| CUDA path | Median of pair medians (ms) | Peak allocated / reserved (MiB) |
-|---|---:|---:|
-| `lg_pair1__unfrozen` + XFeat extraction/decode | 25.99 | 1,155.98 / 1,250 |
-| XFeat extraction + MNN | 22.26 | 1,088.62 / 1,240 |
-| TinyCorr scale-8 + upsample | 20.43 | 1,080.98 / 1,246 |
-| RoMa outdoor native `match()` | 256.73 | 2,660.13 / 4,862 |
-
-Final CPU 16-pair medians: XFeat MNN 53.43 ms, pair1 122.86 ms, TinyCorr 47.67 ms. RoMa has only a single-pair feasibility run (42.980765 s; process high-water RSS 5,863,036 KiB), not a 16-pair benchmark. Full timing/RSS boundaries and earlier runs are in [benchmark provenance](assets/v58_100k_eval_provenance.json) and [detail appendix](RESULTS_DETAILS.md).
-
-#### 原始 MegaDepth1500 test（與 historical-dev 分開）
-
-原始 ordered test 共 1,500 對：`0015_0` 600 對、`0022_0` 900 對。Pose AUC 是姿態誤差 recall 曲線在指定閾值內的正規化面積，以下以百分比表示；不是「成功 pair 比例」。每個 AUC 的 recall 分母為該列全部 1,500 對，pose failure 計為無限誤差。Solver threshold 為 2.5 native pixels、confidence 0.99999、最多 1,000 iterations。無獨立 depth/visibility GT，因此 correct@3/5 不可用。逐 pair 誤差與 1,500 ordered image identities 見[compact evidence](assets/md1500_v58_pose_evidence.json)，checkpoint/source hashes 與限制見[provenance](assets/md1500_v58_provenance.json)。
-
-| Checkpoint / same-run XFeat MNN | Pose failures / 1,500 | AUC@5 / @10 / @20 (%) |
-|---|---:|---:|
-| `lg_pair1__unfrozen`（passes 0/1/2 的 AUC 平均） | 每 pass 0 | 46.16495 / 60.57065 / 72.85746 |
-| Pair1-run XFeat MNN | 每 pass 0 | 42.95962 / 56.68604 / 67.79102 |
-| `lg_pair2__frozen`（one effective evaluation） | 5 | 46.70158 / 61.65167 / 74.13006 |
-| Pair2-run XFeat MNN | 0 | 42.66940 / 56.48381 / 67.74868 |
-| `lg_self1__frozen`（one solver pass；不主張 seed control） | 0 | 42.24589 / 56.29444 / 68.76394 |
-| Self1-run XFeat MNN | 0 | 42.66940 / 56.48381 / 67.74868 |
-| `lg_pair6__frozen`（one effective evaluation） | 0 | 54.78224 / 69.41153 / 80.52880 |
-| Pair6-run XFeat MNN | 0 | 42.66940 / 56.48381 / 67.74868 |
-
-Pair1 evaluator 將每 pass seed 傳入 PoseLib RANSAC options；PoseLib 2.0.5 接受此 option，但內部 RNG 使用及因果效果未獨立驗證。Pair2、pair6 三份輸出逐 byte 相同，各視為一次有效 evaluation；pair6 未傳 PoseLib seed。Self1 只有一次 solver pass，不主張 seed control。Pair2 per-scene 結果：
-
-| Scene | Pairs | Pose failures（pair2 / XFeat） | Pair2 AUC@5 / @10 / @20 (%) | XFeat AUC@5 / @10 / @20 (%) |
-|---|---:|---:|---:|---:|
-| `0015_0` | 600 | 0 / 0 | 48.747 / 63.215 / 76.121 | 47.045 / 60.521 / 71.489 |
-| `0022_0` | 900 | 5 / 0 | 45.393 / 60.664 / 72.858 | 39.808 / 53.848 / 65.309 |
-
-Pair1 的 candidate 與同 run XFeat 均套用 non-finite/out-of-image mask；1,500 rows 兩臂均為零筆移除。XFeat 的 `out_of_bounds` 欄位在 evaluator 中硬編碼為 0，非獨立計數。另一次 XFeat bounds-filter ablation 使用錯誤 coordinate-size 上界，不適用於 historical comparison。以上 official-test 結果不與 historical-dev 數值混用。
-
-## 8. 最後的 Hybrid：結合上下文與粗到細定位
-
-Hybrid 是在兩條階梯都完成後才測的結合模型，目的不是直接把所有東西疊上去，而是檢查搜尋改善和定位改善是否互補。
+Hybrid 保留 XFeat CNN 與 native TinyRoMa coarse/fine matcher，在 1/8 coarse feature 進入 correlation 前加入低解析度的雙向 Cross-Attention。
 
 ```text
-XFeat shared CNN
-  → optional context block (I1 or selected depth)
-  → global correlation (L0)
-  → coarse refinement (L1)
-  → fine refinement (L2)
-  → final correspondence
-  → fixed PoseLib evaluation
+Image A                         Image B
+   │                               │
+XFeat CNN                       XFeat CNN
+   │                               │
+   ├── Fine features (1/4) ────────┤───────────────┐
+   │                               │               │
+Coarse features (1/8)      Coarse features (1/8)    │
+   │                               │               │
+   └────── AvgPool + Cross-Attention               │
+                 │                                 ││
+      Projection + Upsample + Residual             ││
+                 │                                 ││
+          Dense Correlation                        ││
+                 │                                 ││
+       Coarse Matching (1/8)                       ││
+                 │                                 ││
+       Fine Refinement (1/4) ◄─────────────────────┘
+                 │
+          Flow + Certainty
 ```
 
-### Hybrid 消融矩陣
+在 768×1024 訓練解析度下，coarse feature 為 64×96×128，經 2×2 average pooling 後成為 3,072 個 64 維 token。雙向 attention 共享參數，以 zero-initialized projection 殘差注入原始 feature；原本的 dense correlation 與 coarse/fine matcher 保持不變。
 
-| 組合 | 上下文互動 | 全局／座標細化 | 目前狀態 |
-|---|---|---|---|
-| baseline | 無 | 無 | 已有 Proposal 實測；待統一協定重跑 |
-| context-only | 選定的 I1 或最佳淺層 | 無 | 未測量 |
-| refinement-only | 無 | L0→L1→L2 | 未測量 |
-| full hybrid | 選定互動深度 | L0→L1→L2 | 未測量 |
+| Component | Configuration |
+|:--|:--|
+| Backbone | XFeat, unfrozen |
+| Context | Shared bidirectional cross-attention, 4 heads, 64D |
+| Added parameters | 20,928 |
+| Coarse / fine matcher | Native TinyRoMa |
+| Optimizer | AdamW |
+| Learning rate | Tiny 1e-5 / Context 1e-4 |
+| Batch / microbatch | 8 pairs / 1 pair |
+| Loss | Native RobustLosses |
+| Training target | 100k fresh Hybrid optimizer updates |
 
-Hybrid 必須與兩個 baseline 使用相同 validation split、exposure、輸入解析度、姿態 solver 和時間邊界。至少要同時回報 AUC、correct、coverage、CPU/GPU latency 和峰值記憶體，才能判斷改善是否值得。
+### 7.2 Evaluation Plan
 
-## 9. 研究流程與停止規則
+| Experiment | Image interaction | Localization |
+|:--|:--|:--|
+| XFeat MNN | None | Sparse MNN |
+| Context-only | LightGlue-style | Sparse matching |
+| Refinement-only | None | Native TinyRoMa |
+| **Hybrid** | Pooled cross-attention | Native TinyRoMa |
+| Hybrid Self control (planned) | Pooled self-attention | Native TinyRoMa |
 
-1. 固定 XFeat 與 RoMa baseline 的版本、權重、輸入解析度、manifest 和計時邊界。
-2. 依統一協定重跑 baseline，核對第 5.1 節的 Proposal 數值並補齊缺少的指標。
-3. 固定資料有效性：scene split、pair hash、深度完整性、相機幾何和有效 pair 數。
-4. 依序分析 I0→I1→I2→I4→I6。
-5. 依序分析 L0→L1→L2。
-6. 只選通過成本和重現門檻的模組進入 Hybrid。
-7. 對搜尋失敗、粗階段錯配、附近定位失敗和姿態 solver 失敗分開統計。
-8. 只有在多個 scene 可重現、增益高於測量誤差且成本可接受時，才進入長訓和最終測試。
+Hybrid 的關鍵問題是跨影像資訊交換能否改善 dense correlation 的品質，同時控制新增成本。它目前沒有減少 native dense correlation 的搜尋規模。
 
-每個實驗開始前寫清楚：它要改變的架構決策、證據缺口、曝光預算、pass/stop 條件。實驗結束後更新方法、數據、限制和下一步。
+### 7.3 Implementation Status
 
-## 10. 課程分工與交付
+[Hybrid source code](https://github.com/raeyu0714/ML_FP/tree/review/hybrid-live-f7171b9f1d08/hybrid/live-f7171b9f1d08) · [Implementation and tests](https://github.com/raeyu0714/ML_FP/blob/review/hybrid-live-f7171b9f1d08/hybrid/live-f7171b9f1d08/README.md)
 
-| 角色 | 工作 | 交付 |
-|---|---|---|
-| 資料與評估 | manifest、geometry sanity、AUC/correct、split | evaluation script、protocol |
-| XFeat baseline | backbone、候選、descriptor、CPU profile | baseline report |
-| RoMa baseline | coarse/fine pipeline、速度與記憶體 | baseline report |
-| 改善模組 | I0–I6、L0–L2、Frozen/Unfrozen、Hybrid | model code、tables |
-| 分析與簡報 | 圖表、限制、proposal、個人貢獻 | figures、slides、contribution log |
+模型、native data handoff、單步 optimizer update 及 checkpoint/controller fixtures 已有測試紀錄。正式 Ray 多窗口訓練尚未完整驗證，production resume 尚未完成；100k Hybrid AUC 與 latency 待測量。
 
-## Repository 結構
+## 8. Research Summary
 
-```text
-ML_FP/
-├── README.md
-├── assets/
-├── src/
-├── scripts/
-├── configs/
-├── experiments/
-├── figures/
-└── requirements.txt
+目前結果顯示：跨影像互動深度是提升 XFeat 匹配準確率的重要研究方向，LG Pair6 在 MegaDepth1500 上由同次 XFeat 對照的 42.67% 提升至 **54.78% AUC@5**。另一方面，TinyRoMa-style 全局搜尋與粗細定位提供了不同於稀疏候選匹配的座標輸出方式。
+
+接下來將以同預算 TinyRoMa control、Hybrid Self / Cross 及 Frozen / Unfrozen 對照，驗證兩種機制是否互補，並同時測量 MegaDepth1500 AUC、完整 pipeline latency 與 peak memory。
+
+---
+
+## Reproducibility & Resources
+
+| Resource | Description |
+|:--|:--|
+| [RESULTS_DETAILS.md](RESULTS_DETAILS.md) | 完整 pilot、100k checkpoint、correctness、timing 與 protocol |
+| [100k loss evidence](assets/v58_100k_loss_binned.json) | 可重現的 continuation loss 數據 |
+| [Loss validation](assets/v58_100k_loss_validation.json) | Loss evidence 驗證摘要 |
+| [Historical-dev provenance](assets/v58_100k_eval_provenance.json) | Checkpoint、評估與 benchmark metadata |
+| [MegaDepth1500 provenance](assets/md1500_v58_provenance.json) | 官方 test protocol 與 artifact identities |
+| [MegaDepth1500 pair evidence](assets/md1500_v58_pose_evidence.json) | 1,500 對影像識別及 pose error |
+| [Hybrid review branch](https://github.com/raeyu0714/ML_FP/tree/review/hybrid-live-f7171b9f1d08) | 最新 Hybrid 模型與訓練整合 |
+
+重現 loss 圖：
+
+```bash
+python3 -I scripts/plot_verified_v58_loss.py assets/v58_100k_loss_binned.json --output-dir /tmp/v58-loss
 ```
 
-不要提交影像、深度、私密資料、API key、虛擬環境或大型 checkpoint。大型結果只記錄外部路徑、hash、step 和取得方式。
+完整原始資料、部分 evaluator、checkpoint 與 training log 位於外部訓練環境；本 repository 保存可發布的證據及其 provenance。不要提交 MegaDepth 原始資料、大型 checkpoints 或私密憑證。
 
-## 目前狀態
+### References
 
-已完成：
-
-- 影像配對問題、XFeat/RoMa baseline 架構與優缺點說明。
-- MegaDepth 理由、資料切割與 2,000,000 exposure 預算。
-- Proposal 的 XFeat／RoMa baseline 實測數據（第 5.1 節）。
-- 100k v58 frozen LightGlue-family 與 unfrozen LG-head 在 historical-dev 的單次 paired evaluation（不含 Tiny/RoMa evaluation）。
-- v58 continuation 的 90523–100000 區間 binned training loss 圖與來源 hash 摘要。
-
-尚未完成：
-
-- Tiny/RoMa 100k checkpoint 的 historical-dev evaluation；不可由 loss 推測其結果。
-- XFeat/RoMa baseline 在完整統一協定下的正式重跑，以及尚缺指標的補測。
-- Hybrid 的正式訓練與評估。
-- 未見場景測試、多 seed 不確定度和完整 GPU/CPU/記憶體報告。
-
+- XFeat — Accelerated Features for Lightweight Image Matching
+- LightGlue — Local Feature Matching at Light Speed
+- RoMa — Robust Dense Feature Matching
+- TinyRoMa — Lightweight Dense Matching
+- MegaDepth — Learning Single-View Depth Prediction from Internet Photos
