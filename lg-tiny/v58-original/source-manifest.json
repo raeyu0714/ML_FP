@@ -1,0 +1,241 @@
+{
+  "source_commit": "7af6bd61b12355e8397b5b3fe70843b6646bfebe",
+  "scope": "recovered scripts snapshot, not full repository or all external dependencies",
+  "manifest": [
+    {
+      "path": "scripts/audit_tiny_depth_complete_archive.py",
+      "bytes": 38521,
+      "sha256": "1b125166d35766990d8140f8b6c0db4a120875f9b681429bf1704813ad30e8fa"
+    },
+    {
+      "path": "scripts/audit_tiny_depth_three_volumes.py",
+      "bytes": 19704,
+      "sha256": "fd7832fe891200ee290eb69a3a3d790f3f3a31cc353992f799251beac5ebd4c7"
+    },
+    {
+      "path": "scripts/completed_training_cache.py",
+      "bytes": 1473,
+      "sha256": "5f079a493a9f126341aa6debf356b87c01c7b61b7b75237dbd34ce016c8961c5"
+    },
+    {
+      "path": "scripts/convert_megadepthx_metadata.py",
+      "bytes": 32541,
+      "sha256": "16bf4f2c26253d42b998a44cdeffd14aa84bd79183d6261ad4a166c55b390983"
+    },
+    {
+      "path": "scripts/g2l_region_geometry.py",
+      "bytes": 7905,
+      "sha256": "ec1696f32bd3a5d933ca23888ab686901287d80c521b6f0214d2d5abe986fa45"
+    },
+    {
+      "path": "scripts/gf_geometry_depth.py",
+      "bytes": 3713,
+      "sha256": "e4cc56ddb91a6c4edb58b4560709dfa9b3121c8ce326205dab7b90216973e0de"
+    },
+    {
+      "path": "scripts/gf_geometry_epipolar.py",
+      "bytes": 5578,
+      "sha256": "83c06b36e340bebe080e3b2afd91ca007003280be1eb6057b8f6965ae66dc7ee"
+    },
+    {
+      "path": "scripts/gf_geometry_gt.py",
+      "bytes": 4235,
+      "sha256": "072d8df7d2b0f217f6834fcd1725370baa5909d77b536195818703b70e1d7532"
+    },
+    {
+      "path": "scripts/gf_geometry_homography.py",
+      "bytes": 12316,
+      "sha256": "31af3c023ad9252c1314f2c1671f5d57e76fa64948b5b1acf5dcc96a9d5892ec"
+    },
+    {
+      "path": "scripts/gf_geometry_license.py",
+      "bytes": 11436,
+      "sha256": "a3510dbd8a6500094a3f3409bfe82c43113a877c78e812b5a93479914b4adecd"
+    },
+    {
+      "path": "scripts/gf_geometry_utils.py",
+      "bytes": 5666,
+      "sha256": "43287d9b833c9ed3329b6deed7ff679d986be292606364e53cd4e0d6c2d7e908"
+    },
+    {
+      "path": "scripts/gf_geometry_wrappers.py",
+      "bytes": 14093,
+      "sha256": "6d91b617f2eae0142efff5a99b58965b6f7274f7939d0752f8a64d72f3964f1c"
+    },
+    {
+      "path": "scripts/ladder_training_ops.py",
+      "bytes": 13626,
+      "sha256": "71de98d632a7b0de08223e6de63ab688a4bc1d7f20e3de2b8c2d8c4f04d1300b"
+    },
+    {
+      "path": "scripts/lg_training_method.py",
+      "bytes": 8268,
+      "sha256": "9f75ed6c0b49ef57c842c8437e298aa1f37bd626da28d19cb0ebd63267cfc443"
+    },
+    {
+      "path": "scripts/local_rgb_overlay.py",
+      "bytes": 2770,
+      "sha256": "f2dc2ff9529f86318152320fdad5aa34781615ccb223ba45a8b47c5f8c110307"
+    },
+    {
+      "path": "scripts/matcher_ladder.py",
+      "bytes": 8734,
+      "sha256": "5f49317cbbd5db896f69f24a88c4ddaa41e742d07ca88c430c930f90724d86d2"
+    },
+    {
+      "path": "scripts/matcher_ladder_matrix.py",
+      "bytes": 13180,
+      "sha256": "f72c12e539b0fea194c5fbd607f23cbf7fe5a800d65ba4e923af37ab8246299f"
+    },
+    {
+      "path": "scripts/ray_cv_acquire_tiny.py",
+      "bytes": 15449,
+      "sha256": "2c6578e5548798380b77f317847ff416af8baca6bcf2c65d5f70ccd02778d9b4"
+    },
+    {
+      "path": "scripts/ray_cv_official_tiny.py",
+      "bytes": 53389,
+      "sha256": "892e9eed692d44667f36231bdda9bddf575f3dd35c1b7eed7e61d416ef75f2a1"
+    },
+    {
+      "path": "scripts/ray_cv_owned_source.py",
+      "bytes": 5108,
+      "sha256": "0992f2653b57c66f737deff8d3c0086fa46456e95181b97006755056087ecd97"
+    },
+    {
+      "path": "scripts/ray_cv_real_smoke.py",
+      "bytes": 14672,
+      "sha256": "8a3b0559f361aa3361d567614af3a3a8199c8c9255ebea3664f3dbc27b1d349e"
+    },
+    {
+      "path": "scripts/ray_cv_shared_long.py",
+      "bytes": 47708,
+      "sha256": "5f133ef89272c571cd8763d42de922cc9abaf0d661711383b8379ae2b55916ef"
+    },
+    {
+      "path": "scripts/ray_cv_shared_window.py",
+      "bytes": 16314,
+      "sha256": "3586457cc910a41d5edf9fafb68d0f3f69be4200717b04c3714bcfc65c25c520"
+    },
+    {
+      "path": "scripts/shared_window_cache.py",
+      "bytes": 15859,
+      "sha256": "3fe941e09b410339f3dd3e2895c50ce4287ea20429c8da0bc577458d8e0c8a5a"
+    },
+    {
+      "path": "scripts/shared_window_checkpoints.py",
+      "bytes": 7522,
+      "sha256": "3c6a433b511952c591aba3a5c6e9705368d705cc71b4044af626e0a4f7b6f91c"
+    },
+    {
+      "path": "scripts/shared_window_controller.py",
+      "bytes": 12859,
+      "sha256": "70484fd855766347e16f70e3d017ef6564756979ebe7c2a13b566aa311683711"
+    },
+    {
+      "path": "scripts/shared_window_data_worker.py",
+      "bytes": 11662,
+      "sha256": "566608c62076813566b9fd9b542a54bb3e19845927c04b9c1c3508707b4ee7b4"
+    },
+    {
+      "path": "scripts/shared_window_gluefactory_gt.py",
+      "bytes": 5326,
+      "sha256": "eebc3a89a1d3b86fcacdf5fd087394e49e0982e19c823516f52c393bc1ffd632"
+    },
+    {
+      "path": "scripts/shared_window_gpu_worker.py",
+      "bytes": 32309,
+      "sha256": "9ab49072f8f4cfea8cfa54b9adb2b218b1d265e1f7d7553817dc890aa223739e"
+    },
+    {
+      "path": "scripts/shared_window_input_ab.py",
+      "bytes": 12607,
+      "sha256": "ff46e8cb50d8d7f5faa69478f8c3171a22953a897fc98616cdf37189c2200721"
+    },
+    {
+      "path": "scripts/shared_window_journal.py",
+      "bytes": 11417,
+      "sha256": "a3fe794b7297e54f19c57a6b77970daeacf42c6ebaf436e79e2688d911dec342"
+    },
+    {
+      "path": "scripts/shared_window_legacy.py",
+      "bytes": 6462,
+      "sha256": "6a1ed2f6c13f414c7829895ad2495c95913d8cb8d310adfde5435cb6a03cec28"
+    },
+    {
+      "path": "scripts/shared_window_method_lg.py",
+      "bytes": 14957,
+      "sha256": "008be565d4e97703be4680d31fd01cbe8f12c847d2db3b41967eca9deaa345b3"
+    },
+    {
+      "path": "scripts/shared_window_native_data.py",
+      "bytes": 7636,
+      "sha256": "7ce760254be4739a666b5175adfd72782145e9b73b8fd50cbd989d23a090ce3b"
+    },
+    {
+      "path": "scripts/shared_window_native_lg.py",
+      "bytes": 16782,
+      "sha256": "94335ea2b49632933668c1925e625a8caddafd62ecb31c17d3a5d7936e823cb0"
+    },
+    {
+      "path": "scripts/shared_window_native_tiny.py",
+      "bytes": 19247,
+      "sha256": "7a19a4894eee2df7dcbcb75b7c22b2aaca6cc58a618751fc0b1e9487571f52a9"
+    },
+    {
+      "path": "scripts/shared_window_plan.py",
+      "bytes": 5998,
+      "sha256": "453c4962a6e05b4ea93bc4868c57510473b9cb81e659567ccf4f6ae7a1a46193"
+    },
+    {
+      "path": "scripts/shared_window_rng.py",
+      "bytes": 4401,
+      "sha256": "c2bdbd379f4d826fa18e0295fa29d86e33369910a3c64e1cd5e69f91036d832a"
+    },
+    {
+      "path": "scripts/shared_window_source.py",
+      "bytes": 3513,
+      "sha256": "f876bbd96155e0a6055ae83b08c35208e42a86d356d516e99b26c82ec1adfe34"
+    },
+    {
+      "path": "scripts/shared_window_supply.py",
+      "bytes": 4900,
+      "sha256": "7d3d234277b3cda3889620d3d3075dff00ff46926ed1d543d83b41aeaa93e015"
+    },
+    {
+      "path": "scripts/shared_window_telemetry.py",
+      "bytes": 15535,
+      "sha256": "886d795a822f281bd2287116e11cad5bd5f44409141da152042c4e51402cfe3c"
+    },
+    {
+      "path": "scripts/shared_window_training_journal.py",
+      "bytes": 6475,
+      "sha256": "d3004672f068ea03a0364a4f64944c510dae4bbbb6f119dc902b47a827ac5565"
+    },
+    {
+      "path": "scripts/tiny_full_content.py",
+      "bytes": 14144,
+      "sha256": "88b6212d8ad093edea7d58a73304f40ec211d172ce2444e936b87b25806bd698"
+    },
+    {
+      "path": "scripts/tiny_http_range_file.py",
+      "bytes": 9908,
+      "sha256": "34b5b6f1122744f9620c7e4ec8caf72763e4ec24ba8fd0bd335ba8b43b550b58"
+    },
+    {
+      "path": "scripts/tiny_native_resume_qualification.py",
+      "bytes": 10529,
+      "sha256": "08dc7b89fe492ed843f3a6ce1dfec49eb7583a5167b789dc834c1cfe81fc0930"
+    },
+    {
+      "path": "scripts/tiny_official_model.py",
+      "bytes": 7387,
+      "sha256": "dbb4950fc703cf6444d76faac71ac9651ffbb8a66f3099f6669f1d8e88c6681b"
+    },
+    {
+      "path": "scripts/tiny_staged_manifest.py",
+      "bytes": 12641,
+      "sha256": "54fc67467b214b00dd7333a75778760b5bb1d480e7cc068b1955fe1725688022"
+    }
+  ]
+}
