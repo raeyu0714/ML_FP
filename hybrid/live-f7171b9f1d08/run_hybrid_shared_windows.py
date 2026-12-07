@@ -53,6 +53,9 @@ def main():
     parser.add_argument('--model-output-dir',type=Path)
     parser.add_argument('--maximum-updates',type=int,default=None,
                         help='Absolute data cursor ceiling; defaults to start plus optimizer updates')
+    parser.add_argument('--data-store-bytes',type=int,help='Hybrid endpoint store cap; default 8 GiB')
+    parser.add_argument('--run-wall-seconds',type=int,help='Full invocation wall budget; default 30 days')
+    parser.add_argument('--rpc-timeout-seconds',type=int,help='Individual actor call timeout; default 3600s')
     parser.add_argument('--optimizer-updates',type=int,default=100000,
                         help='Hybrid optimizer steps from the fresh zero-update lineage')
     parser.add_argument('--resume',action='store_true',help='Resume the same immutable run from its validated joint journal')

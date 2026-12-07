@@ -186,6 +186,9 @@ def _run(args):
             or not args.run_id.startswith('hybrid-')):
         raise ValueError('Production requires an explicit Hybrid run ID beginning at preserved data cursor 90523')
     resuming=bool(getattr(args,'resume',False))
+    from hybrid_long_run_policy import (resolve_long_run_policy, DATA_CHECKPOINT_BYTES,
+        SHARED_RESERVE_BYTES)
+    long_policy=resolve_long_run_policy(args)
     # The initial descriptor records the original launch policy. Scheduling
     # future windows is not a model/data recipe change. A legacy launcher that
     # still passes 1 is upgraded to the original LG supply width (8).
@@ -518,7 +521,7 @@ def _run(args):
         supplier_actor=ray.remote(num_cpus=1,num_gpus=0,max_restarts=0,
             runtime_env=actor_env)(WindowSupplier).options(
                 name=args.run_id+'-supplier').remote(
-            str(supplier_root),commit,time.time()+83700,str(metadata_path),
+            str(supplier_root),commit,time.time()+long_policy.wall_seconds,str(metadata_path),
             initial_manifest['pool_order_and_identity'])
         producer_start=args.start
         producer_state=saved_data_state
@@ -568,7 +571,17 @@ def _run(args):
         pool_sha=canonical_sha(initial_manifest['pool_order_and_identity'])
         data_root=journal_root/'data-state'
         data_store=TorchCheckpointStore(data_root,source_commit=commit,recipe_sha256=recipe_sha,
-            max_total_bytes=32*2**20,max_checkpoint_bytes=2**20,min_free_bytes=5*2**30)
+            max_total_bytes=long_policy.data_store_bytes,max_checkpoint_bytes=DATA_CHECKPOINT_BYTES,
+            min_free_bytes=SHARED_RESERVE_BYTES)
+        # Fail before replay if even one new immutable endpoint cannot fit.
+        # No files are deleted to make a failing reservation pass.
+        data_store._budget(DATA_CHECKPOINT_BYTES)
+        print(json.dumps({'status':'hybrid_full_target_policy',
+            'optimizer_target':args.optimizer_updates,'data_store_bytes':long_policy.data_store_bytes,
+            'data_checkpoint_max_bytes':DATA_CHECKPOINT_BYTES,
+            'shared_reserve_bytes':SHARED_RESERVE_BYTES,
+            'run_wall_seconds':long_policy.wall_seconds,
+            'rpc_timeout_seconds':long_policy.rpc_timeout_seconds}),flush=True)
         def data_loader(reference,progress):
             return data_store.load(reference,owner='data_stream',kind='data',progress=progress)
         journal=TrainingWindowJournal(journal_root,recipe_sha,protocol_sha256=protocol_sha,
@@ -588,7 +601,8 @@ def _run(args):
                 raise ValueError('Validated journal descriptor mismatch')
             producer_start=settled['next_batch_index']
             producer_state=journal.committed_data_state()
-            model_updates_at_start=settled['cells']['hybrid_native']['updates']
+            # The cell can be ahead of the common cursor during an active transaction.
+            model_updates_at_start=producer_start-args.start
             active=settled['active_window']
             if active is not None and active.get('supply') is not None:
                 active_supply=dict(active['supply'],start_update=producer_start)
@@ -597,7 +611,7 @@ def _run(args):
                     _committed_boundary(settled,dict(run_descriptor),start=args.start,
                         cursor_cap=cursor_cap,target=args.optimizer_updates)
                 from hybrid_window_orchestrator import RayWindowSupplierProxy
-                active_supply=RayWindowSupplierProxy(supplier_actor,ray,timeout=83700,
+                active_supply=RayWindowSupplierProxy(supplier_actor,ray,timeout=long_policy.rpc_timeout_seconds,
                     supplier_root=supplier_root,
                     retry_incomplete=os.environ.get('HYBRID_RETRY_INCOMPLETE_SUPPLY')=='1').acquire(producer_start,
                         min(args.window_updates,cursor_cap-producer_start))
@@ -648,12 +662,13 @@ def _run(args):
             saved_data_state=producer_state,
             max_host_tensor_bytes=512*2**20,max_batch_tensor_bytes=256*2**20,
             max_host_rss_bytes=4*2**30,min_shared_free_bytes=5*2**30,
-            max_wall_seconds=83700,generation='hybrid-'+uuid.uuid4().hex,expected_input_sha256={})
+            max_wall_seconds=long_policy.wall_seconds,generation='hybrid-'+uuid.uuid4().hex,expected_input_sha256={})
         if set(producer_config)!=config_keys:
             raise ValueError('Original NativeDataWorker configuration contract changed')
         producer_actor=producer_cls.options(runtime_env=actor_env,
-            name=args.run_id+'-producer').remote(producer_config)
-        producer=RayDataProxy(producer_actor,deadline=time.monotonic()+83700)
+            name=args.run_id+'-producer').remote(producer_config,
+            data_store_bytes=long_policy.data_store_bytes,run_wall_seconds=long_policy.wall_seconds)
+        producer=RayDataProxy(producer_actor,deadline=time.monotonic()+long_policy.wall_seconds)
         if resuming:
             initial_data_ref_for_journal=None
             saved_data_state=None
@@ -735,6 +750,8 @@ def _run(args):
                 if cells!=['hybrid_native'] or self.runtime is None:raise ValueError('Hybrid checkpoint ownership mismatch')
                 index=self.runtime.controller_next_batch()
                 path=model_root/f'hybrid-{index}-{time.time_ns()}.pt'
+                if shutil.disk_usage(model_root).free<SHARED_RESERVE_BYTES+128*2**20:
+                    raise MemoryError('Hybrid model checkpoint shared reserve reached')
                 refpath=self.runtime.controller_checkpoint(path)
                 return {'hybrid_native':{'path':str(refpath),'sha256':_sha(refpath),'bytes':refpath.stat().st_size}}
         print(json.dumps({'status':'lg_style_window_policy','resume':resuming,
@@ -773,25 +790,37 @@ def _run(args):
                     handle.write(json.dumps(row,allow_nan=False)+'\n')
         invocation=uuid.uuid4().hex
 
+        # Protect every generation existing at launch, including the partial
+        # active model checkpoint from issue #2. Only this invocation's newly
+        # jointly committed generations participate in LG-style rolling retention.
+        preexisting={str(q) for root in (model_root,data_root) for q in root.iterdir()}
+        recent={model_root:[],data_root:[]}
         def on_commit(result):
-            # Match LG retention: retain current + recent generations, never
-            # touch the original LG store or any referenced checkpoint.
             state=journal.load()
             if state.get('active_window') is not None:
                 raise ValueError('Cannot reclaim checkpoints during an active transaction')
             protected={Path(state['cells']['hybrid_native']['checkpoint']['path']),
                        Path(state['data_checkpoint']['path']),model_root/'hybrid-initial.pt'}
+            removed=[]
             if os.environ.get('HYBRID_PRUNE_CHECKPOINTS','1')=='1':
-                for root,prefix in ((model_root,'hybrid-'),(data_root,'data-data_stream-hybrid-')):
-                    paths=[q for q in root.iterdir() if q.is_file() and not q.is_symlink()
-                           and q.name.startswith(prefix) and q.suffix=='.pt']
-                    paths.sort(key=lambda q:q.stat().st_mtime_ns,reverse=True)
-                    for q in paths[2:]:
-                        if q not in protected:
-                            q.unlink()
+                for root,reference in ((model_root,state['cells']['hybrid_native']['checkpoint']),
+                                       (data_root,state['data_checkpoint'])):
+                    q=Path(reference['path'])
+                    if q.parent!=root or q.is_symlink() or not q.is_file():
+                        raise ValueError('Unexpected committed checkpoint retention path')
+                    if str(q) not in preexisting and q not in recent[root]:
+                        recent[root].append(q)
+                    while len(recent[root])>2:
+                        old=recent[root][0]
+                        if old in protected or str(old) in preexisting or old.parent!=root or old.is_symlink():
+                            raise ValueError('Refusing to reclaim protected checkpoint')
+                        old.unlink(missing_ok=True)
+                        recent[root].pop(0)
+                        removed.append(str(old))
             rows=result.get('actual_batch_receipts',[])
             summary={k:v for k,v in result.items() if k!='actual_batch_receipts'}
             summary['invocation']=invocation
+            summary['reclaimed_checkpoint_paths']=removed
             summary['batches']=len(rows)
             summary['data_wait_seconds']=sum(r['pipeline_cpu_wall_seconds']['data_wait'] for r in rows)
             summary['worker_wait_seconds']=sum(r['pipeline_cpu_wall_seconds']['workers_wait'] for r in rows)
@@ -812,7 +841,7 @@ def _run(args):
             start=args.start,window_updates=args.window_updates,
             windows=None if args.windows==0 else args.windows,
             total_updates=args.optimizer_updates,
-            initial_manifest_sha=active_sha,timeout=83700,
+            initial_manifest_sha=active_sha,timeout=long_policy.rpc_timeout_seconds,
             initial_native_root=str(original_root),data_store=data_store,
             initial_window_updates=active_manifest['prepared_updates'],
             initial_supply=active_supply,initial_cursor=producer_start,

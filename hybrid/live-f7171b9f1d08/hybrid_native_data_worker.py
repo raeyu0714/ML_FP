@@ -7,6 +7,26 @@ from shared_window_cache import SharedBatchProducer
 
 class HybridNativeDataWorker(NativeDataWorker):
     """Retain the original two-consumer producer contract for Hybrid."""
+    def __init__(self,config,*,data_store_bytes=None,run_wall_seconds=None):
+        # The pinned LG source is qualified for one allocation (<=87300s).
+        # Construct it unchanged, then widen only this Hybrid actor's lifetime
+        # and store budget. NativeDataWorker.check reads self.config on each call.
+        from hybrid_long_run_policy import (LongRunPolicy, DEFAULT_DATA_STORE_BYTES,
+            DEFAULT_RPC_TIMEOUT_SECONDS, DATA_CHECKPOINT_BYTES)
+        from shared_window_checkpoints import TorchCheckpointStore
+        wall=config['max_wall_seconds'] if run_wall_seconds is None else run_wall_seconds
+        budget=DEFAULT_DATA_STORE_BYTES if data_store_bytes is None else data_store_bytes
+        policy=LongRunPolicy(budget,wall,DEFAULT_RPC_TIMEOUT_SECONDS)
+        bootstrap=dict(config,max_wall_seconds=min(wall,87300))
+        super().__init__(bootstrap)
+        self.config['max_wall_seconds']=policy.wall_seconds
+        self.store=TorchCheckpointStore(self.config['checkpoint_root'],
+            source_commit=self.config['source_commit'],
+            recipe_sha256=self.config['recipe_sha256'],
+            max_total_bytes=policy.data_store_bytes,
+            max_checkpoint_bytes=DATA_CHECKPOINT_BYTES,
+            min_free_bytes=self.config['min_shared_free_bytes'])
+
     def restore_data_state(self, state, window_sha256):
         import torch
         from shared_window_native_data import NativeWindowDecoder

@@ -1,3 +1,13 @@
+## Full-target run: issue #2
+
+The original LG actor and Hybrid driver both imposed a 32 MiB data-endpoint store cap. The Hybrid-owned actor now widens its own store after the verified original constructor; the driver uses the same policy. Default 8 GiB total, 1 MiB per endpoint, 5 GiB filesystem reserve. The original LG source is unchanged. The 30-day default invocation budget replaces the allocation-specific 83700s guards on the Hybrid supplier and producer; RPC timeout defaults to 3600s. External Ray/cluster allocation limits still apply.
+
+Resume the existing run with `--optimizer-updates 100000 --windows 0 --resume` and the original run ID/paths/recipe. Keep `HYBRID_WINDOW_UPDATES=32` (or the existing requested width); do not reset cursor or optimizer. The journal replays the exact active data window and skips the already durable cell update, then commits the data endpoint and advances jointly. Do not interpret an active cell's update count as the common cursor.
+
+Overrides: `HYBRID_DATA_STORE_BYTES`, `HYBRID_RUN_WALL_SECONDS`, `HYBRID_RPC_TIMEOUT_SECONDS` (also CLI flags). All generations present at invocation start are protected. As in LG, the default rolling policy retains the latest two newly committed model/data generations from this invocation; reclaimed paths are logged, only after joint commit. To retain every new generation set `HYBRID_PRUNE_CHECKPOINTS=0`; the storage reserve still applies. No migration, deletion of existing checkpoints or model/optimizer/recipe change is required. Validate in the actual Ray environment.
+
+---
+
 # LG-style long-training window policy
 
 - Production now uses the original LG v58 supply default of 8 effective batches per window (up to 50 via `--next-window-updates` or `HYBRID_WINDOW_UPDATES`). An old launcher passing `--window-updates 1` is automatically upgraded. The original supplier may fit fewer batches under its 2 GiB cap.
