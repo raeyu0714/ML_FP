@@ -56,6 +56,7 @@ def main():
     parser.add_argument('--data-store-bytes',type=int,help='Hybrid endpoint store cap; default 8 GiB')
     parser.add_argument('--run-wall-seconds',type=int,help='Allocation wall budget (maximum/default 23 hours, includes 15-minute checkpoint reserve)')
     parser.add_argument('--rpc-timeout-seconds',type=int,help='Individual actor call timeout; default 3600s')
+    parser.add_argument('--context-arms',help='Comma-separated cells; default hybrid_native. Matrix requires a new run ID.')
     parser.add_argument('--optimizer-updates',type=int,default=100000,
                         help='Hybrid optimizer steps from the fresh zero-update lineage')
     parser.add_argument('--resume',action='store_true',help='Resume the same immutable run from its validated joint journal')

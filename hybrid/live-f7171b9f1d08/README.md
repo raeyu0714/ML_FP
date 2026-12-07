@@ -1,3 +1,22 @@
+# Shared-data context comparison (experimental branch)
+
+This branch adds three **paper-inspired native 64D context adaptations**, not complete official model reproductions or pretrained weight transfers:
+
+| Cell | Context change |
+|---|---|
+| hybrid_native | Existing pooled bidirectional cross attention |
+| casp_context | Stride-16 top-8 regions, 4 stride-8 queries × 32 selected target tokens, shared bidirectional attention |
+| edm_context | Derived stride-16/32 pyramid, deep self/cross attention, progressive gated injection |
+| eloftr_context | Depthwise learned aggregation, max-pooled K/V, self attention with 2D RoPE, then cross attention |
+
+All use the same TinyRoMa dense correlation/fine decoder, unfrozen XFeat, native RobustLosses, effective batch8, zero-initialized residual projection and independent AdamW/RNG state. CasP routing is non-differentiable and DOES NOT restrict final dense correlation; EDM uses a derived pyramid instead of the official backbone; Efficient LoFTR is a lightweight adaptation, not official AG-RoPE equivalence.
+
+New run: use a new unique hybrid-* run ID and new output/journal/model directories, with original qualified initial 90523 source bundle. Use `--context-arms casp_context,edm_context,eloftr_context,hybrid_native --optimizer-updates 100000 --windows 0`. Set `HYBRID_PAIR_MICROBATCH=1`, `HYBRID_WINDOW_UPDATES=32`, keep 23-hour allocation. The optional existing-architecture control can be omitted to avoid duplicate work; compare separately at matched step count and disclose input schedule differences. **Never attach new cells to the existing Hybrid journal or load the current Hybrid checkpoint into a new context arm.** Resume the new matrix with the exact same arm list/run ID/recipe. Each batch is decoded once, staged once on GPU, and used serially by independent models. One optimizer step per cell per batch; shared supplier/journal and one checkpoint per cell per window. It saves duplicate input work but does not guarantee higher GPU model throughput. GPU memory and full native training must be validated on the RTX 5090.
+
+Run `python -m unittest test_hybrid_context_variants.py` before a fresh matrix launch. Verify first joint window has all selected cells and exact cursor increments, finite losses, independent checkpoint hashes, shared input identity, and peak VRAM. Use official MegaDepth1500 pose AUC and matching full-pipeline latency at matched committed update counts. Keep existing Hybrid running or resume it separately; the matrix is an independent fresh lineage.
+
+---
+
 ## Full-target run: issue #2
 
 The original LG actor and Hybrid driver both imposed a 32 MiB data-endpoint store cap. The Hybrid-owned actor now widens its own store after the verified original constructor; the driver uses the same policy. Default 8 GiB total, 1 MiB per endpoint, 5 GiB filesystem reserve. The original LG source is unchanged. Each invocation is capped at 23 hours (82800 seconds), including a 900-second checkpoint/shutdown reserve. Stop admitting new windows after 81900 seconds; complete the current transaction if time permits, then resume in a new allocation toward the same 100k target. RPC timeout defaults to 3600s, with actor calls bounded by the allocation deadline in the main window loop. External Ray/cluster allocation limits still apply.

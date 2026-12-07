@@ -47,10 +47,12 @@ def _committed_boundary(snapshot, descriptor, *, start, cursor_cap, target):
     if snapshot.get('run_descriptor')!=descriptor:
         raise ValueError('Joint journal is not bound to this immutable run descriptor')
     cursor=snapshot.get('next_batch_index')
-    row=snapshot.get('cells',{}).get('hybrid_native')
-    if (type(cursor) is not int or not isinstance(row,dict)
-            or type(row.get('updates')) is not int or row['updates']!=cursor-start
-            or not start<=cursor<=cursor_cap or row.get('checkpoint') is None
+    cells=snapshot.get('cells',{})
+    if (type(cursor) is not int or not isinstance(cells,dict) or not cells
+            or any(not isinstance(row,dict) or type(row.get('updates')) is not int
+                or row['updates']!=cursor-start or row.get('checkpoint') is None
+                for row in cells.values())
+            or not start<=cursor<=cursor_cap
             or snapshot.get('data_checkpoint') is None
             or snapshot.get('model_cursor_origin')!=start):
         raise ValueError('Committed model/data progress is inconsistent with immutable run bounds')
@@ -123,7 +125,7 @@ def _finalize_production_run(*,journal,args,descriptor,outcomes,initial_updates,
     target=args.optimizer_updates
     start=args.start
     if (state['next_batch_index']!=start+target
-            or state['cells']['hybrid_native']['updates']!=target
+            or not state['cells'] or any(row['updates']!=target for row in state['cells'].values())
             or state['model_cursor_origin']!=start
             or state.get('active_window') is not None
             or state.get('run_descriptor')!=dict(descriptor)
@@ -131,14 +133,15 @@ def _finalize_production_run(*,journal,args,descriptor,outcomes,initial_updates,
         raise ValueError('Run ended without the exact configured optimizer target and data cursor')
     receipt_path=Path(args.output_dir)/'receipt.json'
     if receipt_path.exists():raise FileExistsError(receipt_path)
-    receipt={'status':'completed','scope':'Ray production integration using original WindowSupplier and NativeDataWorker actor contracts; Hybrid single cell/joint journal; Ray execution must be performed in qualified environment',
+    receipt={'status':'completed','scope':'Ray production integration using original WindowSupplier and NativeDataWorker actor contracts; Hybrid context cells/joint journal; Ray execution must be performed in qualified environment',
         'run_id':recipe['run_id'],'start_cursor':start,'next_batch_index':state['next_batch_index'],
-        'model_initial_updates':model_initial_updates,'model_final_updates':state['cells']['hybrid_native']['updates'],
-        'model_updates_this_run':state['cells']['hybrid_native']['updates']-model_initial_updates,
+        'model_initial_updates':model_initial_updates,'model_final_updates':target,
+        'model_updates_this_run':target-model_initial_updates,
         'windows':len(outcomes),'initial_manifest_updates':initial_updates,
         'initial_window_cursor':[start,start+initial_updates],
         'subsequent_window_updates':args.window_updates,
-        'journal':str(journal.path),'hybrid_cell':state['cells']['hybrid_native'],
+        'journal':str(journal.path),'hybrid_cell':state['cells'].get('hybrid_native'),
+        'cells':state['cells'],
         'run_identity':args.run_id,'source_bundle_sha256':os.environ.get('HYBRID_BUNDLE_SHA256'),
         'data_endpoint':state['data_checkpoint'],'source_root':str(source_root),
         'supplier_input_root':str(args.supplier_owned_root),'supplier_output_root':str(supplier_root),
@@ -302,6 +305,13 @@ def _run(args):
     from shared_window_data_worker import RayDataProxy,TorchCheckpointStore
     from hybrid_native_data_worker import ray_hybrid_data_actor_class
     from hybrid_model import HybridTiny,HybridContext
+    from hybrid_context_variants import make_context,parse_arms,CONTEXT_VERSION
+    from hybrid_context_matrix_worker import ContextMatrixWorker
+    arms=parse_arms(getattr(args,'context_arms',None) or os.environ.get('HYBRID_CONTEXT_ARMS'))
+    matrix=arms!=['hybrid_native']
+    if matrix and args.run_id=='hybrid-f7171b9f1d08':
+        raise ValueError('A context matrix requires a NEW run ID; never alter the existing Hybrid lineage')
+    cell_specs=[{'cell_id':cell,'trainable':True} for cell in arms]
     from hybrid_native_runtime import HybridNativeRuntime,load_checkpoint
     from tiny_official_model import training_model_class
     from shared_window_native_tiny import native_rung_class
@@ -535,6 +545,8 @@ def _run(args):
             'data_protocol':DATA_PROTOCOL,'initial_manifest_sha256':initial_sha,
             'xfeat_sha256':_sha(args.xfeat),'model':'HybridTiny/native tiny_full',
             'loss':'native RobustLosses'}
+        if matrix:
+            recipe.update(context_matrix_version=CONTEXT_VERSION,context_arms=arms)
         if microbatch is None:
             if resuming:
                 matches=[n for n in (1,2,4,8)
@@ -543,7 +555,7 @@ def _run(args):
                     raise ValueError('Cannot infer immutable microbatch from saved recipe')
                 microbatch=matches[0]
             else:
-                microbatch=2
+                microbatch=1 if matrix else 2
         if microbatch!=1: recipe['pair_microbatch']=microbatch
         recipe_sha=canonical_sha(recipe)
         if resuming and recipe_sha!=persisted['recipe_sha256']:
@@ -591,7 +603,7 @@ def _run(args):
             return data_store.load(reference,owner='data_stream',kind='data',progress=progress)
         journal=TrainingWindowJournal(journal_root,recipe_sha,protocol_sha256=protocol_sha,
             pool_sha256=pool_sha,data_loader=data_loader,
-            cell_specs=[{'cell_id':'hybrid_native','trainable':True}])
+            cell_specs=cell_specs)
         initial_supply={'root':str(initial_acquisition_path.parent),
             'manifest_path':str(initial_manifest_path),'manifest_sha256':initial_sha,
             'acquisition_path':str(initial_acquisition_path),
@@ -686,13 +698,30 @@ def _run(args):
 
         # Build the production Hybrid model from the same native Tiny factory and
         # XFeat weights used by the native path; checkpoint storage is separate.
-        backbone=XFeatModel()
-        backbone.load_state_dict(torch.load(args.xfeat,map_location='cpu',weights_only=True),strict=True)
-        tiny=native_rung_class(training_model_class(Path(args.adapter_root)/'vendor/author/train_tiny_roma_v1_outdoor.py'))(backbone,'tiny_full','unfrozen')
-        tiny.exact_softmax=True
-        model=HybridTiny(tiny,HybridContext()).to(args.device)
-        objective=RobustLosses(ce_weight=.01,local_dist={4:4},depth_interpolation_mode='bilinear',
-            alpha={4:.15,8:.15},c=1e-4,epe_mask_prob_th=.001)
+        def build_runtime(cell):
+            if matrix:
+                # Identical Tiny/XFeat initialization in each new arm. RNG
+                # is isolated per cell when the joint worker consumes batches.
+                import random
+                import numpy as np
+                random.seed(53); np.random.seed(53); torch.manual_seed(53)
+            backbone=XFeatModel()
+            backbone.load_state_dict(torch.load(args.xfeat,map_location='cpu',weights_only=True),strict=True)
+            tiny=native_rung_class(training_model_class(Path(args.adapter_root)/'vendor/author/train_tiny_roma_v1_outdoor.py'))(backbone,'tiny_full','unfrozen')
+            tiny.exact_softmax=True
+            model=HybridTiny(tiny,make_context(cell)).to(args.device)
+            objective=RobustLosses(ce_weight=.01,local_dist={4:4},depth_interpolation_mode='bilinear',
+                alpha={4:.15,8:.15},c=1e-4,epe_mask_prob_th=.001)
+            cell_recipe=dict(recipe,context_cell=cell) if matrix else recipe
+            runtime=HybridNativeRuntime(model,objective,run_id=recipe['run_id'],recipe=cell_recipe)
+            return runtime
+        runtimes={cell:build_runtime(cell) for cell in arms}
+        from hybrid_native_runtime import capture_rng,restore_rng
+        initial_rng=capture_rng()
+        # Keep the existing single-cell worker implementation below untouched.
+        if not matrix:
+            model=runtimes['hybrid_native'].model
+            objective=runtimes['hybrid_native'].objective
         initial_updates=initial_manifest.get('prepared_updates')
         if (initial_manifest.get('start_update')!=args.start
                 or type(initial_updates) is not int or initial_updates!=8):
@@ -707,24 +736,27 @@ def _run(args):
             identity={'source_manifest_sha256':initial_sha,'data_files_sha256':{},
                 'augmentation_sha256':first_batch['augmentation_sha256'],
                 'window_sha256':initial_sha,'window_end':initial_manifest['start_update']+initial_updates}
-            runtime=HybridNativeRuntime(model,objective,run_id=recipe['run_id'],recipe=recipe)
-            runtime.next_batch=args.start
-            runtime.controller_initial_state(identity)
-            initial_path=model_root/'hybrid-initial.pt'
-            runtime.controller_checkpoint(initial_path)
-            initial_ref={'path':str(initial_path),'sha256':_sha(initial_path),'bytes':initial_path.stat().st_size}
-            journal.initialize({'hybrid_native':initial_ref},initial_data_ref_for_journal,start_batch_index=args.start)
+            refs={}
+            for cell,runtime in runtimes.items():
+                if matrix: restore_rng(initial_rng)
+                runtime.next_batch=args.start
+                runtime.controller_initial_state(identity)
+                initial_path=model_root/(f'{cell}-initial.pt' if matrix else 'hybrid-initial.pt')
+                runtime.controller_checkpoint(initial_path)
+                refs[cell]={'path':str(initial_path),'sha256':_sha(initial_path),'bytes':initial_path.stat().st_size}
+            journal.initialize(refs,initial_data_ref_for_journal,start_batch_index=args.start)
             journal.bind_run_descriptor(dict(run_descriptor))
         else:
             # Validate the durable model/optimizer/RNG before starting training.
-            row=journal.load()['cells']['hybrid_native']
-            journal.checkpoint(row['checkpoint'])
-            state=load_checkpoint(row['checkpoint']['path'])
-            runtime=HybridNativeRuntime(model,objective,run_id=recipe['run_id'],recipe=recipe)
-            runtime.restore_controller_state(state,data_identity=state['data_identity'])
-            if runtime.updates!=row['updates'] or runtime.next_batch!=args.start+row['updates']:
-                raise ValueError('Resume model checkpoint progress differs from journal')
-            del state
+            snapshot=journal.load()
+            for cell,runtime in runtimes.items():
+                row=snapshot['cells'][cell]
+                journal.checkpoint(row['checkpoint'])
+                state=load_checkpoint(row['checkpoint']['path'])
+                runtime.restore_controller_state(state,data_identity=state['data_identity'])
+                if runtime.updates!=row['updates'] or runtime.next_batch!=args.start+row['updates']:
+                    raise ValueError('Resume model checkpoint progress differs from journal')
+                del state
 
         class HybridWorker:
             gpu_reservation=1
@@ -763,9 +795,15 @@ def _run(args):
             'active_manifest_batches':active_manifest['prepared_updates'],
             'future_window_batches':args.window_updates,'effective_batch':8,
             'immutable_descriptor_window_batches':run_descriptor['window_updates']}),flush=True)
-        worker=HybridWorker()
-        groups=[['hybrid_native']]
+        worker=ContextMatrixWorker(runtimes,journal,model_root,_sha,args.device) if matrix else HybridWorker()
+        groups=[arms]
         worker_proxies=[worker]
+        print(json.dumps({'status':'context_matrix_ready','cells':arms,
+            'context_matrix_version':CONTEXT_VERSION if matrix else None,
+            'parameters':{cell:sum(p.numel() for p in runtime.model.context.parameters())
+                for cell,runtime in runtimes.items()},
+            'effective_batch':8,'microbatch':microbatch,
+            'shared_input':True,'one_gpu_serial_cells':True}),flush=True)
 
         initial_root=initial_manifest_path.parent.resolve(strict=True)
         def load_supplier_artifact(path,digest):
@@ -799,28 +837,31 @@ def _run(args):
         # active model checkpoint from issue #2. Only this invocation's newly
         # jointly committed generations participate in LG-style rolling retention.
         preexisting={str(q) for root in (model_root,data_root) for q in root.iterdir()}
-        recent={model_root:[],data_root:[]}
+        recent={cell:[] for cell in arms}
+        recent['data_stream']=[]
         def on_commit(result):
             state=journal.load()
             if state.get('active_window') is not None:
                 raise ValueError('Cannot reclaim checkpoints during an active transaction')
-            protected={Path(state['cells']['hybrid_native']['checkpoint']['path']),
-                       Path(state['data_checkpoint']['path']),model_root/'hybrid-initial.pt'}
+            protected={Path(row['checkpoint']['path']) for row in state['cells'].values()}
+            protected.add(Path(state['data_checkpoint']['path']))
+            protected.add(model_root/'hybrid-initial.pt')
             removed=[]
             if os.environ.get('HYBRID_PRUNE_CHECKPOINTS','1')=='1':
-                for root,reference in ((model_root,state['cells']['hybrid_native']['checkpoint']),
-                                       (data_root,state['data_checkpoint'])):
+                entries=[(cell,model_root,row['checkpoint']) for cell,row in state['cells'].items()]
+                entries.append(('data_stream',data_root,state['data_checkpoint']))
+                for cell,root,reference in entries:
                     q=Path(reference['path'])
                     if q.parent!=root or q.is_symlink() or not q.is_file():
                         raise ValueError('Unexpected committed checkpoint retention path')
-                    if str(q) not in preexisting and q not in recent[root]:
-                        recent[root].append(q)
-                    while len(recent[root])>2:
-                        old=recent[root][0]
+                    if str(q) not in preexisting and q not in recent[cell]:
+                        recent[cell].append(q)
+                    while len(recent[cell])>2:
+                        old=recent[cell][0]
                         if old in protected or str(old) in preexisting or old.parent!=root or old.is_symlink():
                             raise ValueError('Refusing to reclaim protected checkpoint')
                         old.unlink(missing_ok=True)
-                        recent[root].pop(0)
+                        recent[cell].pop(0)
                         removed.append(str(old))
             rows=result.get('actual_batch_receipts',[])
             summary={k:v for k,v in result.items() if k!='actual_batch_receipts'}

@@ -22,8 +22,8 @@ class SharedWindowController:
             raise ValueError('Only disabled or single-next-batch prefetch is qualified for implementation')
         self.journal=journal; self.producer=producer; self.workers=workers
         self.groups=copy.deepcopy(groups)
-        if len(self.groups)!=1 or self.groups[0]!=['hybrid_native']:
-            raise ValueError('Single-cell Hybrid producer requires exactly one gpu0/gpu1 acknowledgment pair')
+        if len(self.groups)!=1:
+            raise ValueError('Hybrid comparison uses one GPU group and two producer acknowledgments')
         self.specs={s['cell_id']:s for s in self.journal.cell_specs()}
         self.model_update_base=next((row['updates'] for row in journal.load()['cells'].values()),0)
         self.prefetch_batches=prefetch_batches
