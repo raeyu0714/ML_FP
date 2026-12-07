@@ -1,0 +1,8 @@
+Running entrypoint for job cv-v2fix-regression-15cd6532e325: cd /mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-deployments/bundle-b9b7d215b9e671a71d49ac78ba0163e009a2df594b586db022151904f91c3d4e && PYTHONPATH=/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-indexed-gzip-eed51ace1a7e:/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-deps-merged-17299f512d10 /home/VLLab_Rae/cv-cuda-py312-v1/bin/python -B -m unittest -v test_hybrid_persistent_supplier test_shared_controller_fixture
+test_cached_blocks_match_original (test_hybrid_persistent_supplier.BlockTests.test_cached_blocks_match_original) ... ok
+test_cold_and_warm_sample_record (test_hybrid_persistent_supplier.ManifestCompletionTests.test_cold_and_warm_sample_record) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 4.448s
+
+OK

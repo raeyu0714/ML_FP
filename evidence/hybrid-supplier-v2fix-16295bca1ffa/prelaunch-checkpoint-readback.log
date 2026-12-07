@@ -1,0 +1,22 @@
+2026-12-07 10:27:14,811	INFO job_manager.py:583 -- Runtime env is setting up.
+Running entrypoint for job cv-v2fix-stagejoin-1502b83d8565: python -B -c 'import pathlib,hashlib,tarfile,io,json
+r=pathlib.Path('"'"'/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-deployments'"'"');h='"'"'b9b7d215b9e671a71d49ac78ba0163e009a2df594b586db022151904f91c3d4e'"'"';b=b'"'"''"'"'.join((r/('"'"'part-'"'"'+h+'"'"'-'"'"'+str(i))).read_bytes() for i in range(4));assert hashlib.sha256(b).hexdigest()==h
+p=r/('"'"'archive-'"'"'+h+'"'"'.tar.gz'"'"');f=p.open('"'"'xb'"'"');f.write(b);f.close();folder=r/('"'"'bundle-'"'"'+h);folder.mkdir(exist_ok=False)
+with tarfile.open(fileobj=io.BytesIO(b),mode='"'"'r:gz'"'"') as t:
+ members=t.getmembers()
+ for m in members:assert (folder/m.name).resolve().is_relative_to(folder.resolve()) and (m.isfile() or m.isdir()) and not(m.issym() or m.islnk())
+ t.extractall(folder,filter='"'"'data'"'"')
+ for m in members:
+  if m.isfile():assert hashlib.sha256(t.extractfile(m).read()).digest()==hashlib.sha256((folder/m.name).read_bytes()).digest()
+print('"'"'VERIFIED_BUNDLE'"'"',h,'"'"'FILES'"'"',sum(m.isfile() for m in members),flush=True)
+r=pathlib.Path('"'"'/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-sweep-94f0c8da10d0/hybrid-sweep-94f0c8da10d0-d'"'"');d=json.loads((r/'"'"'journal/journal.json'"'"').read_text());print('"'"'SUMMARY'"'"',json.dumps({'"'"'cursor'"'"':d['"'"'next_batch_index'"'"'],'"'"'active'"'"':d.get('"'"'active_window'"'"') is not None,'"'"'cells'"'"':{k:v['"'"'updates'"'"'] for k,v in d['"'"'cells'"'"'].items()}}));assert d['"'"'next_batch_index'"'"']==90595 and not d.get('"'"'active_window'"'"') and len(d['"'"'cells'"'"'])==4 and all(v['"'"'updates'"'"']==72 for v in d['"'"'cells'"'"'].values())
+for k,v in list(d['"'"'cells'"'"'].items())+[('"'"'data'"'"',{'"'"'checkpoint'"'"':d['"'"'data_checkpoint'"'"']})]:
+ item=v['"'"'checkpoint'"'"'];p=pathlib.Path(item['"'"'path'"'"']);h2=hashlib.sha256(p.read_bytes()).hexdigest();assert p.stat().st_size==item['"'"'bytes'"'"'] and h2==item['"'"'sha256'"'"'];print('"'"'CHECK'"'"',k,h2)
+'
+VERIFIED_BUNDLE b9b7d215b9e671a71d49ac78ba0163e009a2df594b586db022151904f91c3d4e FILES 51
+SUMMARY {"cursor": 90595, "active": false, "cells": {"casp_context": 72, "edm_context": 72, "eloftr_context": 72, "hybrid_native": 72}}
+CHECK casp_context 5178f60075d7e9f19fcb7900ae3974ff4bb6aa03beca69bb77b6513b8d8f17d5
+CHECK edm_context 70f0661bea10ff473588f119be028e10a6ab385d33d0816ec0c2c515e3405cc3
+CHECK eloftr_context e00c4ce151b96e6e13c45f44fc1d71fa62f3ae5ae4baa0db2706168d9b55cc8a
+CHECK hybrid_native cd6c85d74452058bb3bec7fa58b01165e4386443d73bc68fa7b9a67a8554a042
+CHECK data e0e7673a43f267841701da88a841f3ff0574a924e57477b5efbe0d6856e55eb9
