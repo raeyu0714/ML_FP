@@ -532,11 +532,25 @@ def _run(args):
             'env_vars':{'PYTHONPATH':os.pathsep.join(dict.fromkeys(actor_paths)),
                         'PYTHONHASHSEED':'53','CUBLAS_WORKSPACE_CONFIG':':4096:8',
                         'OMP_NUM_THREADS':'2','HYBRID_RUN_ID':args.run_id}}
+        supplier_version=os.environ.get('HYBRID_SUPPLIER_VERSION','v2')
+        if supplier_version not in ('v1','v2'):raise ValueError('HYBRID_SUPPLIER_VERSION must be v1 or v2')
+        supplier_class=WindowSupplier
+        supplier_args=[str(supplier_root),commit,time.time()+max(0,allocation_deadline-time.monotonic()),
+            str(metadata_path),initial_manifest['pool_order_and_identity']]
+        supplier_env=actor_env
+        if supplier_version=='v2':
+            from hybrid_persistent_supplier import persistent_supplier_class
+            supplier_class=persistent_supplier_class(WindowSupplier)
+            keys={'RESULTS','G2L','FULL_RESULT','FULL_SHA','BASE_RESULT','BASE_SHA',
+                'INTERRUPTED_SUPPLIES','RGB_ARCHIVE','RGB_STATE','RGB_REPAIR','RGB_REPAIR_SHA','EXPANDED_CACHE'}
+            keys.update(getattr(args,'supplier_path_overrides',{}))
+            supplier_args.append({k:getattr(original,k) for k in keys})
+            supplier_env=dict(actor_env,env_vars=dict(actor_env['env_vars'],
+                PYTHONPATH=actor_env['env_vars']['PYTHONPATH']+os.pathsep+str(ROOT)))
+        print(json.dumps({'status':'supplier_policy','version':supplier_version}),flush=True)
         supplier_actor=ray.remote(num_cpus=1,num_gpus=0,max_restarts=0,
-            runtime_env=actor_env)(WindowSupplier).options(
-                name=args.run_id+'-supplier').remote(
-            str(supplier_root),commit,time.time()+max(0,allocation_deadline-time.monotonic()),str(metadata_path),
-            initial_manifest['pool_order_and_identity'])
+            runtime_env=supplier_env)(supplier_class).options(
+                name=args.run_id+'-supplier').remote(*supplier_args)
         producer_start=args.start
         producer_state=saved_data_state
         original_root=initial_native_root
