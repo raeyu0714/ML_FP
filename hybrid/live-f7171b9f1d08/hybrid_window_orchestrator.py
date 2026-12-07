@@ -406,13 +406,21 @@ class HybridWindowOrchestrator:
             if self.current.get('manifest_sha256')!=active['identity']['window_sha256']:
                 raise ValueError('Recovered supply manifest differs from active journal plan')
             recovered_plan=active['identity']
+        import time
+        previous_commit_finished=None
+        supplier_wait_seconds=0.
         while (windows is None or len(outcomes)<windows) and (total_updates is None or completed<total_updates):
             if self.stop_admission(): break
             remaining=(total_updates-completed if total_updates is not None else self.next_window_updates)
+            boundary_started=time.monotonic()
             if self.current is None:
+                tick=time.monotonic()
                 self.current=self.acquire(self.cursor,min(self.next_window_updates,remaining))
+                supplier_wait_seconds+=time.monotonic()-tick
                 self.active_supply=self.current['root']
+            tick=time.monotonic()
             manifest,native_root=self._load_supply(self.current)
+            supply_verify_seconds=time.monotonic()-tick
             if recovered_plan is not None:
                 count=len(recovered_plan['batches'])
                 if manifest.get('start_update')!=self.cursor or manifest.get('prepared_updates')!=count:
@@ -427,12 +435,18 @@ class HybridWindowOrchestrator:
                 active=self.controller_factory(self.producer).journal.load().get('active_window')
             if active is not None and active['identity']['window_sha256']!=self.current['manifest_sha256']:
                 raise ValueError('Active joint plan belongs to another manifest')
+            switch_seconds=0.; reclaim_seconds=0.
             if self.producer.window_identity()!=self.current['manifest_sha256']:
                 if self.supplier_owned_root is not None or Path(native_root).exists():
+                    tick=time.monotonic()
                     self.producer.switch_window(manifest,self.current['manifest_sha256'],str(native_root))
+                    switch_seconds=time.monotonic()-tick
+                    tick=time.monotonic()
                     self.reclaim_previous_bodies()
+                    reclaim_seconds=time.monotonic()-tick
                 else:
                     self.producer.active_sha=self.current['manifest_sha256']
+            tick=time.monotonic()
             plan=recovered_plan if recovered_plan is not None else self.producer.plan(count)
             if recovered_plan is not None and (plan['start_batch_index']!=self.cursor
                     or plan['window_sha256']!=self.current['manifest_sha256']
@@ -442,8 +456,10 @@ class HybridWindowOrchestrator:
                 raise ValueError('Restored decoder plan differs from persisted exact active plan')
             if len(plan.get('batches',()))!=count:
                 raise ValueError('Original producer plan does not cover requested window prefix')
+            plan_seconds=time.monotonic()-tick
             # Supplier verification/plan generation can consume the time budget.
             if self.stop_admission(): break
+            tick=time.monotonic()
             journal=self.journal if self.journal is not None else self.controller_factory(self.producer).journal
             if active is not None:
                 if plan!=active['identity']:
@@ -456,6 +472,7 @@ class HybridWindowOrchestrator:
                     manifest_sha256=self.current['manifest_sha256'],
                     acquisition_path=str(Path(self.current['acquisition_path']).resolve(strict=True)),
                     acquisition_sha256=self.current['acquisition_sha256'],native_data_root=str(native_root)))
+            boundary_journal_seconds=time.monotonic()-tick
             # The next immutable source range starts at the ACTUAL fitted
             # manifest end, not the requested window size.
             after=completed+count
@@ -463,21 +480,33 @@ class HybridWindowOrchestrator:
             next_count=min(self.next_window_updates,total_updates-after) if total_updates is not None else self.next_window_updates
             if self.prefetch_windows and more and not self.stop_admission():
                 self.upcoming=self.supplier.submit(self.cursor+count,next_count)
+            begin=time.monotonic()
+            boundary={'supplier_wait_seconds':supplier_wait_seconds,
+                'supply_verify_seconds':supply_verify_seconds,'switch_seconds':switch_seconds,
+                'reclaim_seconds':reclaim_seconds,'plan_seconds':plan_seconds,
+                'boundary_journal_seconds':boundary_journal_seconds,
+                'boundary_prepare_seconds':begin-boundary_started,
+                'since_previous_commit_seconds':None if previous_commit_finished is None else begin-previous_commit_finished}
             result=self.controller_factory(self.producer).run_window(plan)
+            result['boundary_timing']=boundary
             if result.get('next_batch_index')!=self.cursor+count:
                 raise ValueError('Controller cursor differs from committed window length')
             self.cursor=result['next_batch_index']; completed+=count
             outcomes.append(self.window_commit_callback(result) if self.window_commit_callback is not None else result)
+            previous_commit_finished=time.monotonic()
+            supplier_wait_seconds=0.
             if ((windows is not None and len(outcomes)>=windows)
                     or (total_updates is not None and completed>=total_updates)
                     or self.stop_admission()):
                 break
             remaining=(total_updates-completed if total_updates is not None else self.next_window_updates)
+            tick=time.monotonic()
             if self.upcoming is not None:
                 self.current=self.validate_supply_locator(self.supplier.wait(self.upcoming),self.cursor)
                 self.upcoming=None
             else:
                 self.current=self.acquire(self.cursor,min(self.next_window_updates,remaining))
+            supplier_wait_seconds=time.monotonic()-tick
             self.active_supply=self.current['root']
         return outcomes
 

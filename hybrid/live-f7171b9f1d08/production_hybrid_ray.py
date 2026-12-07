@@ -808,7 +808,9 @@ def _run(args):
             'parameters':{cell:sum(p.numel() for p in runtime.model.context.parameters())
                 for cell,runtime in runtimes.items()},
             'effective_batch':8,'microbatch':microbatch,
-            'shared_input':True,'one_gpu_serial_cells':True}),flush=True)
+            'shared_input':True,'one_gpu_serial_cells':True,
+            'gpu_prefetch_enabled':getattr(worker,'gpu_prefetch_enabled',False),
+            'gpu_stage_max_bytes':getattr(worker,'gpu_stage_max_bytes',None)}),flush=True)
 
         initial_root=initial_manifest_path.parent.resolve(strict=True)
         def load_supplier_artifact(path,digest):
@@ -847,8 +849,12 @@ def _run(args):
                     'wall_seconds':v.get('cell_wall_seconds'),
                     'optimizer_updates':v['optimizer_updates']}
                     for group in row['workers'] for cell,v in group.items()}
-                shared_h2d=next((v['shared_h2d_wall_seconds'] for group in row['workers']
-                    for v in group.values() if 'shared_h2d_wall_seconds' in v),None)
+                stage=next((v for group in row['workers'] for v in group.values()
+                    if 'shared_h2d_wall_seconds' in v),{})
+                transfer_fields=('gpu_prefetch_enabled','shared_h2d_wall_seconds',
+                    'shared_h2d_cuda_seconds','shared_h2d_exposed_wait_seconds',
+                    'shared_h2d_prefetch_lead_seconds','shared_h2d_bytes','h2d_ready_before_consume')
+                transfer={k:stage.get(k) for k in transfer_fields}
                 print(json.dumps({'status':'training_step',
                     'invocation':invocation,'step':row['optimizer_step'],
                     'batch_index':row['batch_index'],
@@ -857,7 +863,7 @@ def _run(args):
                     'data_wait_seconds':row['pipeline_cpu_wall_seconds']['data_wait'],
                     'journal_binding_seconds':row['pipeline_cpu_wall_seconds']['input_binding'],
                     'workers_wait_seconds':row['pipeline_cpu_wall_seconds']['workers_wait'],
-                    'shared_h2d_wall_seconds':shared_h2d,
+                    **transfer,
                     'cells':cells,'replay_without_model_updates':not cells,
                     'cuda_peak_allocated_bytes':row['cuda_peak_allocated_bytes'],
                     'cuda_peak_reserved_bytes':row['cuda_peak_reserved_bytes'],
@@ -909,6 +915,15 @@ def _run(args):
                 summary['cell_step_timing'][cell]={'computed_updates':len(samples),
                     'total_seconds':sum(samples),
                     'mean_seconds':sum(samples)/len(samples) if samples else None}
+            stages=[next((v for group in row['workers'] for v in group.values()
+                if 'shared_h2d_wall_seconds' in v),{}) for row in rows]
+            summary['h2d_timing']={}
+            for key in ('shared_h2d_wall_seconds','shared_h2d_cuda_seconds',
+                        'shared_h2d_exposed_wait_seconds','shared_h2d_prefetch_lead_seconds'):
+                values=[v[key] for v in stages if v.get(key) is not None]
+                summary['h2d_timing'][key]={'count':len(values),'total':sum(values),
+                    'mean':sum(values)/len(values) if values else None}
+            summary['h2d_timing']['ready_before_consume_count']=sum(v.get('h2d_ready_before_consume') is True for v in stages)
             summary['data_wait_seconds']=sum(r['pipeline_cpu_wall_seconds']['data_wait'] for r in rows)
             summary['worker_wait_seconds']=sum(r['pipeline_cpu_wall_seconds']['workers_wait'] for r in rows)
             summary['journal_input_binding_seconds']=sum(r['pipeline_cpu_wall_seconds']['input_binding'] for r in rows)

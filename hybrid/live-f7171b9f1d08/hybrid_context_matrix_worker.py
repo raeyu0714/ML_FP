@@ -6,6 +6,7 @@ import torch
 import numpy as np
 from hybrid_native_runtime import capture_rng, restore_rng, load_checkpoint
 from hybrid_long_run_policy import SHARED_RESERVE_BYTES
+from hybrid_cuda_prefetch import CudaBatchPrefetch, StagedBatch, prefetch_setting
 
 class ContextMatrixWorker:
     gpu_reservation=1
@@ -13,6 +14,10 @@ class ContextMatrixWorker:
         self.runtimes=runtimes; self.journal=journal
         self.model_root=Path(model_root); self.sha=sha; self.device=device
         self.pending_identity=None; self.active=[]; self.rng={}
+        enabled,limit=prefetch_setting()
+        self.gpu_prefetch_enabled=enabled and torch.device(device).type=='cuda'
+        self.prefetch=CudaBatchPrefetch(device,limit) if self.gpu_prefetch_enabled else None
+        self.gpu_stage_max_bytes=limit
 
     def bind_window(self,identity):
         self.pending_identity=identity
@@ -41,14 +46,26 @@ class ContextMatrixWorker:
         if isinstance(v,list): return [self._stage(x) for x in v]
         return v
 
+    def stage_for_prefetch(self,identity,batch):
+        if not self.gpu_prefetch_enabled: return batch
+        return self.prefetch.stage(identity,batch)
+
     def consume(self,identity,batch,cells):
         if sorted(cells)!=self.active: raise ValueError('Wrong pending cell ownership')
         if not cells:return {}
         start=time.monotonic()
-        payload=self._stage(batch)
-        # Synchronous transfer/staging time, including CPU array preparation.
-        if torch.device(self.device).type=='cuda': torch.cuda.synchronize(self.device)
-        stage_seconds=time.monotonic()-start
+        if self.gpu_prefetch_enabled:
+            if not isinstance(batch,StagedBatch):
+                raise ValueError('Async controller must provide a staged GPU batch')
+            payload,transfer=self.prefetch.acquire(identity,batch)
+        else:
+            payload=self._stage(batch)
+            if torch.device(self.device).type=='cuda': torch.cuda.current_stream(self.device).synchronize()
+            seconds=time.monotonic()-start
+            transfer=dict(gpu_prefetch_enabled=False,shared_h2d_wall_seconds=seconds,
+                shared_h2d_exposed_wait_seconds=seconds,shared_h2d_cuda_seconds=None,
+                h2d_ready_before_consume=None,shared_h2d_prefetch_lead_seconds=None,
+                shared_h2d_bytes=None)
         result={}
         for cell in cells:
             restore_rng(self.rng[cell])
@@ -56,11 +73,11 @@ class ContextMatrixWorker:
             row=self.runtimes[cell].controller_consume(identity,payload)
             # One effective-batch optimizer update, including forward/backward,
             # loss checks and optimizer work. Not pure GPU kernel time.
-            if torch.device(self.device).type=='cuda': torch.cuda.synchronize(self.device)
+            if torch.device(self.device).type=='cuda': torch.cuda.current_stream(self.device).synchronize()
             row['cell_step_wall_seconds']=time.monotonic()-begin
             self.rng[cell]=capture_rng()
             row['cell_wall_seconds']=time.monotonic()-begin
-            row['shared_h2d_wall_seconds']=stage_seconds
+            row.update(transfer)
             result[cell]=row
         return result
 

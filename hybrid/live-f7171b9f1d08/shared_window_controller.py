@@ -67,13 +67,23 @@ class SharedWindowController:
             if worker.restore(restore)!=sorted(cells):
                 raise ValueError('Worker did not restore exact pending cell ownership')
         rows=[]; prefetched=None
+        # The existing producer permits exactly two outstanding batches. Its
+        # next-batch CPU fetch can also enqueue the copy on a separate CUDA
+        # stream while the current worker trains. Do not stage replay-only rows.
+        async_worker=self.workers[0] if (self.prefetch_batches and pending[0]
+            and getattr(self.workers[0],'gpu_prefetch_enabled',False)) else None
+        def fetch_and_stage(request):
+            identity,batch=self.fetch_batch(request)
+            if async_worker is not None:
+                batch=async_worker.stage_for_prefetch(identity,batch)
+            return identity,batch
         with ThreadPoolExecutor(max_workers=len(self.workers)+int(bool(self.prefetch_batches))) as pool:
             for offset,request in enumerate(plan['batches']):
                 self.last_batch_timing=dict(batch_index=request['batch_index'],completed=False,
                                            worker_call_wall_seconds={})
                 step_started=time.monotonic()
                 tick=step_started
-                identity,batch=(prefetched.result() if prefetched is not None else self.fetch_batch(request))
+                identity,batch=(prefetched.result() if prefetched is not None else fetch_and_stage(request))
                 prefetched=None
                 data_wait=time.monotonic()-tick; tick=time.monotonic()
                 self.last_batch_timing['data_wait_seconds']=data_wait
@@ -102,7 +112,7 @@ class SharedWindowController:
                 # in order while these two GPU groups consume the CURRENT input.
                 # Never fetch beyond this journal window or checkpoint early.
                 if self.prefetch_batches and offset+1<len(plan['batches']):
-                    prefetched=pool.submit(self.fetch_batch,copy.deepcopy(plan['batches'][offset+1]))
+                    prefetched=pool.submit(fetch_and_stage,copy.deepcopy(plan['batches'][offset+1]))
                 receipts=[f.result() for f in futures]
                 workers_wait=time.monotonic()-tick; tick=time.monotonic()
                 for side,(cells,receipt) in enumerate(zip(pending,receipts)):
@@ -149,7 +159,8 @@ class SharedWindowController:
         state=self.journal.advance(plan)
         return dict(status='completed_adapter_window',next_batch_index=state['next_batch_index'],
                     committed_cells=len(self.specs),actual_batch_receipts=rows,
-                    prefetch_batches=self.prefetch_batches,window_wall_seconds=time.monotonic()-started,
+                    prefetch_batches=self.prefetch_batches,gpu_prefetch_enabled=async_worker is not None,
+                    window_wall_seconds=time.monotonic()-started,
                     checkpoint_and_commit_wall_seconds=time.monotonic()-tail,
                     timing_scope='CPU wall incl begin/restore/data/wait/checkpoint; excludes actor initialization; not GPU kernel time',
                     native_training_qualified=False)
