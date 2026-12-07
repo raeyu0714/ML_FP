@@ -12,12 +12,21 @@ from pathlib import Path
 from shared_window_controller import SharedTrainingController
 
 
+def _bounded_timeout(timeout,deadline):
+    if deadline is None: return timeout
+    import time
+    remaining=deadline-time.monotonic()
+    if remaining<=0: raise TimeoutError('Hybrid allocation deadline reached')
+    return remaining if timeout is None else min(timeout,remaining)
+
+
 class RayWindowSupplierProxy:
     """Invoke the original WindowSupplier actor without owning its acquisition logic."""
-    def __init__(self, actor, ray, *, timeout=None, supplier_root=None, retry_incomplete=False):
+    def __init__(self, actor, ray, *, timeout=None, supplier_root=None, retry_incomplete=False, deadline=None):
         self.actor=actor; self.ray=ray; self.timeout=timeout
         self.supplier_root=Path(supplier_root).resolve(strict=True) if supplier_root else None
         self.retry_incomplete=retry_incomplete
+        self.deadline=deadline
 
     def _retry_unbound(self,root,start,updates):
         # Only a not-yet-bound supply may reach submit(). Preserve incomplete
@@ -63,7 +72,8 @@ class RayWindowSupplierProxy:
 
     def wait(self,ticket):
         kind,value=ticket
-        return value if kind=='ready' else self.ray.get(value,timeout=self.timeout)
+        if kind=='ready': return value
+        return self.ray.get(value,timeout=_bounded_timeout(self.timeout,self.deadline))
 
     def acquire(self,start,updates):
         return self.wait(self.submit(start,updates))
@@ -71,13 +81,13 @@ class RayWindowSupplierProxy:
 
 class RaySwitchableNativeProducer:
     """Controller producer adapter over the original Ray NativeDataWorker actor."""
-    def __init__(self, actor, ray, *, timeout=None, initial_manifest_sha=None, initial_root=None, data_store=None):
-        self.actor=actor; self.ray=ray; self.timeout=timeout; self.active_sha=None
+    def __init__(self, actor, ray, *, timeout=None, initial_manifest_sha=None, initial_root=None, data_store=None, deadline=None):
+        self.actor=actor; self.ray=ray; self.timeout=timeout; self.active_sha=None; self.deadline=deadline
         self.native_roots={initial_manifest_sha:str(initial_root)} if initial_manifest_sha and initial_root else {}
         self._data_store=data_store
         self.active_manifest=None
     def _call(self,name,*args):
-        return self.ray.get(getattr(self.actor,name).remote(*args),timeout=self.timeout)
+        return self.ray.get(getattr(self.actor,name).remote(*args),timeout=_bounded_timeout(self.timeout,self.deadline))
     def window_identity(self): return self.active_sha
     def bind_initial_window(self,manifest,manifest_sha256):
         if self._data_store is None:
@@ -125,7 +135,7 @@ class RaySwitchableNativeProducer:
         if name=='get':
             def fetch(*args):
                 identity,payload=self._call(name,*args)
-                return identity,self.ray.get(payload,timeout=self.timeout)
+                return identity,self.ray.get(payload,timeout=_bounded_timeout(self.timeout,self.deadline))
             return fetch
         if name in {'plan','ack','data_state','checkpoint_endpoint','prefetch_capacity','restore_data_state'}:
             return lambda *args:self._call(name,*args)
@@ -143,7 +153,8 @@ def run_original_ray_windows(*, supplier_actor, producer_actor, ray, journal,
                              initial_supply=None, total_updates=None, initial_cursor=None,
                              supplier_run_root=None, initial_owned_root=None, expected_total_updates=None,
                              original_initial_supply_root=None, prefetch_batches=0, prefetch_windows=False,
-                             window_commit_callback=None,retry_incomplete_supply=False):
+                             window_commit_callback=None,retry_incomplete_supply=False,
+                             allocation_deadline=None,stop_admission=None):
     """Run the original Ray supplier/producer lifecycle with the joint controller.
 
     This is production orchestration glue, not a fixture sampler. Callers own the
@@ -151,10 +162,10 @@ def run_original_ray_windows(*, supplier_actor, producer_actor, ray, journal,
     functions and a Hybrid-only worker group/checkpoint journal.
     """
     supplier=RayWindowSupplierProxy(supplier_actor,ray,timeout=timeout,supplier_root=supplier_run_root,
-        retry_incomplete=retry_incomplete_supply)
+        retry_incomplete=retry_incomplete_supply,deadline=allocation_deadline)
     producer=RaySwitchableNativeProducer(producer_actor,ray,timeout=timeout,
                                          initial_manifest_sha=initial_manifest_sha,
-                                         initial_root=initial_native_root,data_store=data_store)
+                                         initial_root=initial_native_root,data_store=data_store,deadline=allocation_deadline)
     def controller_factory(active_producer):
         return controller_class(journal,active_producer,worker_proxies,groups,prefetch_batches=prefetch_batches)
     coordinator=HybridWindowOrchestrator(supplier=supplier,producer=producer,
@@ -167,6 +178,7 @@ def run_original_ray_windows(*, supplier_actor, producer_actor, ray, journal,
     coordinator.journal=journal
     coordinator.prefetch_windows=prefetch_windows
     coordinator.window_commit_callback=window_commit_callback
+    coordinator.stop_admission=stop_admission or (lambda:False)
     if initial_supply is not None:
         coordinator.current=initial_supply
         coordinator.active_supply=initial_supply['root']
@@ -212,6 +224,7 @@ class HybridWindowOrchestrator:
         self.completed_updates=0
         self.prefetch_windows=False
         self.window_commit_callback=None
+        self.stop_admission=lambda:False
 
     def acquire(self,start,updates):
         supply=self.supplier.acquire(start,updates)
@@ -394,6 +407,7 @@ class HybridWindowOrchestrator:
                 raise ValueError('Recovered supply manifest differs from active journal plan')
             recovered_plan=active['identity']
         while (windows is None or len(outcomes)<windows) and (total_updates is None or completed<total_updates):
+            if self.stop_admission(): break
             remaining=(total_updates-completed if total_updates is not None else self.next_window_updates)
             if self.current is None:
                 self.current=self.acquire(self.cursor,min(self.next_window_updates,remaining))
@@ -428,6 +442,8 @@ class HybridWindowOrchestrator:
                 raise ValueError('Restored decoder plan differs from persisted exact active plan')
             if len(plan.get('batches',()))!=count:
                 raise ValueError('Original producer plan does not cover requested window prefix')
+            # Supplier verification/plan generation can consume the time budget.
+            if self.stop_admission(): break
             journal=self.journal if self.journal is not None else self.controller_factory(self.producer).journal
             if active is not None:
                 if plan!=active['identity']:
@@ -445,7 +461,7 @@ class HybridWindowOrchestrator:
             after=completed+count
             more=(windows is None or len(outcomes)+1<windows) and (total_updates is None or after<total_updates)
             next_count=min(self.next_window_updates,total_updates-after) if total_updates is not None else self.next_window_updates
-            if self.prefetch_windows and more:
+            if self.prefetch_windows and more and not self.stop_admission():
                 self.upcoming=self.supplier.submit(self.cursor+count,next_count)
             result=self.controller_factory(self.producer).run_window(plan)
             if result.get('next_batch_index')!=self.cursor+count:
@@ -453,7 +469,8 @@ class HybridWindowOrchestrator:
             self.cursor=result['next_batch_index']; completed+=count
             outcomes.append(self.window_commit_callback(result) if self.window_commit_callback is not None else result)
             if ((windows is not None and len(outcomes)>=windows)
-                    or (total_updates is not None and completed>=total_updates)):
+                    or (total_updates is not None and completed>=total_updates)
+                    or self.stop_admission()):
                 break
             remaining=(total_updates-completed if total_updates is not None else self.next_window_updates)
             if self.upcoming is not None:

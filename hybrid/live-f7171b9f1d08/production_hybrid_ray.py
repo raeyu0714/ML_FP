@@ -170,6 +170,7 @@ def _run(args):
     not alter original modules/data or use the old LG model/checkpoint as Hybrid
     state. Supplier acquisition still uses the exact original implementation.
     """
+    allocation_started=time.monotonic()
     support=Path(args.support_root).resolve()
     source_root=Path(args.source_root).resolve()
     raw_source_outputs=Path(args.supplier_owned_root)
@@ -187,8 +188,11 @@ def _run(args):
         raise ValueError('Production requires an explicit Hybrid run ID beginning at preserved data cursor 90523')
     resuming=bool(getattr(args,'resume',False))
     from hybrid_long_run_policy import (resolve_long_run_policy, DATA_CHECKPOINT_BYTES,
-        SHARED_RESERVE_BYTES)
+        SHARED_RESERVE_BYTES, training_cutoff, CHECKPOINT_RESERVE_SECONDS)
     long_policy=resolve_long_run_policy(args)
+    allocation_deadline=allocation_started+long_policy.wall_seconds
+    stop_admission_at=training_cutoff(allocation_started,long_policy)
+    def stop_admission(): return time.monotonic()>=stop_admission_at
     # The initial descriptor records the original launch policy. Scheduling
     # future windows is not a model/data recipe change. A legacy launcher that
     # still passes 1 is upgraded to the original LG supply width (8).
@@ -521,7 +525,7 @@ def _run(args):
         supplier_actor=ray.remote(num_cpus=1,num_gpus=0,max_restarts=0,
             runtime_env=actor_env)(WindowSupplier).options(
                 name=args.run_id+'-supplier').remote(
-            str(supplier_root),commit,time.time()+long_policy.wall_seconds,str(metadata_path),
+            str(supplier_root),commit,time.time()+max(0,allocation_deadline-time.monotonic()),str(metadata_path),
             initial_manifest['pool_order_and_identity'])
         producer_start=args.start
         producer_state=saved_data_state
@@ -581,6 +585,7 @@ def _run(args):
             'data_checkpoint_max_bytes':DATA_CHECKPOINT_BYTES,
             'shared_reserve_bytes':SHARED_RESERVE_BYTES,
             'run_wall_seconds':long_policy.wall_seconds,
+            'checkpoint_reserve_seconds':CHECKPOINT_RESERVE_SECONDS,
             'rpc_timeout_seconds':long_policy.rpc_timeout_seconds}),flush=True)
         def data_loader(reference,progress):
             return data_store.load(reference,owner='data_stream',kind='data',progress=progress)
@@ -668,7 +673,7 @@ def _run(args):
         producer_actor=producer_cls.options(runtime_env=actor_env,
             name=args.run_id+'-producer').remote(producer_config,
             data_store_bytes=long_policy.data_store_bytes,run_wall_seconds=long_policy.wall_seconds)
-        producer=RayDataProxy(producer_actor,deadline=time.monotonic()+long_policy.wall_seconds)
+        producer=RayDataProxy(producer_actor,deadline=allocation_deadline)
         if resuming:
             initial_data_ref_for_journal=None
             saved_data_state=None
@@ -842,6 +847,7 @@ def _run(args):
             windows=None if args.windows==0 else args.windows,
             total_updates=args.optimizer_updates,
             initial_manifest_sha=active_sha,timeout=long_policy.rpc_timeout_seconds,
+            allocation_deadline=allocation_deadline,stop_admission=stop_admission,
             initial_native_root=str(original_root),data_store=data_store,
             initial_window_updates=active_manifest['prepared_updates'],
             initial_supply=active_supply,initial_cursor=producer_start,
@@ -852,9 +858,14 @@ def _run(args):
             window_commit_callback=on_commit,
             retry_incomplete_supply=resuming and os.environ.get('HYBRID_RETRY_INCOMPLETE_SUPPLY')=='1',
             expected_total_updates=args.optimizer_updates)
-        if journal.load()['next_batch_index']<cursor_cap and args.windows>0:
-            print(json.dumps({'status':'paused_at_committed_boundary',
-                'next_batch_index':journal.load()['next_batch_index'],
+        final_state=journal.load()
+        if final_state['next_batch_index']<cursor_cap and (args.windows>0 or stop_admission()):
+            active=final_state.get('active_window') is not None
+            print(json.dumps({'status':'paused_with_active_window' if active else 'paused_at_committed_boundary',
+                'reason':'allocation_time_budget' if stop_admission() else 'window_cap',
+                'next_batch_index':final_state['next_batch_index'],
+                'committed_optimizer_updates':final_state['next_batch_index']-args.start,
+                'target_optimizer_updates':args.optimizer_updates,
                 'journal':str(journal.path),'windows':len(outcomes)}),flush=True)
         else:
             _finalize_production_run(journal=journal,args=args,descriptor=run_descriptor,
