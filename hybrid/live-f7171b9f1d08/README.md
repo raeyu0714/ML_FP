@@ -1,3 +1,13 @@
+## Production overlap: deferred fused ACK + reusable pinned staging
+
+Default `HYBRID_ASYNC_ACK=1` on the Hybrid Ray producer, with the original CPU lookahead enabled. After all four current-cell receipts are validated, defer that batch's acknowledgment. While the next batch computes, a dedicated producer task acknowledges BOTH previous consumer leases in one RPC before fetching the following batch. This retains the original two outstanding host leases and ordered decoder RNG, never prefetches beyond the active journal window, and drains all ACKs (including the final batch) before any model/data checkpoint. Any exception aborts the uncommitted window; explicit resume restores durable state. No new third host lease, no additional model concurrency. `HYBRID_ASYNC_ACK=0` restores old blocking two-RPC behavior.
+
+Default `HYBRID_PINNED_REUSE=1` retains completed pinned CPU buffers by dtype/shape, bounded free pool <= staging byte cap. Copy directly from read-only NumPy source into pinned memory; release only after the CUDA event completes. `HYBRID_PINNED_REUSE=0` disables the pool. New logs include async ACK count, total RPC duration (may overlap compute), final drain wall, receipt wall and reused pinned bytes. Do not add overlapping RPC duration to end-to-end time. Model/data recipe, microbatch, supplier V2 and checkpoint format unchanged. Window cleanup remains synchronous to avoid removing data during an active/resumed read.
+
+Resume D at 232 committed steps with microbatch4, GPU prefetch1, supplier v2, window32, --windows 0, --optimizer-updates 100000, --resume, 23h allocation. Preserve previous outputs and checkpoint lineage. This change is not yet runtime validated on Ray.
+
+---
+
 ## Issue #3 hotfix
 
 Use the cached ordered `pool_rows` count when publishing the sample record. Original V1 creates exactly one pool identity row per pool; the V2 initializer verifies that list against the original 338-pool identity. No sampling, model or optimizer recipe change. Added cold/warm sample serialization regression (mocked lightweight pool initialization), in addition to block parity. Resume the same D run using `HYBRID_RETRY_INCOMPLETE_SUPPLY=1` to quarantine only its failed unbound staging directory, not the journal or active supply. Resume acquisition now observes the existing allocation deadline. Run the supplier regression and journal fixture before retrying; verify actual Ray recovery separately.

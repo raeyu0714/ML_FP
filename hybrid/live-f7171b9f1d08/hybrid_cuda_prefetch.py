@@ -5,6 +5,7 @@ Only a current batch and one next batch may be held by the existing producer.
 """
 from dataclasses import dataclass
 import os
+import threading
 import time
 import numpy as np
 import torch
@@ -28,6 +29,7 @@ class StagedBatch:
     enqueue_wall_seconds: float
     queued_at: float
     bytes: int
+    reused_pinned_bytes: int = 0
 
 class CudaBatchPrefetch:
     def __init__(self,device,max_bytes):
@@ -37,21 +39,59 @@ class CudaBatchPrefetch:
             self.device=torch.device('cuda',torch.cuda.current_device())
         self.max_bytes=max_bytes
         self.stream=torch.cuda.Stream(device=self.device)
+        mode=os.environ.get('HYBRID_PINNED_REUSE','1')
+        if mode not in ('0','1'):raise ValueError('HYBRID_PINNED_REUSE must be 0 or 1')
+        self.reuse=mode=='1'
+        self._free={}; self._free_bytes=0; self._lock=threading.Lock()
+
+    @staticmethod
+    def _key(tensor):return (tensor.dtype,tuple(tensor.shape))
+
+    def _take(self,dtype,shape):
+        key=(dtype,tuple(shape))
+        if self.reuse:
+            with self._lock:
+                bucket=self._free.get(key)
+                if bucket:
+                    tensor=bucket.pop()
+                    self._free_bytes-=tensor.numel()*tensor.element_size()
+                    if not bucket:del self._free[key]
+                    return tensor,True
+        return torch.empty(tuple(shape),dtype=dtype,device='cpu',pin_memory=True),False
+
+    def _release(self,tensors):
+        if not self.reuse:return
+        with self._lock:
+            for tensor in tensors:
+                size=tensor.numel()*tensor.element_size()
+                if self._free_bytes+size>self.max_bytes:continue
+                self._free.setdefault(self._key(tensor),[]).append(tensor)
+                self._free_bytes+=size
 
     def stage(self,identity,batch):
         start=time.monotonic()
         pinned=[]
-        total=0
-        # Pin all CPU leaves before enqueuing H2D; no shared Ray array is modified.
+        total=0; reused_bytes=0
+        # Copy read-only Ray numpy views directly into reusable pinned tensors.
+        # No intermediate full pageable array and no mutation of shared inputs.
         def pin(v):
-            nonlocal total
-            if isinstance(v,np.ndarray):
-                v=torch.from_numpy(np.array(v,copy=True,order='C'))
-            if torch.is_tensor(v):
-                if v.device.type!='cpu':raise ValueError('GPU prefetch expects CPU source tensors')
-                total+=v.numel()*v.element_size()
+            nonlocal total,reused_bytes
+            if isinstance(v,np.ndarray) or torch.is_tensor(v):
+                if isinstance(v,np.ndarray):
+                    size=int(v.nbytes)
+                    dtype=torch.from_numpy(np.empty((),dtype=v.dtype)).dtype
+                    shape=v.shape
+                else:
+                    if v.device.type!='cpu':raise ValueError('GPU prefetch expects CPU source tensors')
+                    size=v.numel()*v.element_size(); dtype=v.dtype; shape=v.shape
+                total+=size
                 if total>self.max_bytes:raise MemoryError('GPU staging per-batch byte cap reached')
-                h=v.detach().contiguous().pin_memory()
+                h,reused=self._take(dtype,shape)
+                if isinstance(v,np.ndarray):
+                    np.copyto(h.numpy(),v,casting='no')
+                else:
+                    h.copy_(v.detach())
+                reused_bytes+=size if reused else 0
                 pinned.append(h)
                 return h
             if isinstance(v,dict):return {k:pin(x) for k,x in v.items()}
@@ -77,7 +117,7 @@ class CudaBatchPrefetch:
                 self.stream.synchronize()
                 raise
         end=time.monotonic()
-        return StagedBatch(canonical_sha(identity),payload,pinned,begin,ready,end-start,end,total)
+        return StagedBatch(canonical_sha(identity),payload,pinned,begin,ready,end-start,end,total,reused_bytes)
 
     def acquire(self,identity,ticket):
         if not isinstance(ticket,StagedBatch) or ticket.identity_sha256!=canonical_sha(identity):
@@ -98,8 +138,10 @@ class CudaBatchPrefetch:
                     for x in v:mark(x)
             mark(ticket.payload)
         # Keep pinned memory alive until DMA has completed; now safe to release.
+        self._release(ticket.pinned)
         ticket.pinned.clear()
         return ticket.payload,dict(gpu_prefetch_enabled=True,
+            shared_h2d_reused_pinned_bytes=ticket.reused_pinned_bytes,
             h2d_ready_before_consume=ready_before,
             shared_h2d_wall_seconds=ticket.enqueue_wall_seconds,
             shared_h2d_cuda_seconds=gpu_seconds,

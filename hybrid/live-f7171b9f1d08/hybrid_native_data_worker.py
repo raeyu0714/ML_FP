@@ -24,6 +24,23 @@ class HybridNativeDataWorker(NativeDataWorker):
             max_checkpoint_bytes=DATA_CHECKPOINT_BYTES,
             min_free_bytes=self.config['min_shared_free_bytes'])
 
+    def ack_both(self,identity):
+        """Single RPC, same two-consumer lease, only after all cells validated."""
+        from shared_window_plan import validate_batch_identity
+        validate_batch_identity(identity)
+        key=(identity['window_sha256'],identity['batch_index'])
+        with self.producer.lock:
+            item=self.producer.pending.get(key)
+            if (item is None or item['identity']!=identity or item['acks']
+                    or self.producer.consumers!={'gpu0','gpu1'} or key not in self.references):
+                raise ValueError('Wrong input, absent lease or partial/duplicate acknowledgement')
+            # Keep the original release/accounting semantics; no GPU work is
+            # acknowledged until the controller has checked all receipts.
+            self.producer.ack(identity,'gpu0')
+            self.producer.ack(identity,'gpu1')
+            del self.references[key]
+        self.check()
+
     def restore_data_state(self, state, window_sha256):
         import torch
         from shared_window_native_data import NativeWindowDecoder

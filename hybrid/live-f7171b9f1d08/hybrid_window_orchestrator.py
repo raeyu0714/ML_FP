@@ -131,6 +131,8 @@ class RaySwitchableNativeProducer:
         if result.get('next_batch_index')!=state.get('next_batch_index'):
             raise ValueError('Restored actor data cursor differs from requested journal cursor')
         return result
+    def ack_both(self,identity):
+        return self._call('ack_both',identity)
     def __getattr__(self,name):
         if name=='get':
             def fetch(*args):

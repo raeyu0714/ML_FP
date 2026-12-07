@@ -867,7 +867,8 @@ def _run(args):
                     if 'shared_h2d_wall_seconds' in v),{})
                 transfer_fields=('gpu_prefetch_enabled','shared_h2d_wall_seconds',
                     'shared_h2d_cuda_seconds','shared_h2d_exposed_wait_seconds',
-                    'shared_h2d_prefetch_lead_seconds','shared_h2d_bytes','h2d_ready_before_consume')
+                    'shared_h2d_prefetch_lead_seconds','shared_h2d_bytes','h2d_ready_before_consume',
+                    'shared_h2d_reused_pinned_bytes')
                 transfer={k:stage.get(k) for k in transfer_fields}
                 print(json.dumps({'status':'training_step',
                     'invocation':invocation,'step':row['optimizer_step'],
@@ -877,6 +878,9 @@ def _run(args):
                     'data_wait_seconds':row['pipeline_cpu_wall_seconds']['data_wait'],
                     'journal_binding_seconds':row['pipeline_cpu_wall_seconds']['input_binding'],
                     'workers_wait_seconds':row['pipeline_cpu_wall_seconds']['workers_wait'],
+                    'receipt_and_ack_seconds':row['pipeline_cpu_wall_seconds']['receipt_and_ack'],
+                    'async_ack_enabled':row['pipeline_cpu_wall_seconds'].get('async_ack_enabled',False),
+                    'prior_ack_rpc_seconds':row['pipeline_cpu_wall_seconds'].get('prior_ack_rpc_seconds'),
                     **transfer,
                     'cells':cells,'replay_without_model_updates':not cells,
                     'cuda_peak_allocated_bytes':row['cuda_peak_allocated_bytes'],
@@ -941,6 +945,8 @@ def _run(args):
             summary['data_wait_seconds']=sum(r['pipeline_cpu_wall_seconds']['data_wait'] for r in rows)
             summary['worker_wait_seconds']=sum(r['pipeline_cpu_wall_seconds']['workers_wait'] for r in rows)
             summary['journal_input_binding_seconds']=sum(r['pipeline_cpu_wall_seconds']['input_binding'] for r in rows)
+            summary['receipt_and_ack_seconds']=sum(r['pipeline_cpu_wall_seconds']['receipt_and_ack'] for r in rows)
+            summary['h2d_timing']['reused_pinned_bytes']=sum(v.get('shared_h2d_reused_pinned_bytes') or 0 for v in stages)
             with (out/'windows.jsonl').open('a',encoding='utf-8') as handle:
                 handle.write(json.dumps(summary,allow_nan=False)+'\n')
             print(json.dumps(summary,allow_nan=False),flush=True)

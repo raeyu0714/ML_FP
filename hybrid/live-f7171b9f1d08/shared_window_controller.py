@@ -7,6 +7,7 @@ Each worker processes its cells serially; only the two GPU groups overlap.
 from concurrent.futures import ThreadPoolExecutor
 import copy
 import math
+import os
 import time
 
 from shared_window_plan import (canonical_sha, matrix_specs, validate_groups,
@@ -67,6 +68,12 @@ class SharedWindowController:
             if worker.restore(restore)!=sorted(cells):
                 raise ValueError('Worker did not restore exact pending cell ownership')
         rows=[]; prefetched=None
+        ack_mode=os.environ.get('HYBRID_ASYNC_ACK','1')
+        if ack_mode not in ('0','1'):raise ValueError('HYBRID_ASYNC_ACK must be 0 or 1')
+        ack_both=getattr(self.producer,'ack_both',None)
+        async_ack=bool(self.prefetch_batches and callable(ack_both) and ack_mode=='1')
+        deferred_ack=None; tail_ack_future=None
+        ack_total=0.; ack_count=0
         # The existing producer permits exactly two outstanding batches. Its
         # next-batch CPU fetch can also enqueue the copy on a separate CUDA
         # stream while the current worker trains. Do not stage replay-only rows.
@@ -77,13 +84,31 @@ class SharedWindowController:
             if async_worker is not None:
                 batch=async_worker.stage_for_prefetch(identity,batch)
             return identity,batch
+        def advance_pipeline(previous,next_request):
+            # Single ordered producer task: release N-1 before requesting N+1.
+            # At most TWO host leases remain outstanding; no increased RAM cap.
+            seconds=0.
+            if previous is not None:
+                start=time.monotonic()
+                ack_both(previous)
+                seconds=time.monotonic()-start
+            result=fetch_and_stage(next_request) if next_request is not None else None
+            return result,seconds
         with ThreadPoolExecutor(max_workers=len(self.workers)+int(bool(self.prefetch_batches))) as pool:
             for offset,request in enumerate(plan['batches']):
                 self.last_batch_timing=dict(batch_index=request['batch_index'],completed=False,
                                            worker_call_wall_seconds={})
                 step_started=time.monotonic()
                 tick=step_started
-                identity,batch=(prefetched.result() if prefetched is not None else fetch_and_stage(request))
+                prior_ack_seconds=0.
+                if prefetched is not None:
+                    if async_ack:
+                        (identity,batch),prior_ack_seconds=prefetched.result()
+                        if offset>=2:ack_total+=prior_ack_seconds; ack_count+=1
+                    else:
+                        identity,batch=prefetched.result()
+                else:
+                    identity,batch=fetch_and_stage(request)
                 prefetched=None
                 data_wait=time.monotonic()-tick; tick=time.monotonic()
                 self.last_batch_timing['data_wait_seconds']=data_wait
@@ -111,8 +136,17 @@ class SharedWindowController:
                 # One dedicated CPU/Ray producer advances its isolated data RNG
                 # in order while these two GPU groups consume the CURRENT input.
                 # Never fetch beyond this journal window or checkpoint early.
-                if self.prefetch_batches and offset+1<len(plan['batches']):
-                    prefetched=pool.submit(fetch_and_stage,copy.deepcopy(plan['batches'][offset+1]))
+                next_request=copy.deepcopy(plan['batches'][offset+1]) if (
+                    self.prefetch_batches and offset+1<len(plan['batches'])) else None
+                if async_ack:
+                    previous=deferred_ack
+                    deferred_ack=None
+                    if next_request is not None:
+                        prefetched=pool.submit(advance_pipeline,previous,next_request)
+                    elif previous is not None:
+                        tail_ack_future=pool.submit(advance_pipeline,previous,None)
+                elif next_request is not None:
+                    prefetched=pool.submit(fetch_and_stage,next_request)
                 receipts=[f.result() for f in futures]
                 workers_wait=time.monotonic()-tick; tick=time.monotonic()
                 for side,(cells,receipt) in enumerate(zip(pending,receipts)):
@@ -132,19 +166,36 @@ class SharedWindowController:
                         raise ValueError('Single-cell Hybrid data stream has exactly one worker group')
                     # One Hybrid worker consumed the batch once; satisfy both
                     # source-owned producer leases without repeating model work.
-                    self.producer.ack(identity,'gpu0')
-                    self.producer.ack(identity,'gpu1')
+                    if async_ack:
+                        deferred_ack=copy.deepcopy(identity)
+                    else:
+                        self.producer.ack(identity,'gpu0')
+                        self.producer.ack(identity,'gpu1')
                 rows.append(dict(batch_index=identity['batch_index'],
                                  input_identity_sha256=canonical_sha(identity),workers=receipts,
                                  batch_step_wall_seconds=time.monotonic()-step_started,
                                  worker_call_wall_seconds=copy.deepcopy(group_wall),
                                  pipeline_cpu_wall_seconds=dict(data_wait=data_wait,input_binding=bind_seconds,
-                                     workers_wait=workers_wait,receipt_and_ack=time.monotonic()-tick)))
+                                     workers_wait=workers_wait,receipt_and_ack=time.monotonic()-tick,
+                                     async_ack_enabled=async_ack,prior_ack_rpc_seconds=prior_ack_seconds)))
                 self.last_batch_timing.update(completed=True,workers_wait_seconds=workers_wait)
                 self.after_batch(copy.deepcopy(rows[-1]))
                 if remote: del payload  # Bounded driver reference, not a full-window object cache.
             # Save once per checkpoint window, not per batch. Generations are
             # durable before publishing progress. Partial commits can be resumed.
+            # A model/data checkpoint may never pass a deferred or failed ACK.
+            # Drain the prior task, then release the final verified batch.
+            drain_started=time.monotonic()
+            if tail_ack_future is not None:
+                _,seconds=tail_ack_future.result()
+                ack_total+=seconds; ack_count+=1
+            if deferred_ack is not None:
+                tick=time.monotonic()
+                ack_both(deferred_ack)
+                ack_total+=time.monotonic()-tick; ack_count+=1
+            ack_drain_seconds=time.monotonic()-drain_started
+            if async_ack and ack_count!=count:
+                raise ValueError('Async ACK count differs from completed window')
             tail=time.monotonic()
             futures=[pool.submit(w.checkpoints,list(cells)) for w,cells in zip(self.workers,pending)]
             for cells,future in zip(pending,futures):
@@ -160,6 +211,8 @@ class SharedWindowController:
         return dict(status='completed_adapter_window',next_batch_index=state['next_batch_index'],
                     committed_cells=len(self.specs),actual_batch_receipts=rows,
                     prefetch_batches=self.prefetch_batches,gpu_prefetch_enabled=async_worker is not None,
+                    async_ack_enabled=async_ack,async_ack_rpc_total_seconds=ack_total,
+                    async_ack_count=ack_count,async_ack_drain_wall_seconds=ack_drain_seconds,
                     window_wall_seconds=time.monotonic()-started,
                     checkpoint_and_commit_wall_seconds=time.monotonic()-tail,
                     timing_scope='CPU wall incl begin/restore/data/wait/checkpoint; excludes actor initialization; not GPU kernel time',
