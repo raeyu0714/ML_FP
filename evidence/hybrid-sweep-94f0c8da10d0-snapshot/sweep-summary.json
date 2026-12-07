@@ -1,0 +1,769 @@
+{
+  "status": "running",
+  "root": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-sweep-94f0c8da10d0",
+  "cases": [
+    {
+      "case": "A",
+      "microbatch": 1,
+      "prefetch": 0,
+      "window": 32,
+      "run_id": "hybrid-sweep-94f0c8da10d0-a",
+      "root": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-sweep-94f0c8da10d0/hybrid-sweep-94f0c8da10d0-a",
+      "status": "passed",
+      "exit_code": 0,
+      "case_wall_seconds": 311.57170200604014,
+      "updates_per_cell": 72,
+      "measured_updates": 64,
+      "seconds_after_initial_window": 276.68869652296416,
+      "updates_per_hour": 832.7047793977288,
+      "mean_step_wall_seconds": 1.9538320095634845,
+      "mean_step_interval_seconds": 4.327967689374418,
+      "cell_mean_seconds": {
+        "casp_context": 0.621704488827163,
+        "edm_context": 0.34416343112752656,
+        "eloftr_context": 0.41070986086924677,
+        "hybrid_native": 0.36201445150254585
+      },
+      "peak_allocated_bytes": 3974539264,
+      "peak_reserved_bytes": 4527751168,
+      "h2d_exposed_wait_seconds": 0.10353995633522572,
+      "windows": [
+        {
+          "status": "completed_adapter_window",
+          "next_batch_index": 90531,
+          "committed_cells": 4,
+          "prefetch_batches": 1,
+          "gpu_prefetch_enabled": false,
+          "window_wall_seconds": 18.948911393992603,
+          "checkpoint_and_commit_wall_seconds": 1.2804613700136542,
+          "timing_scope": "CPU wall incl begin/restore/data/wait/checkpoint; excludes actor initialization; not GPU kernel time",
+          "native_training_qualified": false,
+          "boundary_timing": {
+            "supplier_wait_seconds": 0.0,
+            "supply_verify_seconds": 0.41189414996188134,
+            "switch_seconds": 0.0,
+            "reclaim_seconds": 0.0,
+            "plan_seconds": 0.014250474981963634,
+            "boundary_journal_seconds": 0.049481582012958825,
+            "boundary_prepare_seconds": 0.477855202043429,
+            "since_previous_commit_seconds": null
+          },
+          "invocation": "d979ce7f90414501939f029012a9cbab",
+          "reclaimed_checkpoint_paths": [],
+          "batches": 8,
+          "window_seconds_per_update": 2.3686139242490754,
+          "committed_optimizer_updates": 8,
+          "cell_step_timing": {
+            "casp_context": {
+              "computed_updates": 8,
+              "total_seconds": 6.099277546047233,
+              "mean_seconds": 0.7624096932559041
+            },
+            "edm_context": {
+              "computed_updates": 8,
+              "total_seconds": 2.7719635389512405,
+              "mean_seconds": 0.34649544236890506
+            },
+            "eloftr_context": {
+              "computed_updates": 8,
+              "total_seconds": 3.32196754286997,
+              "mean_seconds": 0.4152459428587463
+            },
+            "hybrid_native": {
+              "computed_updates": 8,
+              "total_seconds": 2.894562289933674,
+              "mean_seconds": 0.36182028624170925
+            }
+          },
+          "h2d_timing": {
+            "shared_h2d_wall_seconds": {
+              "count": 8,
+              "total": 0.5146115730749443,
+              "mean": 0.06432644663436804
+            },
+            "shared_h2d_cuda_seconds": {
+              "count": 0,
+              "total": 0,
+              "mean": null
+            },
+            "shared_h2d_exposed_wait_seconds": {
+              "count": 8,
+              "total": 0.5146115730749443,
+              "mean": 0.06432644663436804
+            },
+            "shared_h2d_prefetch_lead_seconds": {
+              "count": 0,
+              "total": 0,
+              "mean": null
+            },
+            "ready_before_consume_count": 0
+          },
+          "data_wait_seconds": 1.46307065396104,
+          "worker_wait_seconds": 15.620744431042112,
+          "journal_input_binding_seconds": 0.34148054604884237
+        },
+        {
+          "status": "completed_adapter_window",
+          "next_batch_index": 90563,
+          "committed_cells": 4,
+          "prefetch_batches": 1,
+          "gpu_prefetch_enabled": false,
+          "window_wall_seconds": 64.44692834699526,
+          "checkpoint_and_commit_wall_seconds": 1.2978927770163864,
+          "timing_scope": "CPU wall incl begin/restore/data/wait/checkpoint; excludes actor initialization; not GPU kernel time",
+          "native_training_qualified": false,
+          "boundary_timing": {
+            "supplier_wait_seconds": 98.84780391701497,
+            "supply_verify_seconds": 1.627329302020371,
+            "switch_seconds": 0.2435267410473898,
+            "reclaim_seconds": 0.0020474890479817986,
+            "plan_seconds": 0.010237175039947033,
+            "boundary_journal_seconds": 0.057371226022951305,
+            "boundary_prepare_seconds": 1.9440101810032502,
+            "since_previous_commit_seconds": 100.79183999705128
+          },
+          "invocation": "d979ce7f90414501939f029012a9cbab",
+          "reclaimed_checkpoint_paths": [],
+          "batches": 32,
+          "window_seconds_per_update": 2.013966510843602,
+          "committed_optimizer_updates": 40,
+          "cell_step_timing": {
+            "casp_context": {
+              "computed_updates": 32,
+              "total_seconds": 20.0749590160558,
+              "mean_seconds": 0.6273424692517438
+            },
+            "edm_context": {
+              "computed_updates": 32,
+              "total_seconds": 11.03627492627129,
+              "mean_seconds": 0.3448835914459778
+            },
+            "eloftr_context": {
+              "computed_updates": 32,
+              "total_seconds": 13.19539201457519,
+              "mean_seconds": 0.4123560004554747
+            },
+            "hybrid_native": {
+              "computed_updates": 32,
+              "total_seconds": 11.656425498076715,
+              "mean_seconds": 0.36426329681489733
+            }
+          },
+          "h2d_timing": {
+            "shared_h2d_wall_seconds": {
+              "count": 32,
+              "total": 3.153495150851086,
+              "mean": 0.09854672346409643
+            },
+            "shared_h2d_cuda_seconds": {
+              "count": 0,
+              "total": 0,
+              "mean": null
+            },
+            "shared_h2d_exposed_wait_seconds": {
+              "count": 32,
+              "total": 3.153495150851086,
+              "mean": 0.09854672346409643
+            },
+            "shared_h2d_prefetch_lead_seconds": {
+              "count": 0,
+              "total": 0,
+              "mean": null
+            },
+            "ready_before_consume_count": 0
+          },
+          "data_wait_seconds": 1.466625710367225,
+          "worker_wait_seconds": 59.18613673246,
+          "journal_input_binding_seconds": 1.2609689094824716
+        },
+        {
+          "status": "completed_adapter_window",
+          "next_batch_index": 90595,
+          "committed_cells": 4,
+          "prefetch_batches": 1,
+          "gpu_prefetch_enabled": false,
+          "window_wall_seconds": 63.748804937000386,
+          "checkpoint_and_commit_wall_seconds": 1.0131949310889468,
+          "timing_scope": "CPU wall incl begin/restore/data/wait/checkpoint; excludes actor initialization; not GPU kernel time",
+          "native_training_qualified": false,
+          "boundary_timing": {
+            "supplier_wait_seconds": 41.174115097965114,
+            "supply_verify_seconds": 1.626455847057514,
+            "switch_seconds": 0.08470029500313103,
+            "reclaim_seconds": 4.727212398080155,
+            "plan_seconds": 0.023624145076610148,
+            "boundary_journal_seconds": 0.0626726959599182,
+            "boundary_prepare_seconds": 6.526989706908353,
+            "since_previous_commit_seconds": 47.70112324191723
+          },
+          "invocation": "d979ce7f90414501939f029012a9cbab",
+          "reclaimed_checkpoint_paths": [],
+          "batches": 32,
+          "window_seconds_per_update": 1.992150154281262,
+          "committed_optimizer_updates": 72,
+          "cell_step_timing": {
+            "casp_context": {
+              "computed_updates": 32,
+              "total_seconds": 19.714128268882632,
+              "mean_seconds": 0.6160665084025823
+            },
+            "edm_context": {
+              "computed_updates": 32,
+              "total_seconds": 10.99018466589041,
+              "mean_seconds": 0.34344327080907533
+            },
+            "eloftr_context": {
+              "computed_updates": 32,
+              "total_seconds": 13.090039081056602,
+              "mean_seconds": 0.4090637212830188
+            },
+            "hybrid_native": {
+              "computed_updates": 32,
+              "total_seconds": 11.51249939808622,
+              "mean_seconds": 0.3597656061901944
+            }
+          },
+          "h2d_timing": {
+            "shared_h2d_wall_seconds": {
+              "count": 32,
+              "total": 3.4730620546033606,
+              "mean": 0.10853318920635502
+            },
+            "shared_h2d_cuda_seconds": {
+              "count": 0,
+              "total": 0,
+              "mean": null
+            },
+            "shared_h2d_exposed_wait_seconds": {
+              "count": 32,
+              "total": 3.4730620546033606,
+              "mean": 0.10853318920635502
+            },
+            "shared_h2d_prefetch_lead_seconds": {
+              "count": 0,
+              "total": 0,
+              "mean": null
+            },
+            "ready_before_consume_count": 0
+          },
+          "data_wait_seconds": 1.6313790779095143,
+          "worker_wait_seconds": 58.849065916612744,
+          "journal_input_binding_seconds": 1.2715630318270996
+        }
+      ],
+      "matched_input_prefix": 72
+    },
+    {
+      "case": "B",
+      "microbatch": 1,
+      "prefetch": 1,
+      "window": 32,
+      "run_id": "hybrid-sweep-94f0c8da10d0-b",
+      "root": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-sweep-94f0c8da10d0/hybrid-sweep-94f0c8da10d0-b",
+      "status": "passed",
+      "exit_code": 0,
+      "case_wall_seconds": 302.6173327609431,
+      "updates_per_cell": 72,
+      "measured_updates": 64,
+      "seconds_after_initial_window": 268.93843256297987,
+      "updates_per_hour": 856.7016539967565,
+      "mean_step_wall_seconds": 1.8726203897804226,
+      "mean_step_interval_seconds": 4.199576109063855,
+      "cell_mean_seconds": {
+        "casp_context": 0.63353525929233,
+        "edm_context": 0.3470184212055756,
+        "eloftr_context": 0.4142738566879416,
+        "hybrid_native": 0.3667256430417183
+      },
+      "peak_allocated_bytes": 3999394304,
+      "peak_reserved_bytes": 4731174912,
+      "h2d_exposed_wait_seconds": 0.0002726611273828894,
+      "windows": [
+        {
+          "status": "completed_adapter_window",
+          "next_batch_index": 90531,
+          "committed_cells": 4,
+          "prefetch_batches": 1,
+          "gpu_prefetch_enabled": true,
+          "window_wall_seconds": 18.0693597960053,
+          "checkpoint_and_commit_wall_seconds": 1.0589472270803526,
+          "timing_scope": "CPU wall incl begin/restore/data/wait/checkpoint; excludes actor initialization; not GPU kernel time",
+          "native_training_qualified": false,
+          "boundary_timing": {
+            "supplier_wait_seconds": 0.0,
+            "supply_verify_seconds": 0.39557832991704345,
+            "switch_seconds": 0.0,
+            "reclaim_seconds": 0.0,
+            "plan_seconds": 0.014376883977092803,
+            "boundary_journal_seconds": 0.043189981020987034,
+            "boundary_prepare_seconds": 0.455386565066874,
+            "since_previous_commit_seconds": null
+          },
+          "invocation": "b27b4b0b30a34220894e28f92fbc266e",
+          "reclaimed_checkpoint_paths": [],
+          "batches": 8,
+          "window_seconds_per_update": 2.2586699745006626,
+          "committed_optimizer_updates": 8,
+          "cell_step_timing": {
+            "casp_context": {
+              "computed_updates": 8,
+              "total_seconds": 5.802343881106935,
+              "mean_seconds": 0.7252929851383669
+            },
+            "edm_context": {
+              "computed_updates": 8,
+              "total_seconds": 2.7354331547394395,
+              "mean_seconds": 0.34192914434242994
+            },
+            "eloftr_context": {
+              "computed_updates": 8,
+              "total_seconds": 3.2698833520989865,
+              "mean_seconds": 0.4087354190123733
+            },
+            "hybrid_native": {
+              "computed_updates": 8,
+              "total_seconds": 2.902020712266676,
+              "mean_seconds": 0.3627525890333345
+            }
+          },
+          "h2d_timing": {
+            "shared_h2d_wall_seconds": {
+              "count": 8,
+              "total": 0.7548979219282046,
+              "mean": 0.09436224024102557
+            },
+            "shared_h2d_cuda_seconds": {
+              "count": 8,
+              "total": 0.03140988802909851,
+              "mean": 0.003926236003637314
+            },
+            "shared_h2d_exposed_wait_seconds": {
+              "count": 8,
+              "total": 0.0015594110591337085,
+              "mean": 0.00019492638239171356
+            },
+            "shared_h2d_prefetch_lead_seconds": {
+              "count": 8,
+              "total": 1.7994160709204152,
+              "mean": 0.2249270088650519
+            },
+            "ready_before_consume_count": 8
+          },
+          "data_wait_seconds": 1.8137097461149096,
+          "worker_wait_seconds": 14.733252621721476,
+          "journal_input_binding_seconds": 0.24160903214942664
+        },
+        {
+          "status": "completed_adapter_window",
+          "next_batch_index": 90563,
+          "committed_cells": 4,
+          "prefetch_batches": 1,
+          "gpu_prefetch_enabled": true,
+          "window_wall_seconds": 62.04196540499106,
+          "checkpoint_and_commit_wall_seconds": 1.3288917229510844,
+          "timing_scope": "CPU wall incl begin/restore/data/wait/checkpoint; excludes actor initialization; not GPU kernel time",
+          "native_training_qualified": false,
+          "boundary_timing": {
+            "supplier_wait_seconds": 94.44446297292598,
+            "supply_verify_seconds": 1.5631830689962953,
+            "switch_seconds": 0.08329306007362902,
+            "reclaim_seconds": 0.0017656930722296238,
+            "plan_seconds": 0.009834139957092702,
+            "boundary_journal_seconds": 0.08778845902998,
+            "boundary_prepare_seconds": 1.7487426809966564,
+            "since_previous_commit_seconds": 96.19321885402314
+          },
+          "invocation": "b27b4b0b30a34220894e28f92fbc266e",
+          "reclaimed_checkpoint_paths": [],
+          "batches": 32,
+          "window_seconds_per_update": 1.9388114189059706,
+          "committed_optimizer_updates": 40,
+          "cell_step_timing": {
+            "casp_context": {
+              "computed_updates": 32,
+              "total_seconds": 20.33722086576745,
+              "mean_seconds": 0.6355381520552328
+            },
+            "edm_context": {
+              "computed_updates": 32,
+              "total_seconds": 11.110509327962063,
+              "mean_seconds": 0.3472034164988145
+            },
+            "eloftr_context": {
+              "computed_updates": 32,
+              "total_seconds": 13.257881583296694,
+              "mean_seconds": 0.4143087994780217
+            },
+            "hybrid_native": {
+              "computed_updates": 32,
+              "total_seconds": 11.747401713742875,
+              "mean_seconds": 0.36710630355446483
+            }
+          },
+          "h2d_timing": {
+            "shared_h2d_wall_seconds": {
+              "count": 32,
+              "total": 2.9040916262893006,
+              "mean": 0.09075286332154064
+            },
+            "shared_h2d_cuda_seconds": {
+              "count": 32,
+              "total": 0.12360508799552918,
+              "mean": 0.0038626589998602867
+            },
+            "shared_h2d_exposed_wait_seconds": {
+              "count": 32,
+              "total": 0.008301763096824288,
+              "mean": 0.000259430096775759
+            },
+            "shared_h2d_prefetch_lead_seconds": {
+              "count": 32,
+              "total": 7.171465303865261,
+              "mean": 0.22410829074578942
+            },
+            "ready_before_consume_count": 32
+          },
+          "data_wait_seconds": 1.888414295623079,
+          "worker_wait_seconds": 56.55724265612662,
+          "journal_input_binding_seconds": 1.4622122260043398
+        },
+        {
+          "status": "completed_adapter_window",
+          "next_batch_index": 90595,
+          "committed_cells": 4,
+          "prefetch_batches": 1,
+          "gpu_prefetch_enabled": true,
+          "window_wall_seconds": 61.39362202095799,
+          "checkpoint_and_commit_wall_seconds": 1.258074227022007,
+          "timing_scope": "CPU wall incl begin/restore/data/wait/checkpoint; excludes actor initialization; not GPU kernel time",
+          "native_training_qualified": false,
+          "boundary_timing": {
+            "supplier_wait_seconds": 43.05595183593687,
+            "supply_verify_seconds": 1.6526805510511622,
+            "switch_seconds": 0.28539761807769537,
+            "reclaim_seconds": 4.224500686046667,
+            "plan_seconds": 0.02280513697769493,
+            "boundary_journal_seconds": 0.06640792591497302,
+            "boundary_prepare_seconds": 6.253646344994195,
+            "since_previous_commit_seconds": 49.309626283007674
+          },
+          "invocation": "b27b4b0b30a34220894e28f92fbc266e",
+          "reclaimed_checkpoint_paths": [],
+          "batches": 32,
+          "window_seconds_per_update": 1.9185506881549372,
+          "committed_optimizer_updates": 72,
+          "cell_step_timing": {
+            "casp_context": {
+              "computed_updates": 32,
+              "total_seconds": 20.20903572894167,
+              "mean_seconds": 0.6315323665294272
+            },
+            "edm_context": {
+              "computed_updates": 32,
+              "total_seconds": 11.098669629194774,
+              "mean_seconds": 0.3468334259123367
+            },
+            "eloftr_context": {
+              "computed_updates": 32,
+              "total_seconds": 13.255645244731568,
+              "mean_seconds": 0.4142389138978615
+            },
+            "hybrid_native": {
+              "computed_updates": 32,
+              "total_seconds": 11.723039440927096,
+              "mean_seconds": 0.36634498252897174
+            }
+          },
+          "h2d_timing": {
+            "shared_h2d_wall_seconds": {
+              "count": 32,
+              "total": 2.1766886302502826,
+              "mean": 0.06802151969532133
+            },
+            "shared_h2d_cuda_seconds": {
+              "count": 32,
+              "total": 0.12213238382339478,
+              "mean": 0.003816636994481087
+            },
+            "shared_h2d_exposed_wait_seconds": {
+              "count": 32,
+              "total": 0.009148549055680633,
+              "mean": 0.00028589215799001977
+            },
+            "shared_h2d_prefetch_lead_seconds": {
+              "count": 32,
+              "total": 8.008223835728131,
+              "mean": 0.2502569948665041
+            },
+            "ready_before_consume_count": 32
+          },
+          "data_wait_seconds": 1.5130022902740166,
+          "worker_wait_seconds": 56.383632265846245,
+          "journal_input_binding_seconds": 1.2248801711248234
+        }
+      ],
+      "matched_input_prefix": 72
+    },
+    {
+      "case": "C",
+      "microbatch": 2,
+      "prefetch": 1,
+      "window": 32,
+      "run_id": "hybrid-sweep-94f0c8da10d0-c",
+      "root": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-sweep-94f0c8da10d0/hybrid-sweep-94f0c8da10d0-c",
+      "status": "passed",
+      "exit_code": 0,
+      "case_wall_seconds": 299.5089420629665,
+      "updates_per_cell": 72,
+      "measured_updates": 64,
+      "seconds_after_initial_window": 267.8418518679682,
+      "updates_per_hour": 860.2091062063555,
+      "mean_step_wall_seconds": 1.6498010934756167,
+      "mean_step_interval_seconds": 4.1807953851403,
+      "cell_mean_seconds": {
+        "casp_context": 0.3862121069323621,
+        "edm_context": 0.2534051664315484,
+        "eloftr_context": 0.2978504858674569,
+        "hybrid_native": 0.26860116546959034
+      },
+      "peak_allocated_bytes": 7470589952,
+      "peak_reserved_bytes": 8896118784,
+      "h2d_exposed_wait_seconds": 0.00022247133711061906,
+      "windows": [
+        {
+          "status": "completed_adapter_window",
+          "next_batch_index": 90531,
+          "committed_cells": 4,
+          "prefetch_batches": 1,
+          "gpu_prefetch_enabled": true,
+          "window_wall_seconds": 16.271587652969174,
+          "checkpoint_and_commit_wall_seconds": 0.9616576129337773,
+          "timing_scope": "CPU wall incl begin/restore/data/wait/checkpoint; excludes actor initialization; not GPU kernel time",
+          "native_training_qualified": false,
+          "boundary_timing": {
+            "supplier_wait_seconds": 0.0,
+            "supply_verify_seconds": 0.3967198010068387,
+            "switch_seconds": 0.0,
+            "reclaim_seconds": 0.0,
+            "plan_seconds": 0.014302955940365791,
+            "boundary_journal_seconds": 0.04236065095756203,
+            "boundary_prepare_seconds": 0.45558344502933323,
+            "since_previous_commit_seconds": null
+          },
+          "invocation": "28210c51fa8a4ac4b3b13105058d7597",
+          "reclaimed_checkpoint_paths": [],
+          "batches": 8,
+          "window_seconds_per_update": 2.0339484566211468,
+          "committed_optimizer_updates": 8,
+          "cell_step_timing": {
+            "casp_context": {
+              "computed_updates": 8,
+              "total_seconds": 4.232573178247549,
+              "mean_seconds": 0.5290716472809436
+            },
+            "edm_context": {
+              "computed_updates": 8,
+              "total_seconds": 2.05525716021657,
+              "mean_seconds": 0.25690714502707124
+            },
+            "eloftr_context": {
+              "computed_updates": 8,
+              "total_seconds": 2.4271848539356142,
+              "mean_seconds": 0.3033981067419518
+            },
+            "hybrid_native": {
+              "computed_updates": 8,
+              "total_seconds": 2.160388102871366,
+              "mean_seconds": 0.27004851285892073
+            }
+          },
+          "h2d_timing": {
+            "shared_h2d_wall_seconds": {
+              "count": 8,
+              "total": 0.8201985650230199,
+              "mean": 0.10252482062787749
+            },
+            "shared_h2d_cuda_seconds": {
+              "count": 8,
+              "total": 0.03141567993164063,
+              "mean": 0.0039269599914550785
+            },
+            "shared_h2d_exposed_wait_seconds": {
+              "count": 8,
+              "total": 0.0011155410902574658,
+              "mean": 0.00013944263628218323
+            },
+            "shared_h2d_prefetch_lead_seconds": {
+              "count": 8,
+              "total": 0.9203582118498161,
+              "mean": 0.11504477648122702
+            },
+            "ready_before_consume_count": 8
+          },
+          "data_wait_seconds": 2.2455181789118797,
+          "worker_wait_seconds": 10.898903038119897,
+          "journal_input_binding_seconds": 0.2549944049678743
+        },
+        {
+          "status": "completed_adapter_window",
+          "next_batch_index": 90563,
+          "committed_cells": 4,
+          "prefetch_batches": 1,
+          "gpu_prefetch_enabled": true,
+          "window_wall_seconds": 54.908015088993125,
+          "checkpoint_and_commit_wall_seconds": 1.655842310981825,
+          "timing_scope": "CPU wall incl begin/restore/data/wait/checkpoint; excludes actor initialization; not GPU kernel time",
+          "native_training_qualified": false,
+          "boundary_timing": {
+            "supplier_wait_seconds": 83.64198297495022,
+            "supply_verify_seconds": 1.5541540239937603,
+            "switch_seconds": 0.07812168402597308,
+            "reclaim_seconds": 0.0017692770343273878,
+            "plan_seconds": 0.00993800291325897,
+            "boundary_journal_seconds": 0.05271430697757751,
+            "boundary_prepare_seconds": 1.6994393090717494,
+            "since_previous_commit_seconds": 85.34143375197891
+          },
+          "invocation": "28210c51fa8a4ac4b3b13105058d7597",
+          "reclaimed_checkpoint_paths": [],
+          "batches": 32,
+          "window_seconds_per_update": 1.7158754715310351,
+          "committed_optimizer_updates": 40,
+          "cell_step_timing": {
+            "casp_context": {
+              "computed_updates": 32,
+              "total_seconds": 12.396243505761959,
+              "mean_seconds": 0.3873826095550612
+            },
+            "edm_context": {
+              "computed_updates": 32,
+              "total_seconds": 8.113616667920724,
+              "mean_seconds": 0.2535505208725226
+            },
+            "eloftr_context": {
+              "computed_updates": 32,
+              "total_seconds": 9.541544847888872,
+              "mean_seconds": 0.29817327649652725
+            },
+            "hybrid_native": {
+              "computed_updates": 32,
+              "total_seconds": 8.607948680175468,
+              "mean_seconds": 0.2689983962554834
+            }
+          },
+          "h2d_timing": {
+            "shared_h2d_wall_seconds": {
+              "count": 32,
+              "total": 2.6240427922457457,
+              "mean": 0.08200133725767955
+            },
+            "shared_h2d_cuda_seconds": {
+              "count": 32,
+              "total": 0.12417148876190186,
+              "mean": 0.003880359023809433
+            },
+            "shared_h2d_exposed_wait_seconds": {
+              "count": 32,
+              "total": 0.00877718161791563,
+              "mean": 0.00027428692555986345
+            },
+            "shared_h2d_prefetch_lead_seconds": {
+              "count": 32,
+              "total": 1.3003201588289812,
+              "mean": 0.04063500496340566
+            },
+            "ready_before_consume_count": 32
+          },
+          "data_wait_seconds": 3.7901895469985902,
+          "worker_wait_seconds": 38.75582024967298,
+          "journal_input_binding_seconds": 1.2786748439539224
+        },
+        {
+          "status": "completed_adapter_window",
+          "next_batch_index": 90595,
+          "committed_cells": 4,
+          "prefetch_batches": 1,
+          "gpu_prefetch_enabled": true,
+          "window_wall_seconds": 54.41415914904792,
+          "checkpoint_and_commit_wall_seconds": 1.2664926939178258,
+          "timing_scope": "CPU wall incl begin/restore/data/wait/checkpoint; excludes actor initialization; not GPU kernel time",
+          "native_training_qualified": false,
+          "boundary_timing": {
+            "supplier_wait_seconds": 63.23756671696901,
+            "supply_verify_seconds": 1.5434547540498897,
+            "switch_seconds": 0.26399373600725085,
+            "reclaim_seconds": 8.028105309000239,
+            "plan_seconds": 0.022650748025625944,
+            "boundary_journal_seconds": 0.08060646103695035,
+            "boundary_prepare_seconds": 9.940662898938172,
+            "since_previous_commit_seconds": 73.17824387794826
+          },
+          "invocation": "28210c51fa8a4ac4b3b13105058d7597",
+          "reclaimed_checkpoint_paths": [],
+          "batches": 32,
+          "window_seconds_per_update": 1.7004424734077475,
+          "committed_optimizer_updates": 72,
+          "cell_step_timing": {
+            "casp_context": {
+              "computed_updates": 32,
+              "total_seconds": 12.321331337909214,
+              "mean_seconds": 0.38504160430966294
+            },
+            "edm_context": {
+              "computed_updates": 32,
+              "total_seconds": 8.104313983698376,
+              "mean_seconds": 0.25325981199057424
+            },
+            "eloftr_context": {
+              "computed_updates": 32,
+              "total_seconds": 9.520886247628368,
+              "mean_seconds": 0.2975276952383865
+            },
+            "hybrid_native": {
+              "computed_updates": 32,
+              "total_seconds": 8.582525909878314,
+              "mean_seconds": 0.2682039346836973
+            }
+          },
+          "h2d_timing": {
+            "shared_h2d_wall_seconds": {
+              "count": 32,
+              "total": 1.997558158938773,
+              "mean": 0.062423692466836656
+            },
+            "shared_h2d_cuda_seconds": {
+              "count": 32,
+              "total": 0.12298076820373535,
+              "mean": 0.0038431490063667298
+            },
+            "shared_h2d_exposed_wait_seconds": {
+              "count": 32,
+              "total": 0.0054609839571639895,
+              "mean": 0.00017065574866137467
+            },
+            "shared_h2d_prefetch_lead_seconds": {
+              "count": 32,
+              "total": 1.5223377455258742,
+              "mean": 0.04757305454768357
+            },
+            "ready_before_consume_count": 32
+          },
+          "data_wait_seconds": 3.280365585233085,
+          "worker_wait_seconds": 38.62428687361535,
+          "journal_input_binding_seconds": 1.5014920448884368
+        }
+      ],
+      "matched_input_prefix": 72
+    },
+    {
+      "case": "D",
+      "microbatch": 4,
+      "prefetch": 1,
+      "window": 32,
+      "run_id": "hybrid-sweep-94f0c8da10d0-d",
+      "root": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-sweep-94f0c8da10d0/hybrid-sweep-94f0c8da10d0-d",
+      "status": "running"
+    }
+  ],
+  "winner": null
+}

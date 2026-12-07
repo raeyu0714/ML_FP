@@ -1,0 +1,70 @@
+{
+  "export_job": "cv-sweep-log-export-dbc7fe614341",
+  "files": [
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-a/driver.log",
+      "bytes": 103318,
+      "sha256": "fc30fbc3635ec2edbe09644a0eb1b91101f5b6fd9093c9f60793246ac110f233"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-a/output/training.jsonl",
+      "bytes": 264069,
+      "sha256": "d1e330d7c18c393f923a501bec844c324737d712ad1b3e804333c6f9f981adf2"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-a/output/windows.jsonl",
+      "bytes": 5852,
+      "sha256": "addd13dd1ddf387d84b1197136ff253f52889c890b3cf02acd32fd32deaabe60"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-b/driver.log",
+      "bytes": 106240,
+      "sha256": "25b9c6007a8613865a80085c0e596336216c2e56da40f7c2ba353196ed96033d"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-b/output/training.jsonl",
+      "bytes": 274857,
+      "sha256": "de768e356bcca3f761ddf9ba020500f7d6491216a09df7e8650c97a64eb072d3"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-b/output/windows.jsonl",
+      "bytes": 6072,
+      "sha256": "a4129cf73b648abb5904c7d80bc317583bfcf08850b505972e171cc5ca4463b0"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-c/driver.log",
+      "bytes": 106170,
+      "sha256": "49025b60e424d15333cd52250d21dfaaba1293a18ca683534724c72d5c7ba6c0"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-c/output/training.jsonl",
+      "bytes": 274814,
+      "sha256": "5350c98f66de6f98746279e02b892af65be7bc8827a3091081b4e60143416c06"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-c/output/windows.jsonl",
+      "bytes": 6078,
+      "sha256": "9e7c820c9c2169c0ed6ea65a13b8da63dc592cda27233fe168adb742b00ae5b4"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-d/driver.log",
+      "bytes": 26618,
+      "sha256": "8d4fca33243d571bc2847ee4d7f1d7f90c3a5708d3b63778f155f9901e6548c6"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-d/output/training.jsonl",
+      "bytes": 64940,
+      "sha256": "77cc6959e7ff92f7c38a1809217d56bd3635724a34b2d4dce94595ba97f82faa"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-d/output/windows.jsonl",
+      "bytes": 1982,
+      "sha256": "4b8c316f8f0f82725de98cfab67c21e09bbf0d68a59585d1d9bf227088f4de10"
+    },
+    {
+      "path": "sweep-summary.json",
+      "bytes": 29747,
+      "sha256": "6f11bbc6cee1cd99e5bb110406630e23b9cd0e26f63873378072cc4abb4482e2"
+    }
+  ]
+}
