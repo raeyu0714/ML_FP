@@ -24,6 +24,7 @@ class TrainingWindowJournal(WindowJournal):
         self.protocol_sha=protocol_sha256; self.pool_sha=pool_sha256; self.data_loader=data_loader
         self._verified_data={}
         self._verified_supply_artifacts={}
+        self._verified_supply_history=[]
 
     def data_checkpoint(self,ref,progress):
         self.checkpoint(ref)
@@ -128,17 +129,7 @@ class TrainingWindowJournal(WindowJournal):
             # Legacy v2 journals remain readable, but consumers requiring source
             # recovery must explicitly reject this missing provenance.
             pass
-        previous_end=None
-        for row in supplies:
-            if (not isinstance(row,dict) or set(row)!={'start_batch_index','end_batch_index','supply'}
-                    or type(row['start_batch_index']) is not int or type(row['end_batch_index']) is not int
-                    or (previous_end is not None and row['start_batch_index']!=previous_end)
-                    or row['end_batch_index']<=row['start_batch_index']):
-                raise ValueError('Committed supplier provenance cursor chain is corrupt')
-            self._validate_supply(row['supply'])
-            previous_end=row['end_batch_index']
-        if supplies and previous_end!=value['next_batch_index']:
-            raise ValueError('Committed supplier provenance does not reach journal cursor')
+        self._validate_committed_history(supplies,value['next_batch_index'])
         if active is not None and active.get('supply') is not None:
             self._validate_supply(active['supply'],active['identity']['window_sha256'])
         if active is not None and active.get('data_endpoint_checkpoint') is not None:
@@ -182,7 +173,32 @@ class TrainingWindowJournal(WindowJournal):
         with Path(path).open('rb') as handle:
             return hashlib.file_digest(handle,'sha256').hexdigest()
 
-    def _validate_supply(self,supply,window_sha256=None):
+    def _validate_committed_history(self,supplies,cursor):
+        # The driver is the single writer. Check historical records once per
+        # process and validate only newly appended records on the hot path.
+        # Compare the cached prefix by value so a modified old journal row is
+        # never silently accepted. Revalidate active artifacts independently.
+        common=min(len(supplies),len(self._verified_supply_history))
+        if supplies[:common]!=self._verified_supply_history[:common]:
+            raise ValueError('Previously verified committed supply provenance changed')
+        # A failed publication may leave the in-memory cache one row ahead;
+        # only an unchanged common prefix can be retained in that case.
+        if len(supplies)<len(self._verified_supply_history):
+            self._verified_supply_history=self._verified_supply_history[:common]
+        previous_end=self._verified_supply_history[-1]['end_batch_index'] if common else None
+        for row in supplies[common:]:
+            if (not isinstance(row,dict) or set(row)!={'start_batch_index','end_batch_index','supply'}
+                    or type(row['start_batch_index']) is not int or type(row['end_batch_index']) is not int
+                    or (previous_end is not None and row['start_batch_index']!=previous_end)
+                    or row['end_batch_index']<=row['start_batch_index']):
+                raise ValueError('Committed supplier provenance cursor chain is corrupt')
+            self._validate_supply(row['supply'],committed=True)
+            self._verified_supply_history.append(copy.deepcopy(row))
+            previous_end=row['end_batch_index']
+        if supplies and previous_end!=cursor:
+            raise ValueError('Committed supplier provenance does not reach journal cursor')
+
+    def _validate_supply(self,supply,window_sha256=None,*,committed=False):
         import hashlib
         import re
         from pathlib import Path
@@ -208,9 +224,14 @@ class TrainingWindowJournal(WindowJournal):
                 if digest!=supply[sha_key]: raise ValueError('Supplier artifact SHA mismatch')
                 self._verified_supply_artifacts[str(path)]=signature
         native=Path(supply['native_data_root'])
-        if native.is_symlink() or not native.resolve(strict=True).is_dir():
-            raise ValueError('Native data root must be an existing nonsymlink directory')
-        native.resolve(strict=True).relative_to(root)
+        if native.is_symlink() or native!=root/'native_data':
+            raise ValueError('Native data root must be the exact nonsymlink window child')
+        # LG releases only consumed generated bodies after switching producer.
+        # Historical manifests/receipts remain durable; active inputs must exist.
+        if not committed or native.exists():
+            if not native.resolve(strict=True).is_dir():
+                raise ValueError('Native data root must be an existing directory')
+            native.resolve(strict=True).relative_to(root)
         return supply
 
     def bind_active_supply(self,plan,supply):

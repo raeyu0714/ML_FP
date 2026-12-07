@@ -21,7 +21,10 @@ def main():
     parser.add_argument('--mode',choices=('fixture','qualified-original'),default='fixture')
     parser.add_argument('--windows',type=int,default=0,
                         help='Optional window-count cap; 0 means continue until optimizer target')
-    parser.add_argument('--window-updates',type=int,default=1)
+    parser.add_argument('--window-updates',type=int,default=None,
+                        help='Legacy window size; production defaults to 8, fixture to 1')
+    parser.add_argument('--next-window-updates',type=int,choices=range(1,51),metavar='1..50',
+                        help='Future supply/checkpoint width, independent of existing immutable resume descriptor')
     parser.add_argument('--start',type=int,default=90523)
     parser.add_argument('--run-id',help='Unique immutable identity shared by all run outputs and nested processes')
     parser.add_argument('--output-dir',type=Path,help='Run-specific production output directory')
@@ -60,6 +63,7 @@ def main():
     parser.add_argument('--supplier-base-result',type=Path)
     parser.add_argument('--supplier-base-sha256')
     args=parser.parse_args()
+    if args.window_updates is None: args.window_updates=1 if args.mode=='fixture' else 8
     if args.mode=='fixture':
         if args.resume:
             parser.error('--resume requires --mode qualified-original')

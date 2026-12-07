@@ -1,3 +1,14 @@
+# LG-style long-training window policy
+
+- Production now uses the original LG v58 supply default of 8 effective batches per window (up to 50 via `--next-window-updates` or `HYBRID_WINDOW_UPDATES`). An old launcher passing `--window-updates 1` is automatically upgraded. The original supplier may fit fewer batches under its 2 GiB cap.
+- On resume, the immutable original descriptor, model/optimizer/RNG, run ID, data cursor and existing active manifest are preserved. The new width applies only to future acquisition. A retained one-batch lookahead is consumed unchanged. No checkpoint migration or fresh training is required.
+- One model/data checkpoint per fitted window; next-batch CPU prefetch and next-window supply lookahead are enabled.
+- Committed supply provenance is validated once per driver startup and incrementally for newly appended entries; the cached prefix is compared by value, while active inputs and current checkpoint references still undergo normal validation. This removes repeated historical filesystem traversal; JSON ledger serialization still scales with its size.
+- Like LG, consumed generated native bodies are reclaimed only after switching the producer to a verified next window. Original source data, active windows, manifest/acquisition receipts and existing older historical directories are retained. Set `HYBRID_RECLAIM_SUPPLY=0` to disable this cleanup.
+- No model architecture, optimizer recipe or microbatch changes. Ray performance and recovery with the new window width require actual execution evidence.
+
+---
+
 # Hybrid runtime optimization and resume
 
 The latest revision restores one-batch CPU/GPU overlap and next-window supplier lookahead using the original offline LG/Tiny supplier. The full supplier window length now uses the requested `window_updates`, not the initial eight-update bundle. No source data or LG weights are modified.

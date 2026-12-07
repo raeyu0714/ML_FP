@@ -180,6 +180,7 @@ def run_original_ray_windows(*, supplier_actor, producer_actor, ray, journal,
             raise ValueError('Initial producer native root differs from verified supply')
         coordinator.native_roots[initial_supply['manifest_sha256']]=str(initial_native_root)
         producer.bind_initial_window(manifest,initial_supply['manifest_sha256'])
+        coordinator.reclaim_previous_bodies()
     if coordinator_callback is not None:coordinator_callback(coordinator)
     return coordinator.run(windows, total_updates=total_updates)
 
@@ -293,6 +294,43 @@ class HybridWindowOrchestrator:
         self.native_roots[supply['manifest_sha256']]=str(native_root)
         return manifest,native_root
 
+    def reclaim_previous_bodies(self):
+        # Original LG policy: release only the just-consumed generated window
+        # AFTER switching the producer, never active/initial/source cache data.
+        # Older legacy windows are intentionally not swept automatically.
+        import os
+        import shutil
+        if self.journal is None or self.supplier_owned_root is None:
+            return
+        if os.environ.get('HYBRID_RECLAIM_SUPPLY','1')!='1':
+            return
+        state=self.journal.load()
+        records=state.get('committed_supplies',[])
+        if not records or records[-1]['end_batch_index']!=self.cursor:
+            return
+        previous=records[-1]
+        supply=previous['supply']
+        root=Path(supply['root'])
+        if root==self.initial_supply_root:
+            return
+        if (root.is_symlink() or root.parent!=self.supplier_owned_root
+                or root.name!=f"window-{previous['start_batch_index']:06d}"
+                or root.resolve(strict=True)!=root):
+            raise ValueError('Refusing cleanup outside exact run-owned consumed window')
+        native=Path(supply['native_data_root'])
+        if native!=root/'native_data' or native.is_symlink():
+            raise ValueError('Refusing cleanup of non-owned native data')
+        if not native.exists():
+            return
+        if self.producer.window_identity()==supply['manifest_sha256']:
+            raise ValueError('Refusing cleanup while producer remains bound to consumed supply')
+        if state.get('active_window') is not None:
+            active=state['active_window'].get('supply')
+            if active and active['root']==str(root):
+                raise ValueError('Refusing cleanup of active journal supply')
+        # Only hardlinked window bodies; manifests/acquisition/receipts remain.
+        shutil.rmtree(native)
+
     def recover_active_supply(self,record):
         required={'root','manifest_path','manifest_sha256','acquisition_path','acquisition_sha256','native_data_root'}
         if not isinstance(record,dict) or set(record)!=required:
@@ -378,6 +416,7 @@ class HybridWindowOrchestrator:
             if self.producer.window_identity()!=self.current['manifest_sha256']:
                 if self.supplier_owned_root is not None or Path(native_root).exists():
                     self.producer.switch_window(manifest,self.current['manifest_sha256'],str(native_root))
+                    self.reclaim_previous_bodies()
                 else:
                     self.producer.active_sha=self.current['manifest_sha256']
             plan=recovered_plan if recovered_plan is not None else self.producer.plan(count)

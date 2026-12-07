@@ -186,6 +186,15 @@ def _run(args):
             or not args.run_id.startswith('hybrid-')):
         raise ValueError('Production requires an explicit Hybrid run ID beginning at preserved data cursor 90523')
     resuming=bool(getattr(args,'resume',False))
+    # The initial descriptor records the original launch policy. Scheduling
+    # future windows is not a model/data recipe change. A legacy launcher that
+    # still passes 1 is upgraded to the original LG supply width (8).
+    requested=getattr(args,'next_window_updates',None)
+    if requested is None: requested=os.environ.get('HYBRID_WINDOW_UPDATES')
+    if requested is None: requested=max(8,args.window_updates)
+    args.window_updates=int(requested)
+    if not 1<=args.window_updates<=50:
+        raise ValueError('LG-style future windows must be within 1..50 batches')
     # Microbatch changes the loss reduction/BN execution; it is pinned in the
     # recipe. On resume infer the stored setting when not supplied explicitly.
     setting=getattr(args,'pair_microbatch',None)
@@ -242,7 +251,6 @@ def _run(args):
                 or persisted.get('optimizer_updates_target')!=args.optimizer_updates
                 or persisted.get('model_cursor_origin')!=args.start
                 or persisted.get('data_cursor_ceiling')!=cursor_cap
-                or persisted.get('window_updates')!=args.window_updates
                 or persisted.get('source_snapshot')!=str(source_snapshot)
                 or persisted.get('native_root')!=str(Path(args.native_root).resolve())
                 or persisted.get('metadata_root')!=str(Path(args.metadata_root).resolve())
@@ -543,7 +551,7 @@ def _run(args):
             'source_snapshot':str(source_snapshot),'native_root':str(active_root),
             'metadata_root':str(metadata_path),'metadata_inventory_sha256':_sha(args.metadata_hashes),
             'xfeat_sha256':_sha(args.xfeat),'supplier_input_root':str(source_outputs),
-            'supplier_root':str(supplier_root),'window_updates':args.window_updates}
+            'supplier_root':str(supplier_root),'window_updates':persisted['window_updates'] if resuming else args.window_updates}
         run_descriptor=make_descriptor(descriptor_body)
         descriptor_path=journal_root/'run-descriptor.json'
         if resuming:
@@ -729,6 +737,10 @@ def _run(args):
                 path=model_root/f'hybrid-{index}-{time.time_ns()}.pt'
                 refpath=self.runtime.controller_checkpoint(path)
                 return {'hybrid_native':{'path':str(refpath),'sha256':_sha(refpath),'bytes':refpath.stat().st_size}}
+        print(json.dumps({'status':'lg_style_window_policy','resume':resuming,
+            'active_manifest_batches':active_manifest['prepared_updates'],
+            'future_window_batches':args.window_updates,'effective_batch':8,
+            'immutable_descriptor_window_batches':run_descriptor['window_updates']}),flush=True)
         worker=HybridWorker()
         groups=[['hybrid_native']]
         worker_proxies=[worker]
