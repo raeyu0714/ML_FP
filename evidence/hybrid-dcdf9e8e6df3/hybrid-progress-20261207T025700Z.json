@@ -1,0 +1,25 @@
+{
+  "recorded_utc": "2026-12-07T02:57:00.000380+00:00",
+  "training_job": "cv-hybrid-resume-dcdf9e8e6df3",
+  "readback_job": "cv-hybrid-checkpoint-read-667d80d8469e",
+  "summary": {
+    "updates": 3181,
+    "cursor": 93704,
+    "checkpoint": {
+      "bytes": 38149489,
+      "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-f7171b9f1d08/journal/models/hybrid-93704-1796612207402262297.pt",
+      "sha256": "8f6ae2d48134b13ec39be6189bf04f36430c6e372c6ae2e7af4b8a6679017bdb"
+    },
+    "data": {
+      "bytes": 15081,
+      "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-f7171b9f1d08/journal/data-state/data-data_stream-hybrid-c4d02a02230b4699b5523b2fb43e76f0-end93704-7d1356cdd6f7.pt",
+      "sha256": "57e269755f3d59369404c3b613272724899c4558accabaeb568700cee5d0d2ab"
+    },
+    "active": false,
+    "windows": 1879
+  },
+  "checks": [
+    "CHECK model 38149489 8f6ae2d48134b13ec39be6189bf04f36430c6e372c6ae2e7af4b8a6679017bdb True",
+    "CHECK data 15081 57e269755f3d59369404c3b613272724899c4558accabaeb568700cee5d0d2ab True"
+  ]
+}
