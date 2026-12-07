@@ -1,0 +1,47 @@
+{
+  "path": "/projects/P26000191/ray/api/jobs/cv-hybrid-long-1a3aa66b5dc2",
+  "status": 200,
+  "body": {
+    "type": "SUBMISSION",
+    "job_id": "04000000",
+    "submission_id": "cv-hybrid-long-1a3aa66b5dc2",
+    "driver_info": {
+      "id": "04000000",
+      "node_ip_address": "10.245.1.134",
+      "pid": "2482"
+    },
+    "status": "RUNNING",
+    "entrypoint": "python -B -c 'import base64,zlib;exec(compile(zlib.decompress(base64.b64decode('\"'\"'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'\"'\"')),'\"'\"'driver'\"'\"','\"'\"'exec'\"'\"'))'",
+    "message": "Job is currently running.",
+    "error_type": null,
+    "start_time": 1796671974878,
+    "end_time": null,
+    "metadata": {
+      "purpose": "four-arm-100k-long-resume",
+      "source_sha256": "1d6b21f051d98f90b319793ad83155cc842ad8f1dca87bbeabb61f431547a71b",
+      "source_commit": "07bfb4d724beee7d7ff208831c8dfafb613e9213",
+      "run_id": "hybrid-sweep-94f0c8da10d0-d",
+      "window_updates": "32",
+      "windows": "0",
+      "optimizer_updates": "100000",
+      "microbatch": "4",
+      "supplier_version": "v2",
+      "gpu_prefetch": "1",
+      "prior_updates": "328",
+      "replaces_terminal_job": "cv-hybrid-ack-b4b036922c19",
+      "regression_job": "cv-v2fix-regression-15cd6532e325",
+      "async_ack": "1",
+      "pinned_reuse": "1",
+      "prior_cursor": "90851"
+    },
+    "runtime_env": {
+      "env_vars": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      }
+    },
+    "driver_agent_http_address": "http://10.245.1.134:52365",
+    "driver_node_id": "767fc9f682a1965e92899eb7c6ecd9c6ca08cbe8e2cc84d52a609da0",
+    "driver_exit_code": null
+  },
+  "utc": "2026-12-07T19:35:15.464416+00:00"
+}
