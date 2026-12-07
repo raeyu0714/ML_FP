@@ -66,7 +66,13 @@ def main():
     parser.add_argument('--supplier-full-sha256')
     parser.add_argument('--supplier-base-result',type=Path)
     parser.add_argument('--supplier-base-sha256')
+    parser.add_argument('--sweep',action='store_true',help='Run all six fresh matrix configurations automatically in this allocation')
     args=parser.parse_args()
+    if args.sweep:
+        if args.mode!='qualified-original' or args.resume:
+            parser.error('--sweep requires fresh qualified-original mode (no --resume)')
+        from hybrid_matrix_sweep import run_sweep
+        return run_sweep(args)
     if args.window_updates is None: args.window_updates=1 if args.mode=='fixture' else 8
     if args.mode=='fixture':
         if args.resume:
