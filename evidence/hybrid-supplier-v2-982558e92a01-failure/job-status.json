@@ -1,0 +1,42 @@
+{
+  "path": "/projects/P26000191/ray/api/jobs/cv-hybrid-v2-982558e92a01",
+  "status": 200,
+  "body": {
+    "type": "SUBMISSION",
+    "job_id": "0c000000",
+    "submission_id": "cv-hybrid-v2-982558e92a01",
+    "driver_info": {
+      "id": "0c000000",
+      "node_ip_address": "10.245.1.135",
+      "pid": "6610"
+    },
+    "status": "FAILED",
+    "entrypoint": "python -B -c 'import base64,zlib;exec(compile(zlib.decompress(base64.b64decode('\"'\"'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'\"'\"')),'\"'\"'driver'\"'\"','\"'\"'exec'\"'\"'))'",
+    "message": "Job entrypoint command failed with exit code 1, last available logs (truncated to 20,000 chars):\n\u001b[36m(run pid=1073, ip=10.245.1.152)\u001b[0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\u001b[36m(run pid=1073, ip=10.245.1.152)\u001b[0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\u001b[36m(run pid=1073, ip=10.245.1.152)\u001b[0m   File \"/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-deployments/bundle-9e9937250b6f7c55d654527e145153a81b1117c727c676a019356e5b5f5c2609/hybrid_persistent_supplier.py\", line 262, in acquire\n\u001b[36m(run pid=1073, ip=10.245.1.152)\u001b[0m     self.sampler.sample(depth.METADATA, out, record, save, check_read,\n\u001b[36m(run pid=1073, ip=10.245.1.152)\u001b[0m   File \"/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-deployments/bundle-9e9937250b6f7c55d654527e145153a81b1117c727c676a019356e5b5f5c2609/hybrid_persistent_supplier.py\", line 176, in sample\n\u001b[36m(run pid=1073, ip=10.245.1.152)\u001b[0m     dataset_pool_count=len(pools), data_entries_after_native_cap=len(dataset),\n\u001b[36m(run pid=1073, ip=10.245.1.152)\u001b[0m                            ^^^^^\n\u001b[36m(run pid=1073, ip=10.245.1.152)\u001b[0m NameError: name 'pools' is not defined. Did you mean: 'bool'?\n\u001b[36m(run pid=1073, ip=10.245.1.152)\u001b[0m FULLFLOW_EXIT 1\nGPU_TASK_EXIT 1\n",
+    "error_type": "JOB_ENTRYPOINT_COMMAND_ERROR",
+    "start_time": 1796666797436,
+    "end_time": 1796666853561,
+    "metadata": {
+      "purpose": "supplier-v2-five-window-resume-D",
+      "source_sha256": "9e9937250b6f7c55d654527e145153a81b1117c727c676a019356e5b5f5c2609",
+      "source_commit": "3c4e6acf7b93e7d550faadfcc928633deba3b8b5",
+      "run_id": "hybrid-sweep-94f0c8da10d0-d",
+      "window_updates": "32",
+      "windows": "5",
+      "optimizer_updates": "100000",
+      "microbatch": "4",
+      "supplier_version": "v2",
+      "gpu_prefetch": "1",
+      "prior_updates": "72"
+    },
+    "runtime_env": {
+      "env_vars": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      }
+    },
+    "driver_agent_http_address": "http://10.245.1.135:52365",
+    "driver_node_id": "1584cf4dc993c3f37b5bdddeba2b77c14adb47759c4ca79c54a780cf",
+    "driver_exit_code": 1
+  },
+  "utc": "2026-12-07T18:08:55.829430+00:00"
+}
