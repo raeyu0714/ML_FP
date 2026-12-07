@@ -643,7 +643,7 @@ def _run(args):
                         cursor_cap=cursor_cap,target=args.optimizer_updates)
                 from hybrid_window_orchestrator import RayWindowSupplierProxy
                 active_supply=RayWindowSupplierProxy(supplier_actor,ray,timeout=long_policy.rpc_timeout_seconds,
-                    supplier_root=supplier_root,
+                    supplier_root=supplier_root,deadline=allocation_deadline,
                     retry_incomplete=os.environ.get('HYBRID_RETRY_INCOMPLETE_SUPPLY')=='1').acquire(producer_start,
                         min(args.window_updates,cursor_cap-producer_start))
             if active_supply is not initial_supply:

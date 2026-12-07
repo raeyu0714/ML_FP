@@ -173,7 +173,7 @@ class PersistentManifestSampler:
         budget()
         record.update(status='completed_official_sample_manifest', data_ready=False,
                       metadata_archive_sha256=ARCHIVE_SHA, training_scenes=len(names),
-                      dataset_pool_count=len(pools), data_entries_after_native_cap=len(dataset),
+                      dataset_pool_count=len(pool_rows), data_entries_after_native_cap=len(dataset),
                       sampler_block_entries=25000, sampler_block_unique_entries=25000,
                       prepared_sampler_blocks=len(blocks), window_start_update=start_update,
                       prepared_pairs=len(rows), prepared_batches=len(rows)//8,
@@ -189,10 +189,8 @@ class PersistentManifestSampler:
         record['recipe']['engineering_deviations'] = manifest['engineering_deviations']
         record['recipe']['sampling_seed'] = 53
         record['recipe']['model_seed'] = None  # No model initialized or trained.
-        save()
-
-
         record['supplier_v2_manifest_rows_seconds']=time.monotonic()-tick
+        save()
 
 def persistent_supplier_class(original_class):
     """Factory to preserve original actor configuration and constructor checks."""

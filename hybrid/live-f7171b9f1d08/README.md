@@ -1,3 +1,9 @@
+## Issue #3 hotfix
+
+Use the cached ordered `pool_rows` count when publishing the sample record. Original V1 creates exactly one pool identity row per pool; the V2 initializer verifies that list against the original 338-pool identity. No sampling, model or optimizer recipe change. Added cold/warm sample serialization regression (mocked lightweight pool initialization), in addition to block parity. Resume the same D run using `HYBRID_RETRY_INCOMPLETE_SUPPLY=1` to quarantine only its failed unbound staging directory, not the journal or active supply. Resume acquisition now observes the existing allocation deadline. Run the supplier regression and journal fixture before retrying; verify actual Ray recovery separately.
+
+---
+
 ## Persistent Supplier V2
 
 Default `HYBRID_SUPPLIER_VERSION=v2`; set `v1` for the exact old implementation. V2 preserves original ordered 338 pools, seed53, weighted nonreplacement blocks, manifest schema, original fitted prefix rule, all endpoint SHA verification and hardlinks. Cache metadata/pools/weights and ordered sampler blocks within the supplier actor; after restart regenerate the same sequence once. Maintain exact generator state after the requested final block even on cached reads. Use the original supply function with bounded incremental logical bytes, full scans before/after, and batched acquisition receipt writes every 64 endpoints (always publish complete final receipt). Incomplete staging is never treated as committed. No original LG source/data mutation; the factory is reusable with the original supplier class, currently wired into Hybrid production only. No parallel SHA or multi-window queue in this change.
