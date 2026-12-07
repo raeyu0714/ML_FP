@@ -1,0 +1,43 @@
+{
+  "path": "/projects/P26000191/ray/api/jobs/cv-hybrid-sweep-34812767fee8",
+  "status": 200,
+  "body": {
+    "type": "SUBMISSION",
+    "job_id": "05000000",
+    "submission_id": "cv-hybrid-sweep-34812767fee8",
+    "driver_info": {
+      "id": "05000000",
+      "node_ip_address": "10.245.1.135",
+      "pid": "1967"
+    },
+    "status": "FAILED",
+    "entrypoint": "python -B -c 'import base64,zlib;exec(compile(zlib.decompress(base64.b64decode('\"'\"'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'\"'\"')),'\"'\"'driver'\"'\"','\"'\"'exec'\"'\"'))'",
+    "message": "Job entrypoint command failed with exit code 1, last available logs (truncated to 20,000 chars):\n\u001b[36m(run pid=1997, ip=10.245.1.245)\u001b[0m {\"status\": \"sweep_case_end\", \"case\": \"C\", \"result\": \"passed\", \"updates_per_hour\": 860.2091062063555, \"peak_reserved_bytes\": 8896118784, \"case_wall_seconds\": 299.5089420629665}\n\u001b[36m(run pid=1997, ip=10.245.1.245)\u001b[0m {\"status\": \"running\", \"case\": \"D\", \"microbatch\": 4, \"prefetch\": 1, \"window\": 32, \"run_id\": \"hybrid-sweep-94f0c8da10d0-d\", \"root\": \"/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-sweep-94f0c8da10d0/hybrid-sweep-94f0c8da10d0-d\"}\n\u001b[36m(run pid=1997, ip=10.245.1.245)\u001b[0m {\"status\": \"sweep_case_end\", \"case\": \"D\", \"result\": \"passed\", \"updates_per_hour\": 922.6318867331086, \"peak_reserved_bytes\": 17261658112, \"case_wall_seconds\": 281.3682120300364}\n\u001b[36m(run pid=1997, ip=10.245.1.245)\u001b[0m {\"status\": \"running\", \"case\": \"E\", \"microbatch\": 8, \"prefetch\": 1, \"window\": 32, \"run_id\": \"hybrid-sweep-94f0c8da10d0-e\", \"root\": \"/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-sweep-94f0c8da10d0/hybrid-sweep-94f0c8da10d0-e\"}\n\u001b[36m(run pid=1997, ip=10.245.1.245)\u001b[0m {\"status\": \"sweep_case_end\", \"case\": \"E\", \"result\": \"oom\", \"updates_per_hour\": null, \"peak_reserved_bytes\": null, \"case_wall_seconds\": 19.19889889995102}\n\u001b[36m(run pid=1997, ip=10.245.1.245)\u001b[0m {\"status\": \"running\", \"case\": \"F\", \"microbatch\": 4, \"prefetch\": 1, \"window\": 50, \"run_id\": \"hybrid-sweep-94f0c8da10d0-f\", \"root\": \"/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-sweep-94f0c8da10d0/hybrid-sweep-94f0c8da10d0-f\"}\n\u001b[36m(run pid=1997, ip=10.245.1.245)\u001b[0m {\"status\": \"sweep_case_end\", \"case\": \"F\", \"result\": \"failed\", \"updates_per_hour\": null, \"peak_reserved_bytes\": null, \"case_wall_seconds\": 431.14915329997893}\n\u001b[36m(run pid=1997, ip=10.245.1.245)\u001b[0m {\"status\": \"sweep_end\", \"summary\": \"/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-sweep-94f0c8da10d0/sweep-summary.json\", \"result\": \"partial\", \"winner\": {\"case\": \"D\", \"microbatch\": 4, \"prefetch\": 1, \"window\": 32, \"updates_per_hour\": 922.6318867331086, \"peak_reserved_bytes\": 17261658112, \"run_id\": \"hybrid-sweep-94f0c8da10d0-d\"}}\n\u001b[36m(run pid=1997, ip=10.245.1.245)\u001b[0m FULLFLOW_EXIT 1\nGPU_TASK_EXIT 1\n",
+    "error_type": "JOB_ENTRYPOINT_COMMAND_ERROR",
+    "start_time": 1796664186509,
+    "end_time": 1796665837348,
+    "metadata": {
+      "purpose": "six-case-context-matrix-sweep",
+      "source_sha256": "d2df98696850eb143df4b28f571e156c66f925d94dc69a06bccea7ab89d042a6",
+      "source_commit": "8e029b19cad0f6c68a77847e3386d8e72732d760",
+      "run_id": "hybrid-context-matrix-96246b81af1a",
+      "window_updates": "32",
+      "windows": "3",
+      "optimizer_updates": "100000",
+      "microbatch": "1",
+      "wall_seconds": "82800",
+      "data_store_bytes": "8589934592",
+      "replaces_terminal_job": "cv-hybrid-sweep-c2707e03a992",
+      "sweep": "true"
+    },
+    "runtime_env": {
+      "env_vars": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      }
+    },
+    "driver_agent_http_address": "http://10.245.1.135:52365",
+    "driver_node_id": "1584cf4dc993c3f37b5bdddeba2b77c14adb47759c4ca79c54a780cf",
+    "driver_exit_code": 1
+  },
+  "utc": "2026-12-07T17:51:33.173302+00:00"
+}

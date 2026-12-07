@@ -1,0 +1,90 @@
+{
+  "export_job": "cv-sweep-log-export-a75baaad3eb1",
+  "files": [
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-a/driver.log",
+      "bytes": 103318,
+      "sha256": "fc30fbc3635ec2edbe09644a0eb1b91101f5b6fd9093c9f60793246ac110f233"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-a/output/training.jsonl",
+      "bytes": 264069,
+      "sha256": "d1e330d7c18c393f923a501bec844c324737d712ad1b3e804333c6f9f981adf2"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-a/output/windows.jsonl",
+      "bytes": 5852,
+      "sha256": "addd13dd1ddf387d84b1197136ff253f52889c890b3cf02acd32fd32deaabe60"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-b/driver.log",
+      "bytes": 106240,
+      "sha256": "25b9c6007a8613865a80085c0e596336216c2e56da40f7c2ba353196ed96033d"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-b/output/training.jsonl",
+      "bytes": 274857,
+      "sha256": "de768e356bcca3f761ddf9ba020500f7d6491216a09df7e8650c97a64eb072d3"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-b/output/windows.jsonl",
+      "bytes": 6072,
+      "sha256": "a4129cf73b648abb5904c7d80bc317583bfcf08850b505972e171cc5ca4463b0"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-c/driver.log",
+      "bytes": 106170,
+      "sha256": "49025b60e424d15333cd52250d21dfaaba1293a18ca683534724c72d5c7ba6c0"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-c/output/training.jsonl",
+      "bytes": 274814,
+      "sha256": "5350c98f66de6f98746279e02b892af65be7bc8827a3091081b4e60143416c06"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-c/output/windows.jsonl",
+      "bytes": 6078,
+      "sha256": "9e7c820c9c2169c0ed6ea65a13b8da63dc592cda27233fe168adb742b00ae5b4"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-d/driver.log",
+      "bytes": 106432,
+      "sha256": "02955a84550462130f17f21e899460225741ff4ddf7a04a49258d8a6730e6712"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-d/output/training.jsonl",
+      "bytes": 275066,
+      "sha256": "3de4b54e3c19157d658b31884811db8c57f985311bc93e96485befd56d1dbe1d"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-d/output/windows.jsonl",
+      "bytes": 6074,
+      "sha256": "a66e1b5f79777684659844c3c718d4e348cd06e9b4236f916cf2f155ffeaed51"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-e/driver.log",
+      "bytes": 6541,
+      "sha256": "ca3710d0b4c8ae63591c84975fb5d1e22688e412ff737b87b19f30505dc19338"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-f/driver.log",
+      "bytes": 147480,
+      "sha256": "d48ef3493942db6e3d17f576903eec4f3e9ca101f410215a4fbeef6f8e07466b"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-f/output/training.jsonl",
+      "bytes": 389578,
+      "sha256": "abcd6d6372bae1a376ba88824ebd35de7298077ccadf0cb13976f2799c867450"
+    },
+    {
+      "path": "hybrid-sweep-94f0c8da10d0-f/output/windows.jsonl",
+      "bytes": 6078,
+      "sha256": "54fe83934457114e68abe87bd183a08402440a0e563783712e76b83a293b3d83"
+    },
+    {
+      "path": "sweep-summary.json",
+      "bytes": 43406,
+      "sha256": "c75ea3a6a164982496563515c1b58444ec20874a5b1b28679492600e53ae5372"
+    }
+  ]
+}
