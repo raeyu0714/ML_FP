@@ -1,3 +1,11 @@
+## Per-step timing and CasP routing
+
+Every executed effective batch emits one compact `training_step` JSON line to driver stdout and a detailed entry in `training.jsonl`. The 1-based `step` is relative to model origin 90523, not the absolute data cursor. Per-cell `step_seconds` measures synchronized wall time for one effective-batch optimizer update (forward/backward, objective, checks, optimizer); it is not pure GPU kernel time. Matrix `shared_h2d_wall_seconds` measures staging once, not once per cell. `step_wall_seconds` covers controller input wait, journal binding, shared worker and receipt/ack for the current batch; `step_interval_seconds` includes between-window checkpoint/supply overhead and prior logging, and is null on the first batch of an invocation. GPU peak memory is cumulative within the invocation. Replay may emit rows with some/all cells absent; only the window commit marks durable progress. Window log additionally records mean per-cell step time, computed update counts and window time per update.
+
+CasP context already performs stride-16 cosine similarity, bidirectional top-8 routing, and region-selective cross-attention (4 queries x 32 selected tokens per region). It is a native 64D adaptation: average-pooled regions and hard top-k, no official pretrained routing/attention weights, no original candidate-ranking supervision, and no final restricted matching. The native TinyRoMa dense head remains shared across comparison arms. Timing change does not change these operators or checkpoint recipe.
+
+---
+
 # Shared-data context comparison (experimental branch)
 
 This branch adds three **paper-inspired native 64D context adaptations**, not complete official model reproductions or pretrained weight transfers:

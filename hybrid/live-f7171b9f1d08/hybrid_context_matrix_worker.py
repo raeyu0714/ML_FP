@@ -46,12 +46,18 @@ class ContextMatrixWorker:
         if not cells:return {}
         start=time.monotonic()
         payload=self._stage(batch)
+        # Synchronous transfer/staging time, including CPU array preparation.
+        if torch.device(self.device).type=='cuda': torch.cuda.synchronize(self.device)
         stage_seconds=time.monotonic()-start
         result={}
         for cell in cells:
             restore_rng(self.rng[cell])
             begin=time.monotonic()
             row=self.runtimes[cell].controller_consume(identity,payload)
+            # One effective-batch optimizer update, including forward/backward,
+            # loss checks and optimizer work. Not pure GPU kernel time.
+            if torch.device(self.device).type=='cuda': torch.cuda.synchronize(self.device)
+            row['cell_step_wall_seconds']=time.monotonic()-begin
             self.rng[cell]=capture_rng()
             row['cell_wall_seconds']=time.monotonic()-begin
             row['shared_h2d_wall_seconds']=stage_seconds

@@ -781,7 +781,12 @@ def _run(args):
             def consume(self,identity,batch,cells):
                 if not cells: return {}
                 if cells!=['hybrid_native'] or self.runtime is None:raise ValueError('Hybrid cell worker not restored')
-                return {'hybrid_native':self.runtime.controller_consume(identity,batch)}
+                tick=time.monotonic()
+                row=self.runtime.controller_consume(identity,batch)
+                if torch.device(args.device).type=='cuda':torch.cuda.synchronize(args.device)
+                row['cell_step_wall_seconds']=time.monotonic()-tick
+                row['cell_wall_seconds']=row['cell_step_wall_seconds']
+                return {'hybrid_native':row}
             def checkpoints(self,cells):
                 if not cells: return {}
                 if cells!=['hybrid_native'] or self.runtime is None:raise ValueError('Hybrid checkpoint ownership mismatch')
@@ -822,15 +827,41 @@ def _run(args):
         def verify_owned(acquisition,next_manifest,digest,owned_window_root):
             return verify(acquisition,next_manifest,digest,owned_window_root)
 
+        last_step_finished=[None]
         class LoggedTraining(SharedTrainingController):
             def after_batch(self,row):
                 # A log is diagnostic, not a durable commit. Resume may replay
                 # an uncommitted row; identify it by invocation and batch index.
+                now=time.monotonic()
                 row=dict(row,invocation=invocation)
+                row['optimizer_step']=row['batch_index']-args.start+1
+                row['step_interval_seconds']=None if last_step_finished[0] is None else now-last_step_finished[0]
+                last_step_finished[0]=now
+                row['durable_commit']=False
                 row['cuda_peak_allocated_bytes']=torch.cuda.max_memory_allocated()
                 row['cuda_peak_reserved_bytes']=torch.cuda.max_memory_reserved()
                 with (out/'training.jsonl').open('a',encoding='utf-8') as handle:
                     handle.write(json.dumps(row,allow_nan=False)+'\n')
+                cells={cell:{'loss':v['loss'],
+                    'step_seconds':v.get('cell_step_wall_seconds'),
+                    'wall_seconds':v.get('cell_wall_seconds'),
+                    'optimizer_updates':v['optimizer_updates']}
+                    for group in row['workers'] for cell,v in group.items()}
+                shared_h2d=next((v['shared_h2d_wall_seconds'] for group in row['workers']
+                    for v in group.values() if 'shared_h2d_wall_seconds' in v),None)
+                print(json.dumps({'status':'training_step',
+                    'invocation':invocation,'step':row['optimizer_step'],
+                    'batch_index':row['batch_index'],
+                    'step_wall_seconds':row['batch_step_wall_seconds'],
+                    'step_interval_seconds':row['step_interval_seconds'],
+                    'data_wait_seconds':row['pipeline_cpu_wall_seconds']['data_wait'],
+                    'journal_binding_seconds':row['pipeline_cpu_wall_seconds']['input_binding'],
+                    'workers_wait_seconds':row['pipeline_cpu_wall_seconds']['workers_wait'],
+                    'shared_h2d_wall_seconds':shared_h2d,
+                    'cells':cells,'replay_without_model_updates':not cells,
+                    'cuda_peak_allocated_bytes':row['cuda_peak_allocated_bytes'],
+                    'cuda_peak_reserved_bytes':row['cuda_peak_reserved_bytes'],
+                    'durable_commit':False},allow_nan=False),flush=True)
         invocation=uuid.uuid4().hex
 
         # Protect every generation existing at launch, including the partial
@@ -868,6 +899,16 @@ def _run(args):
             summary['invocation']=invocation
             summary['reclaimed_checkpoint_paths']=removed
             summary['batches']=len(rows)
+            summary['window_seconds_per_update']=result['window_wall_seconds']/len(rows)
+            summary['committed_optimizer_updates']=state['next_batch_index']-args.start
+            summary['cell_step_timing']={}
+            for cell in arms:
+                samples=[v['cell_step_wall_seconds'] for row in rows
+                    for group in row['workers'] for name,v in group.items()
+                    if name==cell and 'cell_step_wall_seconds' in v]
+                summary['cell_step_timing'][cell]={'computed_updates':len(samples),
+                    'total_seconds':sum(samples),
+                    'mean_seconds':sum(samples)/len(samples) if samples else None}
             summary['data_wait_seconds']=sum(r['pipeline_cpu_wall_seconds']['data_wait'] for r in rows)
             summary['worker_wait_seconds']=sum(r['pipeline_cpu_wall_seconds']['workers_wait'] for r in rows)
             summary['journal_input_binding_seconds']=sum(r['pipeline_cpu_wall_seconds']['input_binding'] for r in rows)

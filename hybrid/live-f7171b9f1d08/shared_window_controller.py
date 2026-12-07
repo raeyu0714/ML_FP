@@ -71,7 +71,8 @@ class SharedWindowController:
             for offset,request in enumerate(plan['batches']):
                 self.last_batch_timing=dict(batch_index=request['batch_index'],completed=False,
                                            worker_call_wall_seconds={})
-                tick=time.monotonic()
+                step_started=time.monotonic()
+                tick=step_started
                 identity,batch=(prefetched.result() if prefetched is not None else self.fetch_batch(request))
                 prefetched=None
                 data_wait=time.monotonic()-tick; tick=time.monotonic()
@@ -125,6 +126,7 @@ class SharedWindowController:
                     self.producer.ack(identity,'gpu1')
                 rows.append(dict(batch_index=identity['batch_index'],
                                  input_identity_sha256=canonical_sha(identity),workers=receipts,
+                                 batch_step_wall_seconds=time.monotonic()-step_started,
                                  worker_call_wall_seconds=copy.deepcopy(group_wall),
                                  pipeline_cpu_wall_seconds=dict(data_wait=data_wait,input_binding=bind_seconds,
                                      workers_wait=workers_wait,receipt_and_ack=time.monotonic()-tick)))
