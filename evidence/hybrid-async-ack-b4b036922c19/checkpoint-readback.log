@@ -1,0 +1,6 @@
+SUMMARY {"cursor": 90851, "active": false, "cells": {"casp_context": 328, "edm_context": 328, "eloftr_context": 328, "hybrid_native": 328}}
+CHECK casp_context True 9a0d00cf8b75142777e9fa75834478208535c765b03631339f47ab91d09573b1
+CHECK edm_context True 79dbca08ae34fe58e6df368099faca577fa275068fa442e57ec34ca70f3c847c
+CHECK eloftr_context True 22335f57683742ad0b935c5326094765598e01b01c7f7c9c795088f4ad80ab67
+CHECK hybrid_native True 964c4feb2324652e922ccca3e62ff68b82d84065ab03ae2e38695cf89abf4ae2
+CHECK data True 81495bf9f6ad76a604658fa5806f936858809744008764d07a2d942df8edd455

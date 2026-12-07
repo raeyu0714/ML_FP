@@ -1,0 +1,60 @@
+{
+  "export_job": "cv-ack-export-c98963bb61a5",
+  "files": [
+    {
+      "path": "training.jsonl",
+      "bytes": 1277826,
+      "sha256": "3a0405f612727b3fbc62b2220a53d06bf9af508f158f34fee8216214b33d3ec3"
+    },
+    {
+      "path": "windows.jsonl",
+      "bytes": 23047,
+      "sha256": "c232743bc5d878aa1338eced002b4dfb7d80004fe28c52b5879d7415a8fe7bc1"
+    },
+    {
+      "path": "receipts/window-090755/supply-result.json",
+      "bytes": 94327,
+      "sha256": "2dfd42fff770bb8979ead202e85b41930e6e4924be42826f88cbb3b9d878988e"
+    },
+    {
+      "path": "receipts/window-090755/acquisition.json",
+      "bytes": 933234,
+      "sha256": "7a0a684e895e3adbcb39359aded4ba7341822114dee510c03fbfe2c2631652da"
+    },
+    {
+      "path": "receipts/window-090755/sample_manifest.json",
+      "bytes": 1183623,
+      "sha256": "93ca15b8fae226792d85479df3463be0c1647fc86e7d362b80ca50df8d444f2b"
+    },
+    {
+      "path": "receipts/window-090787/supply-result.json",
+      "bytes": 94209,
+      "sha256": "8c52dfcfa6c94a830f824e9c6d11b41ac41ac3233d335d17b9366bec8f40205b"
+    },
+    {
+      "path": "receipts/window-090787/acquisition.json",
+      "bytes": 931260,
+      "sha256": "8a69b67f4461936dc2cc18234cc10d424d599c5ef99e3ed6b61523fba52babc8"
+    },
+    {
+      "path": "receipts/window-090787/sample_manifest.json",
+      "bytes": 1183317,
+      "sha256": "2113668ad2ff54fc9c1948f66a5635078c9415d9d6906ffc2efc43939b2c91da"
+    },
+    {
+      "path": "receipts/window-090819/supply-result.json",
+      "bytes": 94210,
+      "sha256": "b9b38684876e998915d014b04a708f346b8294899b3b7f7b750c98cee2a362ce"
+    },
+    {
+      "path": "receipts/window-090819/acquisition.json",
+      "bytes": 925369,
+      "sha256": "498997852f68f4e836afd73e62c61df034dbde060a35f5407128421259d0496f"
+    },
+    {
+      "path": "receipts/window-090819/sample_manifest.json",
+      "bytes": 1183704,
+      "sha256": "ff22d67d45e8cbde972b4120f2be6a6d46fcd7d2a2c75c811e79209a7777a204"
+    }
+  ]
+}
