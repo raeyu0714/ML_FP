@@ -1,3 +1,26 @@
+# Repair and complete the existing 25-model evaluation
+
+The previous run (evidence commit `bb9b037`, evaluator `79e040a`) passed 5 models / 15 modes and failed 20 models / 60 modes. Run the following **once** in the same Ray GPU allocation type and Python environment, on the updated experiment branch:
+
+```bash
+python -u evaluation/run_all.py \
+  --output /mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/final-eval-25 \
+  --cpu-threads 4 --resume --repair-resume --prepare-deps
+```
+
+The repair migration allows only the known previous evaluator commit and otherwise identical protocol, original inventory SHA, checkpoint identities, package/source versions, CPU/GPU model and thread counts. It archives the previous protocol and preserves passed results and pair logs; each unfinished mode performs an isolated one-pair smoke test before the full benchmark. No retraining. If interrupted, run the same command at the same Git commit. If the environment guard fails, restore the original environment rather than silently pooling incomparable results. Do not run two writers against the same output.
+
+Repairs:
+- Original self-trained LG/Tiny checkpoints contain NumPy RNG state. Full deserialization is restricted to the exact original SHA-pinned inventory and verified checkpoint bytes. Public and new checkpoints keep weights-only loading.
+- Official TinyRoMa receives the full XFeat backbone; its constructor removes heads itself.
+- LighterGlue validates every inference-relevant destination tensor; surplus source keys and explicitly unused/derived missing keys are recorded. Incomplete active weights still fail.
+- RoMa outdoor searches local DINOv2 caches and can explicitly fetch the official weight before evaluation. RoMaV2 uses the exact DINOv3 architecture source commit and its inventoried full strict-load checkpoint. No implicit network in the inference children. If the cluster has no egress, stage the official DINOv2 file and a clean pinned DINOv3 Git checkout on shared storage, then set `MLFP_DINOV2_WEIGHTS` and `MLFP_DINOV3_SOURCE`. No substitute weights.
+- Keep the full MegaDepth1500 protocol and aggregate the 25 rows in `comparison.csv`. Final exit 0 requires all 75 model/mode records to pass. Smoke failures retain `smoke.log`; do not treat missing metrics as zero.
+
+Runtime compatibility and dependency availability must be verified on the actual Ray worker. No new benchmark measurements are claimed by this code change.
+
+---
+
 # Unified final MegaDepth1500 benchmark
 
 Run once on a Ray GPU node with local G2L dependencies and the verified inventory from c871d54a4ad5c350101e3501c23f0c7ec11b8492. No retraining. 
