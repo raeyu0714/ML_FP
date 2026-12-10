@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Unified 25-model inference benchmark; offline, read-only checkpoint inputs."""
 from __future__ import annotations
-import argparse, csv, hashlib, json, os, platform, subprocess, sys, time, traceback
+import argparse, csv, hashlib, json, os, platform, subprocess, sys, time, traceback, shutil, tempfile, urllib.request
 from pathlib import Path
 
 HERE=Path(__file__).resolve().parent
@@ -12,6 +12,12 @@ MODES=('gpu','cpu1','cpu_multi')
 SEED=53
 H,W=768,1024
 BUDGET=4096
+PREVIOUS_EVAL='79e040a2893b39a4ae320de9cbc66a79c070523a'
+ORIGINAL_INVENTORY_SHA='17f05e0009b72e6cb39179866453ec3bf3f7609d0d01636259046b851e190ae5'
+DINO2_URL='https://dl.fbaipublicfiles.com/dinov2/dinov2_vitl14/dinov2_vitl14_pretrain.pth'
+DINO3_COMMIT='adc254450203739c8149213a7a69d8d905b4fcfa'
+DINO3_REPO='facebookresearch/dinov3:'+DINO3_COMMIT
+REUSABLE={'xfeat_mnn','casp_context','edm_context','eloftr_context','hybrid_native'}
 
 def sha(path):
     with Path(path).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
@@ -36,6 +42,9 @@ def args():
     p.add_argument('--models',default='',help='optional comma-separated subset; default all 25')
     p.add_argument('--modes',default=','.join(MODES))
     p.add_argument('--resume',action='store_true')
+    p.add_argument('--repair-resume',action='store_true',help='migrate the original failed evaluation and preserve its passed modes')
+    p.add_argument('--prepare-deps',action='store_true',help='explicitly fetch missing DINOv2 weights and pinned DINOv3 source outside inference')
+    p.add_argument('--smoke',action='store_true',help=argparse.SUPPRESS)
     p.add_argument('--child',nargs=2,metavar=('MODEL','MODE'),help=argparse.SUPPRESS)
     return p.parse_args()
 def config(a):
@@ -80,6 +89,55 @@ def environment(torch,cv2,threads,device,g2l):
         'source_commits':{p:shell('git','-C',str(g2l/'third_party'/p),'rev-parse','HEAD')
             for p in ('accelerated_features','RoMa','RoMaV2')}}
 
+def dino2_candidates(g2l):
+    name=Path(DINO2_URL).name
+    override=os.getenv('MLFP_DINOV2_WEIGHTS')
+    return ([Path(override)] if override else [])+[r/name for r in (
+        CACHE/'torch/hub/checkpoints',g2l/'model_cache/torch/hub/checkpoints',
+        g2l/'model_cache/checkpoints',CACHE/'checkpoints',
+        Path.home()/'.cache/torch/hub/checkpoints',g2l/'model_cache/dinov2',CACHE/'dinov2')]
+
+def dino3_source(g2l):
+    override=os.getenv('MLFP_DINOV3_SOURCE')
+    roots=([Path(override)] if override else [])+[CACHE/'sources'/('dinov3-'+DINO3_COMMIT),
+        g2l/'third_party/dinov3',g2l/'model_cache/dinov3']
+    for p in roots:
+        if (p/'hubconf.py').is_file() and shell('git','-C',str(p),'rev-parse','HEAD')==DINO3_COMMIT:
+            if shell('git','-C',str(p),'status','--porcelain','--untracked-files=no'):
+                raise RuntimeError('Modified pinned DINOv3 source: '+str(p))
+            return p
+    return None
+
+def prepare_dependencies(a,selected):
+    # Explicit opt-in network step outside inference and timing.
+    if 'roma_outdoor' in selected and not any(p.is_file() for p in dino2_candidates(a.g2l)):
+        try:
+            dest=CACHE/'torch/hub/checkpoints'/Path(DINO2_URL).name
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            with tempfile.NamedTemporaryFile(dir=dest.parent,delete=False) as out:
+                temp=Path(out.name)
+                try:
+                    with urllib.request.urlopen(DINO2_URL,timeout=60) as inp:shutil.copyfileobj(inp,out)
+                    out.flush(); os.fsync(out.fileno())
+                    if temp.stat().st_size<100_000_000:raise ValueError('Incomplete DINOv2 checkpoint')
+                    os.replace(temp,dest)
+                finally:temp.unlink(missing_ok=True)
+            print('PREPARED DINOv2',dest,sha(dest),flush=True)
+        except Exception as e:print('DEPENDENCY DINOv2 FAILED',repr(e),flush=True)
+    if 'roma_v2' in selected:
+        try:
+            if dino3_source(a.g2l) is None:
+                dest=CACHE/'sources'/('dinov3-'+DINO3_COMMIT)
+                dest.parent.mkdir(parents=True,exist_ok=True)
+                with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
+                    for cmd in (['git','init',tmp],['git','-C',tmp,'fetch','--depth=1','https://github.com/facebookresearch/dinov3.git',DINO3_COMMIT],
+                                ['git','-C',tmp,'checkout','--detach','FETCH_HEAD']):
+                        subprocess.run(cmd,check=True,timeout=300)
+                    if shell('git','-C',tmp,'rev-parse','HEAD')!=DINO3_COMMIT:raise ValueError('DINOv3 source SHA mismatch')
+                    os.rename(tmp,dest)
+                print('PREPARED DINOv3',dest,DINO3_COMMIT,flush=True)
+        except Exception as e:print('DEPENDENCY DINOv3 FAILED',repr(e),flush=True)
+
 def run_child(a,inv,models,mid,mode):
     import numpy as np
     import torch
@@ -121,7 +179,7 @@ def run_child(a,inv,models,mid,mode):
     auxiliary={}
     # No implicit network. Allow only existing local hub cache or exact inventory
     # files, record the actual auxiliary bytes. Other dependencies fail visibly.
-    old_hub=torch.hub.load_state_dict_from_url
+    original_hub_load=torch.hub.load
     def offline_hub(url,*pos,**kw):
         from urllib.parse import urlparse
         filename=kw.get('file_name') or Path(urlparse(url).path).name
@@ -132,14 +190,30 @@ def run_child(a,inv,models,mid,mode):
                    Path(kw.get('model_dir') or torch.hub.get_dir()),
                    CACHE/'torch/hub/checkpoints',a.g2l/'model_cache/torch/hub/checkpoints',
                    a.g2l/'model_cache/checkpoints',CACHE/'checkpoints']
-            candidate=next((p/filename for p in roots if (p/filename).is_file()),None)
+            candidates=(dino2_candidates(a.g2l) if url==DINO2_URL else [])+[p/filename for p in roots]
+            candidate=next((p for p in candidates if p.is_file()),None)
             if candidate is None:raise FileNotFoundError('Missing offline dependency '+filename+' for '+url)
         auxiliary[str(candidate)]={'sha256':sha(candidate),'bytes':candidate.stat().st_size,'url':url}
         return torch.load(candidate,map_location=kw.get('map_location','cpu'),weights_only=True)
     torch.hub.load_state_dict_from_url=offline_hub
-    def forbidden_hub(*a,**k):raise RuntimeError('Offline benchmark disallows implicit torch.hub model download')
-    torch.hub.load=forbidden_hub
+    def local_hub(repo_or_dir,model,*pos,**kw):
+        # RoMaV2's full strict checkpoint supplies learned DINOv3 weights;
+        # only the exact upstream architecture source is needed.
+        if mid!='roma_v2' or repo_or_dir!=DINO3_REPO or model!='dinov3_vitl16' or pos or kw.get('pretrained') is not False or kw.get('weights') is not None:
+            raise RuntimeError('Offline benchmark disallows unapproved torch.hub request: '+str((repo_or_dir,model)))
+        source=dino3_source(a.g2l)
+        if source is None:raise FileNotFoundError('Missing pinned DINOv3 source; run --prepare-deps or set MLFP_DINOV3_SOURCE')
+        auxiliary['dinov3_source']={'path':str(source),'commit':DINO3_COMMIT,'pretrained':False}
+        return original_hub_load(str(source),model,source='local',pretrained=False,weights=None)
+    torch.hub.load=local_hub
     def state(p):return torch.load(p,map_location='cpu',weights_only=True)
+    def legacy_state(p):
+        # Full deserialization only for the original SHA-pinned, self-trained
+        # v58 inventory (includes NumPy RNG metadata).
+        if sha(a.inventory)!=ORIGINAL_INVENTORY_SHA or not mid.startswith(('lg_','tiny_')) or '__' not in mid or p!=checked(meta):
+            raise ValueError('Refusing full deserialization of unverified legacy checkpoint')
+        auxiliary['legacy_checkpoint_load']={'sha256':meta['sha256'],'weights_only':False,'source':'original verified v58 inventory'}
+        return torch.load(p,map_location='cpu',weights_only=False)
     def xfeat_state():return state(checked(models['xfeat_mnn']))
     def backbone(trim):
         from modules.model import XFeatModel
@@ -198,10 +272,17 @@ def run_child(a,inv,models,mid,mode):
             weight={k.replace(f'self_attn.{i}',f'transformers.{i}.self_attn').replace(
                 f'cross_attn.{i}',f'transformers.{i}.cross_attn').replace('matcher.',''):v for k,v in weight.items()}
         live=model.lighterglue.net.state_dict()
+        # Require all inference-relevant destination tensors. Upstream
+        # strict=False permits surplus source keys; record rather than hide them.
         missing=set(live)-set(weight); unexpected=set(weight)-set(live)
-        if any(k not in live or not torch.equal(live[k].cpu(),v.cpu()) for k,v in weight.items()):
-            raise ValueError('Official LighterGlue checkpoint tensors not completely loaded')
-        auxiliary['lighterglue_load']={'missing_keys':sorted(missing),'unexpected_keys':sorted(unexpected)}
+        optional={k for k in missing if k=='confidence_thresholds' and k not in dict(model.lighterglue.net.named_parameters())}
+        if model.lighterglue.net.conf.depth_confidence<=0:
+            optional|={k for k in missing if k.startswith('token_confidence.')}
+        required_missing=missing-optional
+        mismatched=[k for k in set(live)&set(weight) if live[k].shape!=weight[k].shape or not torch.equal(live[k].cpu(),weight[k].to(dtype=live[k].dtype,device='cpu'))]
+        auxiliary['lighterglue_load']={'missing_keys':sorted(missing),'unused_or_derived_missing':sorted(optional),'unexpected_keys':sorted(unexpected),'mismatched_keys':sorted(mismatched)}
+        if required_missing or mismatched:
+            raise ValueError('Official LighterGlue incomplete destination load: missing='+str(sorted(required_missing))+' mismatched='+str(sorted(mismatched))+' extra='+str(sorted(unexpected)))
         method='official XFeat LighterGlue'
         def match(a,b,i):
             d0,d1=model.detectAndCompute(torch.cat((tensor(a),tensor(b))),top_k=BUDGET)
@@ -211,7 +292,7 @@ def run_child(a,inv,models,mid,mode):
         from matcher_ladder import lg_template,LGLadder,decode_lg
         from matcher_ladder_matrix import LadderMatrixCell
         arm,feature=mid.split('__')
-        detector=ref(); ck=state(path)
+        detector=ref(); ck=legacy_state(path)
         if ck['cell_id']!=mid or ck['updates']!=meta['updates']:raise ValueError('LG checkpoint identity mismatch')
         model=LadderMatrixCell(arm,feature,LGLadder(lg_template(seed=53,flash=False),arm,detach_features=feature=='frozen'),
                                xfeat_net=detector.net if feature=='unfrozen' else None)
@@ -230,7 +311,7 @@ def run_child(a,inv,models,mid,mode):
         from tiny_official_model import training_model_class
         from shared_window_native_tiny import native_rung_class
         author=training_model_class(hy/'vendor/author/train_tiny_roma_v1_outdoor.py')
-        ck=state(path)
+        ck=legacy_state(path) if '__' in mid else state(path)
         if ck['updates']!=meta['updates']:raise ValueError('Checkpoint step mismatch')
         if '__' in mid:
             arm,feature=mid.split('__')
@@ -252,7 +333,8 @@ def run_child(a,inv,models,mid,mode):
         def match(a,b,i):return dense_forward(model,a,b,i)
     elif mid=='tiny_roma_official':
         from romatch import tiny_roma_v1_outdoor
-        model=tiny_roma_v1_outdoor(device,weights=state(path),xfeat=backbone(trim=True)).eval()
+        # Official constructor removes the three XFeat heads itself.
+        model=tiny_roma_v1_outdoor(device,weights=state(path),xfeat=backbone(trim=False)).eval()
         method='official TinyRoMa default approximate inference; common dense sampling'
         def match(a,b,i):
             warp,cert=model.match(tensor(a),tensor(b),batched=False)
@@ -273,7 +355,7 @@ def run_child(a,inv,models,mid,mode):
     elif mid=='roma_v2':
         from romav2 import RoMaV2
         model=RoMaV2(RoMaV2.Cfg(setting='mega1500',compile=False)).to(device).eval()
-        if str(path) not in auxiliary:raise ValueError('RoMaV2 constructor did not use inventoried weight')
+        if str(path) not in auxiliary or 'dinov3_source' not in auxiliary:raise ValueError('RoMaV2 constructor did not use inventoried weight and pinned descriptor source')
         method='official RoMaV2 mega1500; official sample API; max 4096'
         resolution['internal_setting']='mega1500'
         def match(a,b,i):
@@ -325,6 +407,15 @@ def run_child(a,inv,models,mid,mode):
         y=np.linspace(0,1,len(x)); j=np.searchsorted(x,t)
         trap=getattr(np,'trapezoid',None) or np.trapz
         return 100*float(trap(np.r_[y[:j],y[j-1]],np.r_[x[:j],t])/t)
+    if a.smoke:
+        p0,p1,row,ms=pair_call(indices[0])
+        result={'status':'passed','matches':len(p0),'latency_ms':ms,'auxiliary':auxiliary}
+        if mode=='gpu':
+            err,n,failure=pose(p0,p1,row,indices[0])
+            if failure not in (None,'insufficient_matches','no_pose'):raise RuntimeError('Smoke pose solver: '+str(failure))
+            result.update(pose_error_deg=err,pose_failure=failure)
+        save(directory/'smoke.json',result)
+        return
     for i in indices[:a.warmup]:pair_call(i)
     if mode=='gpu':torch.cuda.reset_peak_memory_stats()
     # Time identical pair subset on every device. GPU accuracy uses all pairs.
@@ -377,8 +468,49 @@ def parent(a,inv,models):
         'input_hw':[H,W],'latency_pairs':a.latency_pairs,'warmup':a.warmup,'cpu_threads':a.cpu_threads or cpu_threads(),
         'seed':SEED,'budget':BUDGET,'models':selected,'modes':modes,'git':shell('git','-C',str(ROOT),'rev-parse','HEAD')}
     protocol_path=a.output/'protocol.json'
-    if protocol_path.exists() and json.loads(protocol_path.read_text())!=protocol:raise ValueError('Resume protocol changed')
+    if a.repair_resume and not a.resume:raise ValueError('--repair-resume requires --resume')
+    if protocol_path.exists():
+        prior=json.loads(protocol_path.read_text())
+        if prior!=protocol:
+            old_without_git={k:v for k,v in prior.items() if k!='git'}
+            new_without_git={k:v for k,v in protocol.items() if k!='git'}
+            if not a.repair_resume or prior.get('git')!=PREVIOUS_EVAL or old_without_git!=new_without_git:
+                raise ValueError('Resume protocol changed; cannot combine incomparable results')
+            if protocol['inventory_sha256']!=ORIGINAL_INVENTORY_SHA:raise ValueError('Original inventory required')
+            # Verify provenance and hardware before reusing the five passed models.
+            import importlib.metadata as md
+            cpu_name=next((x.split(':',1)[1].strip() for x in shell('lscpu').splitlines() if x.startswith('Model name:')),None)
+            gpu_info=shell('nvidia-smi','--query-gpu=name,driver_version','--format=csv,noheader')
+            for mid in selected:
+                for mode in modes:
+                    d=a.output/mid/mode; p=d/'metrics.json'
+                    if not p.is_file():continue
+                    m=json.loads(p.read_text())
+                    if m.get('status')!='passed':continue
+                    if mid not in REUSABLE or m.get('checkpoint')!=models[mid] or m.get('metadata_sha256')!=inv['metadata_sha256'] or not (d/'pairs.jsonl').is_file():
+                        raise ValueError('Unexpected reusable result: '+str(d))
+                    e=json.loads((d/'environment.json').read_text())
+                    previous_cpu=next((x.split(':',1)[1].strip() for x in e['lscpu'].splitlines() if x.startswith('Model name:')),None)
+                    if not cpu_name or cpu_name!=previous_cpu or e.get('git_ml_fp')!=PREVIOUS_EVAL or e.get('python')!=sys.version:
+                        raise ValueError('Reusable CPU/Python/source environment differs: '+str(d))
+                    for pkg,version in e['versions'].items():
+                        try:actual=md.version(pkg)
+                        except md.PackageNotFoundError:actual=None
+                        if actual!=version:raise ValueError('Reusable package version differs: '+pkg)
+                    for source,commit in e['source_commits'].items():
+                        if shell('git','-C',str(a.g2l/'third_party'/source),'rev-parse','HEAD')!=commit:
+                            raise ValueError('Reusable third party source differs: '+source)
+                    if mode=='gpu' and (not e.get('gpu_name') or e['gpu_name'] not in gpu_info or '595.99.02' not in gpu_info):
+                        raise ValueError('Reusable GPU/driver differs')
+                    if m.get('cpu_threads')!=(protocol['cpu_threads'] if mode=='cpu_multi' else 1):
+                        raise ValueError('Reusable thread count differs')
+            archive=a.output/'protocol.before_repair.json'
+            if archive.exists() and json.loads(archive.read_text())!=prior:raise ValueError('Original protocol archive conflict')
+            save(archive,prior)
+    elif a.repair_resume:
+        raise ValueError('Original protocol.json required for repair resume')
     save(protocol_path,protocol)
+    if a.prepare_deps:prepare_dependencies(a,selected)
     def aggregate():
         data=[]
         for mid in selected:
@@ -418,7 +550,16 @@ def parent(a,inv,models):
                  '--cpu-threads',str(protocol['cpu_threads']),'--child',mid,mode]
             if a.dataset_root:cmd+=['--dataset-root',str(a.dataset_root)]
             if a.metadata:cmd+=['--metadata',str(a.metadata)]
+            print('SMOKE',mid,mode,flush=True)
+            smoke=directory/'smoke.json'; smoke.unlink(missing_ok=True)
+            with (directory/'smoke.log').open('a') as log:
+                probe=subprocess.run(cmd+['--smoke'],env=env,stdout=log,stderr=subprocess.STDOUT)
+            if probe.returncode or not smoke.is_file():
+                save(metrics,{'model':mid,'mode':mode,'status':'failed','stage':'smoke','exit_code':probe.returncode,'log':str(directory/'smoke.log')})
+                aggregate()
+                continue
             print('START',mid,mode,flush=True)
+            metrics.unlink(missing_ok=True)
             with (directory/'driver.log').open('a') as log:
                 proc=subprocess.run(cmd,env=env,stdout=log,stderr=subprocess.STDOUT)
             if proc.returncode or not metrics.is_file():
