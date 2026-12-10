@@ -115,6 +115,8 @@ def run_child(a,inv,models,mid,mode):
     # Fixed, deterministic, evenly spaced selection shared across devices.
     indices=np.linspace(0,len(pairs)-1,a.latency_pairs,dtype=int).tolist()
     if len(set(indices))!=len(indices):raise ValueError('Duplicate latency indices')
+    directory=a.output/mid/mode; directory.mkdir(parents=True,exist_ok=True)
+    save(directory/'environment.json',environment(torch,cv2,threads,device,a.g2l))
     meta=models[mid]; path=checked(meta)
     auxiliary={}
     # No implicit network. Allow only existing local hub cache or exact inventory
@@ -321,7 +323,8 @@ def run_child(a,inv,models,mid,mode):
     def auc(errors,t):
         x=np.array([0.]+sorted(float('inf') if e is None else e for e in errors))
         y=np.linspace(0,1,len(x)); j=np.searchsorted(x,t)
-        return 100*float(np.trapz(np.r_[y[:j],y[j-1]],np.r_[x[:j],t])/t)
+        trap=getattr(np,'trapezoid',None) or np.trapz
+        return 100*float(trap(np.r_[y[:j],y[j-1]],np.r_[x[:j],t])/t)
     for i in indices[:a.warmup]:pair_call(i)
     if mode=='gpu':torch.cuda.reset_peak_memory_stats()
     # Time identical pair subset on every device. GPU accuracy uses all pairs.
@@ -353,8 +356,10 @@ def run_child(a,inv,models,mid,mode):
         result.update(auc5=auc(errors,5),auc10=auc(errors,10),auc20=auc(errors,20),
                       pose_failures=sum(e is None for e in errors),mean_matches=float(np.mean([r['matches'] for r in rows])))
         # Systematic solver errors are not real model failures.
-        if all(r['pose_failure'] not in (None,'insufficient_matches','no_pose') for r in rows):
-            raise RuntimeError('Pose solver failed on all pairs; inspect per-pair logs')
+        if any(r['pose_failure'] not in (None,'insufficient_matches','no_pose') for r in rows):
+            # An incompatible solver option or API must not become an apparent
+            # model accuracy result. Raw per-pair logs preserve the exception.
+            raise RuntimeError('Pose solver raised an exception; inspect per-pair logs')
     save(directory/'metrics.json',result)
     print(json.dumps(result,allow_nan=False),flush=True)
 
@@ -367,6 +372,8 @@ def parent(a,inv,models):
     if a.output.exists() and not a.resume:raise FileExistsError('New output directory required; use --resume explicitly')
     a.output.mkdir(parents=True,exist_ok=True)
     protocol={'inventory_sha256':sha(a.inventory),'source_commit':inv['source_commit'],'metadata_sha256':inv['metadata_sha256'],
+        'dataset_root':str((a.dataset_root or Path(inv['dataset_root'])).resolve()),
+        'metadata_path':str((a.metadata or Path(inv['metadata'])).resolve()),'g2l':str(a.g2l.resolve()),
         'input_hw':[H,W],'latency_pairs':a.latency_pairs,'warmup':a.warmup,'cpu_threads':a.cpu_threads or cpu_threads(),
         'seed':SEED,'budget':BUDGET,'models':selected,'modes':modes,'git':shell('git','-C',str(ROOT),'rev-parse','HEAD')}
     protocol_path=a.output/'protocol.json'
@@ -381,7 +388,7 @@ def parent(a,inv,models):
                 if p.is_file():data.append(json.loads(p.read_text()))
         save(a.output/'results.json',data)
         fields=['model','status','auc5','auc10','auc20','pose_failures','gpu_mean_ms','gpu_p50_ms','gpu_p95_ms',
-                'cpu1_mean_ms','cpu1_p50_ms','cpu1_p95_ms','cpu_multi_mean_ms','cpu_multi_p50_ms','cpu_multi_p95_ms','cpu_multi_threads']
+                'cpu1_mean_ms','cpu1_p50_ms','cpu1_p95_ms','cpu_multi_mean_ms','cpu_multi_p50_ms','cpu_multi_p95_ms','cpu_multi_threads','gpu_peak_allocated_bytes','gpu_peak_reserved_bytes']
         with (a.output/'comparison.csv').open('w',newline='') as f:
             writer=csv.DictWriter(f,fieldnames=fields);writer.writeheader()
             for mid in selected:
@@ -390,7 +397,10 @@ def parent(a,inv,models):
                 for m in modes:
                     v=by.get(m,{})
                     for k in ('mean','p50','p95'):row[m+'_'+k+'_ms']=v.get('latency_'+k+'_ms')
-                    if m=='gpu':row.update({k:v.get(k) for k in ('auc5','auc10','auc20','pose_failures')})
+                    if m=='gpu':
+                        row.update({k:v.get(k) for k in ('auc5','auc10','auc20','pose_failures')})
+                        row['gpu_peak_allocated_bytes']=v.get('peak_gpu_allocated_bytes')
+                        row['gpu_peak_reserved_bytes']=v.get('peak_gpu_reserved_bytes')
                     if m=='cpu_multi':row['cpu_multi_threads']=v.get('cpu_threads')
                 writer.writerow(row)
     for mid in selected:
@@ -416,6 +426,8 @@ def parent(a,inv,models):
             aggregate()
     aggregate()
     print('FINISHED',a.output/'comparison.csv',flush=True)
+    if any(json.loads((a.output/mid/mode/'metrics.json').read_text()).get('status')!='passed' for mid in selected for mode in modes):
+        raise SystemExit(1)
 
 if __name__=='__main__':
     a=args(); inv,models=config(a)
