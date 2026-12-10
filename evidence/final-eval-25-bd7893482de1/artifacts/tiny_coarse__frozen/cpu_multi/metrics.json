@@ -1,0 +1,7 @@
+{
+  "model": "tiny_coarse__frozen",
+  "mode": "cpu_multi",
+  "status": "failed",
+  "exit_code": 1,
+  "log": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/final-eval-25/tiny_coarse__frozen/cpu_multi/driver.log"
+}

@@ -1,0 +1,37 @@
+{
+  "path": "/projects/P26000191/ray/api/jobs/cv-final-eval25-bd7893482de1",
+  "status": 200,
+  "body": {
+    "type": "SUBMISSION",
+    "job_id": "04000000",
+    "submission_id": "cv-final-eval25-bd7893482de1",
+    "driver_info": {
+      "id": "04000000",
+      "node_ip_address": "10.245.0.232",
+      "pid": "123389"
+    },
+    "status": "FAILED",
+    "entrypoint": "python -B -c 'import base64,zlib;exec(zlib.decompress(base64.b64decode('\"'\"'eNqtVNtu4kgQfecrvE+Ntb6AQ4YhyNIy4JkgkYAIk90oilC7XeDW2m6rL0z891uNSYaJNprRah+gb1XnHJ/qal7WQmpH0sZTJq2lYKCUpxrlCeXVVOcFTzt4GvCK6y7NMonnMaFGC+J2/rAnEkqhoVuZcruvjYr7np0yOx24nQx2jjRV173qOLwle5/IEUbHp0WwwrFLwrLSocqphOw0+EoLSfcQ3i8WNN2uKYRfogWOzRbFmUKrcMcrWvhwwL/okrjjDOpCNP8H8hGzhSuh0j47+N/Joks/zYYfRxeDj1EGfTTI4Tv7TQE8c6UVmiApV+B85gUkx61ESiG7ZA07o3i1d7RwxAHkN8k1OMcsu4sQtdFXDvldadnFldtCt0J+ij571etYCxxaSKBZ0+KrF9gWzCJ/L1BgS/dI9lwTj7BCVICj71upBfippBXLjzuvU3iuQXLLpcK8SSXPfCYqDc/aL6mW/Bljcq1rdRWGCJubNGCiDCWFxvSG/UF4s9h+XgVHxjNVTx7Lgf0db6SB9xX60x+SULJNQr+OGjPQ9KhxOILeoEcjrFR6MaIDChdRL4MRS9mHD3Q4Yr1h7zK6oOQNK2Xa0CI+Iz8eb9vyvK9CwsGvqVTWvOtkMkNca0gLG2Aor7ttQVuG3+Jfl3iq+dpUGl0/FVwJIxk4d9cTp+QKfcfPRoJa8kp3yd3y63qaEK8l88gsWS2WD280T7/OJtv7+d380yLZzpL7+TS5I9irAVQHLkUV7AGh/jXK9XaFUfmLa5gQn+UxUTddd4zLR7J62Fwvb2fL282f6/km+fSwSabLWUKeYtIn5yGryeba7v6nnj1dQ/w05Zcg95jUH0aj0e6yH2X9Hhl3HFZm8SMJc1GeA2FzM5NRv24u+pF/6Icpr8K60bmobJmNve7Y9oZqLqoQL+KWFkVQN8fb1l6K1lXbsXYPH0Vf57b5FMYMyNNrTabLm5vJ7Yx4qORH+yRoI6u3N96GsW9Z3NbLsx7jzw3aaCYy6MjYvs62TJjw8kq77vjEmNxPFtvkr/mGePKccYxvsn1RMM3t/AO13xK9'\"'\"')))'",
+    "message": "Job entrypoint command failed with exit code 1, last available logs (truncated to 20,000 chars):\n\u001b[36m(run pid=1074, ip=10.245.0.239)\u001b[0m START edm_context cpu_multi\n\u001b[36m(run pid=1074, ip=10.245.0.239)\u001b[0m START eloftr_context gpu\n\u001b[36m(run pid=1074, ip=10.245.0.239)\u001b[0m START eloftr_context cpu1\n\u001b[36m(run pid=1074, ip=10.245.0.239)\u001b[0m START eloftr_context cpu_multi\n\u001b[36m(run pid=1074, ip=10.245.0.239)\u001b[0m START hybrid_native gpu\n\u001b[36m(run pid=1074, ip=10.245.0.239)\u001b[0m START hybrid_native cpu1\n\u001b[36m(run pid=1074, ip=10.245.0.239)\u001b[0m START hybrid_native cpu_multi\n\u001b[33m(raylet)\u001b[0m There are tasks with infeasible resource requests that cannot be scheduled. See https://docs.ray.io/en/latest/ray-core/scheduling/index.html#ray-scheduling-resources for more details. Possible solutions: 1. Updating the ray cluster to include nodes with all required resources 2. To cause the tasks with infeasible requests to raise an error instead of hanging, set the 'RAY_enable_infeasible_task_early_exit=true'. This feature will be turned on by default in a future release of Ray.\n\u001b[36m(run pid=1074, ip=10.245.0.239)\u001b[0m FINISHED /mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/final-eval-25/comparison.csv\nEVAL_EXIT 1\n",
+    "error_type": "JOB_ENTRYPOINT_COMMAND_ERROR",
+    "start_time": 1796908015641,
+    "end_time": 1796910210924,
+    "metadata": {
+      "purpose": "final-eval-25",
+      "source_commit": "79e040a2893b39a4ae320de9cbc66a79c070523a",
+      "output": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/final-eval-25",
+      "cpu_threads": "4",
+      "gpu_count": "1",
+      "deployment": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-cv-final-eval25-bd7893482de1"
+    },
+    "runtime_env": {
+      "env_vars": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      }
+    },
+    "driver_agent_http_address": "http://10.245.0.232:52365",
+    "driver_node_id": "df153ca318440181ea3267057f42b80771244b2636441143f705aca2",
+    "driver_exit_code": 1
+  },
+  "utc": "2026-12-10T13:54:16.900238+00:00"
+}

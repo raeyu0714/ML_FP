@@ -1,0 +1,90 @@
+2026-12-10 05:06:55,644	INFO job_manager.py:583 -- Runtime env is setting up.
+Running entrypoint for job cv-final-eval25-bd7893482de1: python -B -c 'import base64,zlib;exec(zlib.decompress(base64.b64decode('"'"'eNqtVNtu4kgQfecrvE+Ntb6AQ4YhyNIy4JkgkYAIk90oilC7XeDW2m6rL0z891uNSYaJNprRah+gb1XnHJ/qal7WQmpH0sZTJq2lYKCUpxrlCeXVVOcFTzt4GvCK6y7NMonnMaFGC+J2/rAnEkqhoVuZcruvjYr7np0yOx24nQx2jjRV173qOLwle5/IEUbHp0WwwrFLwrLSocqphOw0+EoLSfcQ3i8WNN2uKYRfogWOzRbFmUKrcMcrWvhwwL/okrjjDOpCNP8H8hGzhSuh0j47+N/Joks/zYYfRxeDj1EGfTTI4Tv7TQE8c6UVmiApV+B85gUkx61ESiG7ZA07o3i1d7RwxAHkN8k1OMcsu4sQtdFXDvldadnFldtCt0J+ij571etYCxxaSKBZ0+KrF9gWzCJ/L1BgS/dI9lwTj7BCVICj71upBfippBXLjzuvU3iuQXLLpcK8SSXPfCYqDc/aL6mW/Bljcq1rdRWGCJubNGCiDCWFxvSG/UF4s9h+XgVHxjNVTx7Lgf0db6SB9xX60x+SULJNQr+OGjPQ9KhxOILeoEcjrFR6MaIDChdRL4MRS9mHD3Q4Yr1h7zK6oOQNK2Xa0CI+Iz8eb9vyvK9CwsGvqVTWvOtkMkNca0gLG2Aor7ttQVuG3+Jfl3iq+dpUGl0/FVwJIxk4d9cTp+QKfcfPRoJa8kp3yd3y63qaEK8l88gsWS2WD280T7/OJtv7+d380yLZzpL7+TS5I9irAVQHLkUV7AGh/jXK9XaFUfmLa5gQn+UxUTddd4zLR7J62Fwvb2fL282f6/km+fSwSabLWUKeYtIn5yGryeba7v6nnj1dQ/w05Zcg95jUH0aj0e6yH2X9Hhl3HFZm8SMJc1GeA2FzM5NRv24u+pF/6Icpr8K60bmobJmNve7Y9oZqLqoQL+KWFkVQN8fb1l6K1lXbsXYPH0Vf57b5FMYMyNNrTabLm5vJ7Yx4qORH+yRoI6u3N96GsW9Z3NbLsx7jzw3aaCYy6MjYvs62TJjw8kq77vjEmNxPFtvkr/mGePKccYxvsn1RMM3t/AO13xK9'"'"')))'
+2026-12-10 05:06:57,002	INFO worker.py:1683 -- Using address 10.245.0.232:6379 set in the environment variable RAY_ADDRESS
+2026-12-10 05:06:57,013	INFO worker.py:1833 -- Connecting to existing Ray cluster at address: 10.245.0.232:6379...
+2026-12-10 05:06:57,027	INFO worker.py:2015 -- Connected to Ray cluster. View the dashboard at [1m[32mhttp://10.245.0.232:8265 [39m[22m
+[36m(autoscaler +4s)[0m Tip: use `ray status` to view detailed cluster status. To disable these messages, set RAY_SCHEDULER_EVENTS=0.
+[36m(autoscaler +4s)[0m Adding 1 node(s) of type gpu-workers.
+[36m(autoscaler +4s)[0m Resized to 4 CPUs, 1 GPUs.
+[36m(run pid=1074, ip=10.245.0.239)[0m Cloning into '/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-cv-final-eval25-bd7893482de1'...
+[36m(run pid=1074, ip=10.245.0.239)[0m SOURCE 79e040a2893b39a4ae320de9cbc66a79c070523a DEPLOY /mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-cv-final-eval25-bd7893482de1 CUDA_VISIBLE_DEVICES 0
+[36m(run pid=1074, ip=10.245.0.239)[0m COMMAND ['/home/VLLab_Rae/cv-cuda-py312-v1/bin/python', '-u', 'evaluation/run_all.py', '--output', '/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/final-eval-25', '--cpu-threads', '4']
+[36m(run pid=1074, ip=10.245.0.239)[0m HEAD is now at 79e040a Record environments before loading, fail visibly on solver errors and export peak GPU memory
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_head__frozen gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_head__frozen cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_head__frozen cpu_multi
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_head__unfrozen gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_head__unfrozen cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_head__unfrozen cpu_multi
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_pair1__frozen gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_pair1__frozen cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_pair1__frozen cpu_multi
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_pair1__unfrozen gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_pair1__unfrozen cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_pair1__unfrozen cpu_multi
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_pair2__frozen gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_pair2__frozen cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_pair2__frozen cpu_multi
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_pair2__unfrozen gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_pair2__unfrozen cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_pair2__unfrozen cpu_multi
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_pair6__frozen gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_pair6__frozen cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_pair6__frozen cpu_multi
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_pair6__unfrozen gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_pair6__unfrozen cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_pair6__unfrozen cpu_multi
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_self1__frozen gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_self1__frozen cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_self1__frozen cpu_multi
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_self1__unfrozen gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_self1__unfrozen cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START lg_self1__unfrozen cpu_multi
+[36m(run pid=1074, ip=10.245.0.239)[0m START tiny_coarse__frozen gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START tiny_coarse__frozen cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START tiny_coarse__frozen cpu_multi
+[36m(run pid=1074, ip=10.245.0.239)[0m START tiny_coarse__unfrozen gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START tiny_coarse__unfrozen cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START tiny_coarse__unfrozen cpu_multi
+[36m(run pid=1074, ip=10.245.0.239)[0m START tiny_corr__frozen gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START tiny_corr__frozen cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START tiny_corr__frozen cpu_multi
+[36m(run pid=1074, ip=10.245.0.239)[0m START tiny_corr__unfrozen gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START tiny_corr__unfrozen cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START tiny_corr__unfrozen cpu_multi
+[36m(run pid=1074, ip=10.245.0.239)[0m START tiny_full__frozen gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START tiny_full__frozen cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START tiny_full__frozen cpu_multi
+[36m(run pid=1074, ip=10.245.0.239)[0m START tiny_full__unfrozen gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START tiny_full__unfrozen cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START tiny_full__unfrozen cpu_multi
+[36m(run pid=1074, ip=10.245.0.239)[0m START roma_outdoor gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START roma_outdoor cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START roma_outdoor cpu_multi
+[36m(run pid=1074, ip=10.245.0.239)[0m START tiny_roma_official gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START tiny_roma_official cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START tiny_roma_official cpu_multi
+[36m(run pid=1074, ip=10.245.0.239)[0m START xfeat_lighterglue gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START xfeat_lighterglue cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START xfeat_lighterglue cpu_multi
+[36m(run pid=1074, ip=10.245.0.239)[0m START xfeat_mnn gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START xfeat_mnn cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START xfeat_mnn cpu_multi
+[36m(run pid=1074, ip=10.245.0.239)[0m START roma_v2 gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START roma_v2 cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START roma_v2 cpu_multi
+[36m(run pid=1074, ip=10.245.0.239)[0m START casp_context gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START casp_context cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START casp_context cpu_multi
+[36m(run pid=1074, ip=10.245.0.239)[0m START edm_context gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START edm_context cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START edm_context cpu_multi
+[36m(run pid=1074, ip=10.245.0.239)[0m START eloftr_context gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START eloftr_context cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START eloftr_context cpu_multi
+[36m(run pid=1074, ip=10.245.0.239)[0m START hybrid_native gpu
+[36m(run pid=1074, ip=10.245.0.239)[0m START hybrid_native cpu1
+[36m(run pid=1074, ip=10.245.0.239)[0m START hybrid_native cpu_multi
+[33m(raylet)[0m There are tasks with infeasible resource requests that cannot be scheduled. See https://docs.ray.io/en/latest/ray-core/scheduling/index.html#ray-scheduling-resources for more details. Possible solutions: 1. Updating the ray cluster to include nodes with all required resources 2. To cause the tasks with infeasible requests to raise an error instead of hanging, set the 'RAY_enable_infeasible_task_early_exit=true'. This feature will be turned on by default in a future release of Ray.
+[36m(run pid=1074, ip=10.245.0.239)[0m FINISHED /mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/final-eval-25/comparison.csv
+EVAL_EXIT 1

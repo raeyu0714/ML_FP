@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-cv-final-eval25-bd7893482de1/evaluation/run_all.py", line 435, in <module>
+    try:run_child(a,inv,models,*a.child)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-cv-final-eval25-bd7893482de1/evaluation/run_all.py", line 275, in run_child
+    model=RoMaV2(RoMaV2.Cfg(setting='mega1500',compile=False)).to(device).eval()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/VLLab_Rae/G2L/third_party/RoMaV2/src/romav2/romav2.py", line 102, in __init__
+    self.f = Descriptor(cfg.descriptor)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/VLLab_Rae/G2L/third_party/RoMaV2/src/romav2/features.py", line 103, in __new__
+    dinov3_vitl16: nn.Module = torch.hub.load(
+                               ^^^^^^^^^^^^^^^
+  File "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-cv-final-eval25-bd7893482de1/evaluation/run_all.py", line 140, in forbidden_hub
+    def forbidden_hub(*a,**k):raise RuntimeError('Offline benchmark disallows implicit torch.hub model download')
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Offline benchmark disallows implicit torch.hub model download

@@ -1,0 +1,362 @@
+[
+  {
+    "model": "lg_head__frozen",
+    "mode": "gpu",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_head__frozen",
+    "mode": "cpu1",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_head__frozen",
+    "mode": "cpu_multi",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_head__unfrozen",
+    "mode": "gpu",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_head__unfrozen",
+    "mode": "cpu1",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_head__unfrozen",
+    "mode": "cpu_multi",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_pair1__frozen",
+    "mode": "gpu",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_pair1__frozen",
+    "mode": "cpu1",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_pair1__frozen",
+    "mode": "cpu_multi",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_pair1__unfrozen",
+    "mode": "gpu",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_pair1__unfrozen",
+    "mode": "cpu1",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_pair1__unfrozen",
+    "mode": "cpu_multi",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_pair2__frozen",
+    "mode": "gpu",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_pair2__frozen",
+    "mode": "cpu1",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_pair2__frozen",
+    "mode": "cpu_multi",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_pair2__unfrozen",
+    "mode": "gpu",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_pair2__unfrozen",
+    "mode": "cpu1",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_pair2__unfrozen",
+    "mode": "cpu_multi",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_pair6__frozen",
+    "mode": "gpu",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_pair6__frozen",
+    "mode": "cpu1",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_pair6__frozen",
+    "mode": "cpu_multi",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_pair6__unfrozen",
+    "mode": "gpu",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_pair6__unfrozen",
+    "mode": "cpu1",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_pair6__unfrozen",
+    "mode": "cpu_multi",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_self1__frozen",
+    "mode": "gpu",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_self1__frozen",
+    "mode": "cpu1",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_self1__frozen",
+    "mode": "cpu_multi",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_self1__unfrozen",
+    "mode": "gpu",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_self1__unfrozen",
+    "mode": "cpu1",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "lg_self1__unfrozen",
+    "mode": "cpu_multi",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "tiny_coarse__frozen",
+    "mode": "gpu",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "tiny_coarse__frozen",
+    "mode": "cpu1",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "tiny_coarse__frozen",
+    "mode": "cpu_multi",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "tiny_coarse__unfrozen",
+    "mode": "gpu",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "tiny_coarse__unfrozen",
+    "mode": "cpu1",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "tiny_coarse__unfrozen",
+    "mode": "cpu_multi",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "tiny_corr__frozen",
+    "mode": "gpu",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "tiny_corr__frozen",
+    "mode": "cpu1",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "tiny_corr__frozen",
+    "mode": "cpu_multi",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "tiny_corr__unfrozen",
+    "mode": "gpu",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "tiny_corr__unfrozen",
+    "mode": "cpu1",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "tiny_corr__unfrozen",
+    "mode": "cpu_multi",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "tiny_full__frozen",
+    "mode": "gpu",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "tiny_full__frozen",
+    "mode": "cpu1",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "tiny_full__frozen",
+    "mode": "cpu_multi",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "tiny_full__unfrozen",
+    "mode": "gpu",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "tiny_full__unfrozen",
+    "mode": "cpu1",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "tiny_full__unfrozen",
+    "mode": "cpu_multi",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "roma_outdoor",
+    "mode": "gpu",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "roma_outdoor",
+    "mode": "cpu1",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "roma_outdoor",
+    "mode": "cpu_multi",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "tiny_roma_official",
+    "mode": "gpu",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "tiny_roma_official",
+    "mode": "cpu1",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "tiny_roma_official",
+    "mode": "cpu_multi",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "xfeat_lighterglue",
+    "mode": "gpu",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "xfeat_lighterglue",
+    "mode": "cpu1",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "xfeat_lighterglue",
+    "mode": "cpu_multi",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "roma_v2",
+    "mode": "gpu",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "roma_v2",
+    "mode": "cpu1",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  },
+  {
+    "model": "roma_v2",
+    "mode": "cpu_multi",
+    "status": "failed",
+    "file": "pairs.jsonl"
+  }
+]

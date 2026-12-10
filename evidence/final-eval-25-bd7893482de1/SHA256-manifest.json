@@ -1,0 +1,994 @@
+{
+  "README.md": {
+    "bytes": 505,
+    "sha256": "77bafb6009d114e3d94884d32edb14f1f8a738a305710aa13e00da66b93947f2"
+  },
+  "artifacts/casp_context/cpu1/driver.log": {
+    "bytes": 1442,
+    "sha256": "1c47a02bcdd460f1b4cc22bf0cb15c953a7903bf2b19d121dc1c402391cfa8f8"
+  },
+  "artifacts/casp_context/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "3448d4d74e0b7e8ebd19b26a1677080151fcff7433fb9236222090f7f4db8551"
+  },
+  "artifacts/casp_context/cpu1/metrics.json": {
+    "bytes": 1644,
+    "sha256": "a1f1efebdeb478b2f26266ba979dc917c1f61378d1a424252ebf2f87e76982fb"
+  },
+  "artifacts/casp_context/cpu1/pairs.jsonl": {
+    "bytes": 7818,
+    "sha256": "73324e24c22dba6d8c9c2544995bc5df7dab98c24d261f5e272df7faa3665813"
+  },
+  "artifacts/casp_context/cpu_multi/driver.log": {
+    "bytes": 1459,
+    "sha256": "d9e1174cbafa0efb71750b97f67a1f98be1f19f58341000614c1114d9bcb3863"
+  },
+  "artifacts/casp_context/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "417b3f328382b92622dd0fa65451b8ad51702854cb7f03bd0922ad74e81782df"
+  },
+  "artifacts/casp_context/cpu_multi/metrics.json": {
+    "bytes": 1656,
+    "sha256": "db923f84a1de6f9dd2b2f649463102d7b7fa7eff79f43ca46123d48bca54b426"
+  },
+  "artifacts/casp_context/cpu_multi/pairs.jsonl": {
+    "bytes": 7830,
+    "sha256": "231f5fce7ccc39ce9feca665dbe99ef6592d4a4ecd5079b17f4dadeca68318cf"
+  },
+  "artifacts/casp_context/gpu/driver.log": {
+    "bytes": 2404,
+    "sha256": "90c99718159029740e58788c0cd595d31e3420a2f3b3ae650ee6153edea0be04"
+  },
+  "artifacts/casp_context/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "a5e56802a8888bbd3761ecd2161305765c1fa0adedd8ae498daa5929b45f5a61"
+  },
+  "artifacts/casp_context/gpu/metrics.json": {
+    "bytes": 1792,
+    "sha256": "4b6f5888643fab5856b609af8d67f989cb4f0b1ba2a909e302eb5076e5f631b2"
+  },
+  "artifacts/casp_context/gpu/pairs.jsonl": {
+    "bytes": 483213,
+    "sha256": "7c9cd3cd55b6b01c13b85d53f8bd5f8743cd5d9b6fca089509fe5b3405086026"
+  },
+  "artifacts/comparison.csv": {
+    "bytes": 3215,
+    "sha256": "22f84497ffa06d1a1ff73c122ffe626e389d64dbf1655abff67e00036bbff1b1"
+  },
+  "artifacts/edm_context/cpu1/driver.log": {
+    "bytes": 1437,
+    "sha256": "85bdec12c97b4876a59b07b2d57d1a66c3715abb70ece071d0108aedfab6e28c"
+  },
+  "artifacts/edm_context/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "59e18a3a74fa04ca27b05b28a11e4210bb55ffd2abe424f90e07b821f4f838f8"
+  },
+  "artifacts/edm_context/cpu1/metrics.json": {
+    "bytes": 1640,
+    "sha256": "eae88663bce973e1ad1410b7a29339056de196a972e45374d5d53b37a1ac0bf9"
+  },
+  "artifacts/edm_context/cpu1/pairs.jsonl": {
+    "bytes": 7818,
+    "sha256": "4844deb51783a7cb993dafb5c1e27d53dd3bde16ce35a3e770deb98129503d9e"
+  },
+  "artifacts/edm_context/cpu_multi/driver.log": {
+    "bytes": 1451,
+    "sha256": "92b432171a00562a8a5c3d011fc21a6dc629bad92077a2fbb5713b1b0a20b9cf"
+  },
+  "artifacts/edm_context/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "7a2e8997f82045c8da83aa705f439eed17985507839c5e8ff163c852032a28a1"
+  },
+  "artifacts/edm_context/cpu_multi/metrics.json": {
+    "bytes": 1649,
+    "sha256": "840698c8883e867960dc434bf96a4986aec805ac1fec3c2a9083ae4fcf6ccb20"
+  },
+  "artifacts/edm_context/cpu_multi/pairs.jsonl": {
+    "bytes": 7833,
+    "sha256": "8f48bb7f226160a4fc1fc29fb22fbada675854c8dee1fe88fe1fd72e7f55c209"
+  },
+  "artifacts/edm_context/gpu/driver.log": {
+    "bytes": 2372,
+    "sha256": "e8030b98648d67afdd93641c83157437987bbfcb8f2d0bcb87d128e64d0e8fb8"
+  },
+  "artifacts/edm_context/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "eec84fd6e5f2fe6f6a57dd9a6feaef57b8283ebda3f6045a6f6bfefa52bdd765"
+  },
+  "artifacts/edm_context/gpu/metrics.json": {
+    "bytes": 1790,
+    "sha256": "e5b80f985a75593c23f45379de1ff440c7a56fc420892952eaa03e83e54d1b5d"
+  },
+  "artifacts/edm_context/gpu/pairs.jsonl": {
+    "bytes": 483568,
+    "sha256": "f92017db2e155b7327216f27a9f84464de2f15d6316eba4496203948fac18fee"
+  },
+  "artifacts/eloftr_context/cpu1/driver.log": {
+    "bytes": 1452,
+    "sha256": "9d160762a0c605dbc7b2fc1b64244e8534f3aea7c45e289aafe4cd96aafe2029"
+  },
+  "artifacts/eloftr_context/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "88baac6e399335ec808ff15901aa702ff2d861e8091b58d61f1c6348be5104fe"
+  },
+  "artifacts/eloftr_context/cpu1/metrics.json": {
+    "bytes": 1652,
+    "sha256": "6c9d01870bee1b0f71ef97109fb07c4ab57d5e13ad3a93f225a73d1db424266d"
+  },
+  "artifacts/eloftr_context/cpu1/pairs.jsonl": {
+    "bytes": 7817,
+    "sha256": "802a041a9f71923990a279eb728e0613372e2dd7b51219f08318810a11a9db67"
+  },
+  "artifacts/eloftr_context/cpu_multi/driver.log": {
+    "bytes": 1470,
+    "sha256": "7108bca78f8244d6a5e1f90e8112e9179ba47ee95c7bc88a7c99a0e27d0168bc"
+  },
+  "artifacts/eloftr_context/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "a6c18b208d0accc04789e0b0b960a7c19f9253b045e0f1bc7e20ea25ac18f0c5"
+  },
+  "artifacts/eloftr_context/cpu_multi/metrics.json": {
+    "bytes": 1665,
+    "sha256": "94bf32d4ccb383a1ec1893faf9805c946833c54a522928042b4fe9f9d7f3f1fe"
+  },
+  "artifacts/eloftr_context/cpu_multi/pairs.jsonl": {
+    "bytes": 7836,
+    "sha256": "86fdb7f0a360ceea15bf0814151ca0885e14d2dfa8247fc83bd238afc9f94fff"
+  },
+  "artifacts/eloftr_context/gpu/driver.log": {
+    "bytes": 2473,
+    "sha256": "d16c6dc938c0d0f052c9d826e177e7b0ae45eb87a87b0b1377928d80c8892d1a"
+  },
+  "artifacts/eloftr_context/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "53d4e9fca015659373d4afd25e48d3b8d2d5714b1e9ce722a6e5429a325e5107"
+  },
+  "artifacts/eloftr_context/gpu/metrics.json": {
+    "bytes": 1801,
+    "sha256": "5f53bab7f9792d69870d9fcc304d70e2c6ad6ca61e8e9b05dca4aaaab001f2af"
+  },
+  "artifacts/eloftr_context/gpu/pairs.jsonl": {
+    "bytes": 483576,
+    "sha256": "0d46d0a2965846c71ef3eac9b2e6e750b1574a43ecb5cee4fc097fbf01d7a41e"
+  },
+  "artifacts/hybrid_native/cpu1/driver.log": {
+    "bytes": 1448,
+    "sha256": "dfc2638f87f0c4ba409e31030ae581e1e468593d85db3736bbb9fd2d18f0bc76"
+  },
+  "artifacts/hybrid_native/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "19c353fc289c2d13a8499e645b205314aa3cffb547182a1d7a057d8453e1b7f9"
+  },
+  "artifacts/hybrid_native/cpu1/metrics.json": {
+    "bytes": 1649,
+    "sha256": "add00003298acc84e17c1fcc55dc639c623b683c98a3a3ed340d02dae9a82d1f"
+  },
+  "artifacts/hybrid_native/cpu1/pairs.jsonl": {
+    "bytes": 7817,
+    "sha256": "6c09be53b357dc4bca07d3b54497c5b929c9cfeb6ec75ca8af5ef3375007cea7"
+  },
+  "artifacts/hybrid_native/cpu_multi/driver.log": {
+    "bytes": 1464,
+    "sha256": "e6e35946af66361e2efef6e72a1bf46fe0e26557c9ed5120fa49d29e877b3b29"
+  },
+  "artifacts/hybrid_native/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "2b364f0110a18e00ed9eab407377f2deff09324b65d1b6b8bcf2c9203d98789b"
+  },
+  "artifacts/hybrid_native/cpu_multi/metrics.json": {
+    "bytes": 1660,
+    "sha256": "c0e6726df61f1e273a6d14db647d9053dd71a79aa701c33c9652f46034d31f08"
+  },
+  "artifacts/hybrid_native/cpu_multi/pairs.jsonl": {
+    "bytes": 7833,
+    "sha256": "b25c61ebbb5fbeca45abf367121b5e6e857f6621878ecb9bc595084a0128481a"
+  },
+  "artifacts/hybrid_native/gpu/driver.log": {
+    "bytes": 2440,
+    "sha256": "26e9d26e23932dc7d1109e887b90238d7965f37fb43340faf971aba95108f13f"
+  },
+  "artifacts/hybrid_native/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "82a27332b255b213d1f29107380e3c8beef2be3aa60e3e2f9aac8e7c868c4db0"
+  },
+  "artifacts/hybrid_native/gpu/metrics.json": {
+    "bytes": 1798,
+    "sha256": "2d0a7ad27dbd38acd652ed818aebf68cf2ea1cef84c0a2c81492c63bde845c1e"
+  },
+  "artifacts/hybrid_native/gpu/pairs.jsonl": {
+    "bytes": 483422,
+    "sha256": "b3d99b6f6d516055d14c0c51fe22648a31762e99c0fceee7471678719bcc9a98"
+  },
+  "artifacts/lg_head__frozen/cpu1/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_head__frozen/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "0290e7104c4cef0fa3baaab785c41a766387df2b393f4ad2125c08353d699e37"
+  },
+  "artifacts/lg_head__frozen/cpu1/metrics.json": {
+    "bytes": 202,
+    "sha256": "d2091088b4448639f0c7d4f01c6caa85d5618fc37ab0b44055271e095b7edcae"
+  },
+  "artifacts/lg_head__frozen/cpu_multi/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_head__frozen/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "bb10e08e3ca50e9b486554541d960d541ae5cff7e625fd801d52d30bce30cb71"
+  },
+  "artifacts/lg_head__frozen/cpu_multi/metrics.json": {
+    "bytes": 212,
+    "sha256": "7fa2e7bb3a29bafa1a1f1b13530b791ea86f4db03242d0b2ccd86c1d20067427"
+  },
+  "artifacts/lg_head__frozen/gpu/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_head__frozen/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "b5cb640ef17286ffa0c8c6eca30fc00790d7a0db8b74ca8e7f60b1be4e46a286"
+  },
+  "artifacts/lg_head__frozen/gpu/metrics.json": {
+    "bytes": 200,
+    "sha256": "20538b8f32216e2733990d462d70eb6ba30064dc1b0173f7c52e66c1f350c5c8"
+  },
+  "artifacts/lg_head__unfrozen/cpu1/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_head__unfrozen/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "a7ae5195133ec5514b7d079fa8d766ac538f629d0da641726ffb389695983394"
+  },
+  "artifacts/lg_head__unfrozen/cpu1/metrics.json": {
+    "bytes": 206,
+    "sha256": "033ac7ed3ce623a0461c75e513d0fa6afa85a15c38ac8cd96140eb307bd29ac5"
+  },
+  "artifacts/lg_head__unfrozen/cpu_multi/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_head__unfrozen/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "31ae6b654e2fe8d84599158c47a8536e043aad10909c2a093a60f97e3b9fb8e3"
+  },
+  "artifacts/lg_head__unfrozen/cpu_multi/metrics.json": {
+    "bytes": 216,
+    "sha256": "ae0cf1f65d4cfe7503f4cde57bdb1f6d2771addad5fb94eb5dc08d4caa4847f4"
+  },
+  "artifacts/lg_head__unfrozen/gpu/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_head__unfrozen/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "ffeb1d62ca9c3f73b62270003e88cf73bd35c1dd11a0814684d6261a6b3c8082"
+  },
+  "artifacts/lg_head__unfrozen/gpu/metrics.json": {
+    "bytes": 204,
+    "sha256": "7c957d38558d9efdbe837092d4c42dc25d46c187c17b8e9092ca55cec5f4a703"
+  },
+  "artifacts/lg_pair1__frozen/cpu1/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_pair1__frozen/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "4b1a16dc33b060a1549f0eecbdecb0814ac9672d18266338b65404ff0474462d"
+  },
+  "artifacts/lg_pair1__frozen/cpu1/metrics.json": {
+    "bytes": 204,
+    "sha256": "22edf2ff0c48911dc44b0a54935cc37d3944fa9b3ab4143fbe63d4b9d600a0c6"
+  },
+  "artifacts/lg_pair1__frozen/cpu_multi/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_pair1__frozen/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "b5b0036ef804588b4b81aa68771e3a89cff284d287a6843d9ed7682205472173"
+  },
+  "artifacts/lg_pair1__frozen/cpu_multi/metrics.json": {
+    "bytes": 214,
+    "sha256": "be70db08ca8d7779012bded8b5f480a59124b8cd946e7af8ec4c04e22d2f1d02"
+  },
+  "artifacts/lg_pair1__frozen/gpu/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_pair1__frozen/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "53d41c736edba77b6cdce1c05128fef713f63ddc9fabfc47941f21b95315015e"
+  },
+  "artifacts/lg_pair1__frozen/gpu/metrics.json": {
+    "bytes": 202,
+    "sha256": "4701f07a84f9301621b9f8e6987697b4dc8347d4a7e847265b2d209219c2636c"
+  },
+  "artifacts/lg_pair1__unfrozen/cpu1/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_pair1__unfrozen/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "8f8f2fffd82cde3d6894bae5023b101d3b47f1789e8962f2e03a54b98b7ca082"
+  },
+  "artifacts/lg_pair1__unfrozen/cpu1/metrics.json": {
+    "bytes": 208,
+    "sha256": "ea6baaeadc56d3ac6c24ce1d50e25537220f259e1a4b051893814b1ed197ecf4"
+  },
+  "artifacts/lg_pair1__unfrozen/cpu_multi/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_pair1__unfrozen/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "21a00a5c93de385495914e0b0d6f722988134fec23109777736b92e2355fc410"
+  },
+  "artifacts/lg_pair1__unfrozen/cpu_multi/metrics.json": {
+    "bytes": 218,
+    "sha256": "1489a33f6c73c27dc917722e6687856eda6c18b723ae8293c70f03c7666d2fb1"
+  },
+  "artifacts/lg_pair1__unfrozen/gpu/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_pair1__unfrozen/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "23e43f0ff8ceb810618aadad0dd57624b3bed5954ac3868af0d1524317cfdf58"
+  },
+  "artifacts/lg_pair1__unfrozen/gpu/metrics.json": {
+    "bytes": 206,
+    "sha256": "180afdcdfeea94fcc5eb9017388c7e63712735a3241b086c0a3bb2aaddb0ec47"
+  },
+  "artifacts/lg_pair2__frozen/cpu1/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_pair2__frozen/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "9b07ef2045fba2aa4e01174dec9bef1650e4a7376d89faee895ded1783c20474"
+  },
+  "artifacts/lg_pair2__frozen/cpu1/metrics.json": {
+    "bytes": 204,
+    "sha256": "1f263c13ea278847dbaa2811ba5ac34a9a11f534686d119780f6634ec4c7cdbc"
+  },
+  "artifacts/lg_pair2__frozen/cpu_multi/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_pair2__frozen/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "9d08a9ef42eb420e3ce2732ec5f512598db3f11cb140e91bd8ab370c705ff435"
+  },
+  "artifacts/lg_pair2__frozen/cpu_multi/metrics.json": {
+    "bytes": 214,
+    "sha256": "5b591490186b25a2cb7c58f9604d919b976e3923e1db6c350eb50acfecd7bbe8"
+  },
+  "artifacts/lg_pair2__frozen/gpu/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_pair2__frozen/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "ca7bed9a2624f714ec4783681c56bc5cc6351cab05b7f8556a701d66eb1ebf74"
+  },
+  "artifacts/lg_pair2__frozen/gpu/metrics.json": {
+    "bytes": 202,
+    "sha256": "70601db046772d4aac2770b7ba12584f8fe19ec6c39125a6f467dd3d53b8116c"
+  },
+  "artifacts/lg_pair2__unfrozen/cpu1/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_pair2__unfrozen/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "c29a4da077e001da0c5baa55f2215ef81f39d6081a402cdb2978683b92bfe61f"
+  },
+  "artifacts/lg_pair2__unfrozen/cpu1/metrics.json": {
+    "bytes": 208,
+    "sha256": "f0f410f9a5708b8a968c24329537348a076b492431e4b3ec3f7da3caa168746a"
+  },
+  "artifacts/lg_pair2__unfrozen/cpu_multi/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_pair2__unfrozen/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "2d512c71c0a23fc8bb0f50c9f9c34877b139d6ee3fae4a68c88fc29ae457be27"
+  },
+  "artifacts/lg_pair2__unfrozen/cpu_multi/metrics.json": {
+    "bytes": 218,
+    "sha256": "8c586cd4f82701ba914211716aca35013a572ef4df7fcb9eae2d68d5b13d358f"
+  },
+  "artifacts/lg_pair2__unfrozen/gpu/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_pair2__unfrozen/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "de6c8b67249b1078562ad0ceab67972b78c6fc64c90dc601056fc4954654fdaf"
+  },
+  "artifacts/lg_pair2__unfrozen/gpu/metrics.json": {
+    "bytes": 206,
+    "sha256": "61de3e4222d467221a27c9f3b7738ceac547bdb55285990c598f079be2da5022"
+  },
+  "artifacts/lg_pair6__frozen/cpu1/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_pair6__frozen/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "672fcd15d61ad9294885ef64c8da5f1fb095c0fadd913fdaebea2271b116cffa"
+  },
+  "artifacts/lg_pair6__frozen/cpu1/metrics.json": {
+    "bytes": 204,
+    "sha256": "34dcc30e06227bb75626adc9c8153099a6fda15d83c720165c5d13be052bf454"
+  },
+  "artifacts/lg_pair6__frozen/cpu_multi/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_pair6__frozen/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "87fb32e17b8b4c34c4cc75069b9d490b4d58d68e2832ddf977217c3e6b254912"
+  },
+  "artifacts/lg_pair6__frozen/cpu_multi/metrics.json": {
+    "bytes": 214,
+    "sha256": "50956c069d7a4257254fb4760812647ac62654b1c79ac55e997430f12a6d7a55"
+  },
+  "artifacts/lg_pair6__frozen/gpu/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_pair6__frozen/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "ba2874d935d4b47a116ec9786a2cb401cbaff9d9d88708139c5623cbb2253732"
+  },
+  "artifacts/lg_pair6__frozen/gpu/metrics.json": {
+    "bytes": 202,
+    "sha256": "6cc7ca828c8dbd3fc0d18b3134ea27bf23e6c0e31d96862106855ea4be140d44"
+  },
+  "artifacts/lg_pair6__unfrozen/cpu1/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_pair6__unfrozen/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "a7bad0a8290cd9b0d01c58b55b54c3be7e29d6411cbd3df2e201c8f42c4cd332"
+  },
+  "artifacts/lg_pair6__unfrozen/cpu1/metrics.json": {
+    "bytes": 208,
+    "sha256": "4567ec48c4a93bd6b40eb79c8652d9fbebd9ffdc2dc96a4c2c2f72159c07cd75"
+  },
+  "artifacts/lg_pair6__unfrozen/cpu_multi/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_pair6__unfrozen/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "f497dc581719369d7b4195785cee2eaa4447672c242a547825805e2e79838fe2"
+  },
+  "artifacts/lg_pair6__unfrozen/cpu_multi/metrics.json": {
+    "bytes": 218,
+    "sha256": "efa943d6a21900cc12103b14537d1ab2a199ea1c58a0f9e3fbf24519a3cbf9e7"
+  },
+  "artifacts/lg_pair6__unfrozen/gpu/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_pair6__unfrozen/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "1fe2d7b056b38df8b72027c5c86e2af0166b34f0354b72a06aeb3ec5eb272bdf"
+  },
+  "artifacts/lg_pair6__unfrozen/gpu/metrics.json": {
+    "bytes": 206,
+    "sha256": "5f014f2ae7a82e036b43f92aaabc7b3442a6a6ed0ecb9536cb3338db2fd391cf"
+  },
+  "artifacts/lg_self1__frozen/cpu1/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_self1__frozen/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "8532ff61ef1342e2fba469b0f1c8f3a50a1c2962ad3e405b84cc292474906b58"
+  },
+  "artifacts/lg_self1__frozen/cpu1/metrics.json": {
+    "bytes": 204,
+    "sha256": "79c165d5c227ddc56519ed0fba2e703de086597683395f32d8f7ec338a42f70d"
+  },
+  "artifacts/lg_self1__frozen/cpu_multi/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_self1__frozen/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "a7d48d4cee8f99f3808a62a1d57e4840e66ea21a12fe913c03614910c3738754"
+  },
+  "artifacts/lg_self1__frozen/cpu_multi/metrics.json": {
+    "bytes": 214,
+    "sha256": "d24cffa44f9d785b848f37637eab9a291f5248aa3a2fe2242609c32d61b5919f"
+  },
+  "artifacts/lg_self1__frozen/gpu/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_self1__frozen/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "9f35abb21167dc461ef3022ffe01c73abe90ce18e82f4b334a708b8f092a6550"
+  },
+  "artifacts/lg_self1__frozen/gpu/metrics.json": {
+    "bytes": 202,
+    "sha256": "90d365f05c4a2cbdf132b131019eab382e86bbc6f667acfbb87a5057c731b3e9"
+  },
+  "artifacts/lg_self1__unfrozen/cpu1/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_self1__unfrozen/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "c9fe9a26d33f0760258b59745b190563ffcbb61db4c0f22a86c28e989fd1d2f2"
+  },
+  "artifacts/lg_self1__unfrozen/cpu1/metrics.json": {
+    "bytes": 208,
+    "sha256": "5bb8120df4511c8c191ea966ba5de1a6daec4b4b0802364070cab8a310594b09"
+  },
+  "artifacts/lg_self1__unfrozen/cpu_multi/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_self1__unfrozen/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "11584895ed3f39bd549c243e5075a310d650b296949dcf243ffd0119739d5805"
+  },
+  "artifacts/lg_self1__unfrozen/cpu_multi/metrics.json": {
+    "bytes": 218,
+    "sha256": "b5bb620b9c05ba61f64b14ae29ec66da1159447e4d02953af073cbb32ec18e97"
+  },
+  "artifacts/lg_self1__unfrozen/gpu/driver.log": {
+    "bytes": 2422,
+    "sha256": "7bd4e6526d12bd09e68196b5124eb1fa67131fabf55eeba0e6c6571d28a55568"
+  },
+  "artifacts/lg_self1__unfrozen/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "194f3e54e785712f873f3ceca5a732d5b3fd70f899ca3b1a353518bbce496e44"
+  },
+  "artifacts/lg_self1__unfrozen/gpu/metrics.json": {
+    "bytes": 206,
+    "sha256": "b0f0b7790e6ebd25e05a48dfa364718ce5928290e249e33a67625b8a8dbdb046"
+  },
+  "artifacts/protocol.json": {
+    "bytes": 1329,
+    "sha256": "70fffe9cd18c7f432730c0a2386f46cb4958edbe3e22f6a24c7c92ba26907873"
+  },
+  "artifacts/results.json": {
+    "bytes": 40484,
+    "sha256": "fdf9d6a6aeaa23f8881e6e57a42e4555a3566c48462e3d716ff68402b3e03bd0"
+  },
+  "artifacts/roma_outdoor/cpu1/driver.log": {
+    "bytes": 1179,
+    "sha256": "5acb60ffffbd614194fd206a3b2b0fe65acc0a4244cad33e826661641245f989"
+  },
+  "artifacts/roma_outdoor/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "624c08b79b0d4d9c925d846beb73e5db06ad1d590d9d605c33aabd761df5a464"
+  },
+  "artifacts/roma_outdoor/cpu1/metrics.json": {
+    "bytes": 196,
+    "sha256": "7c7c9b9b8acb938cf5aed5687cc346f5e079eec442be2b197afd2710be4efe1e"
+  },
+  "artifacts/roma_outdoor/cpu_multi/driver.log": {
+    "bytes": 1179,
+    "sha256": "5acb60ffffbd614194fd206a3b2b0fe65acc0a4244cad33e826661641245f989"
+  },
+  "artifacts/roma_outdoor/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "1f27e64f6f4c8ef85974ea2ecf8f5a0741712ebe31239fef51caefefe5d5b04c"
+  },
+  "artifacts/roma_outdoor/cpu_multi/metrics.json": {
+    "bytes": 206,
+    "sha256": "954a54e46c300044fd5102433419448b636040bab9bd7433feece7e34b527bec"
+  },
+  "artifacts/roma_outdoor/gpu/driver.log": {
+    "bytes": 1179,
+    "sha256": "5acb60ffffbd614194fd206a3b2b0fe65acc0a4244cad33e826661641245f989"
+  },
+  "artifacts/roma_outdoor/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "929173e6a4fdc6b89789594cc89e2528ba999691b834af52c6c3b65c519c1ee0"
+  },
+  "artifacts/roma_outdoor/gpu/metrics.json": {
+    "bytes": 194,
+    "sha256": "9019a2ed990e4f95483a0fd72ebef6b9de229cdfaf4a489974280745710f38a8"
+  },
+  "artifacts/roma_v2/cpu1/driver.log": {
+    "bytes": 1386,
+    "sha256": "4727dabacd68bd8078c18dd98d5668007ddeaf2ad88433fcb8b5ea352ab04e28"
+  },
+  "artifacts/roma_v2/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "e25a7a1ab0704e93dc44c9cd2a9fd3acf38ae97abe3d86378b19de0a6668dcaa"
+  },
+  "artifacts/roma_v2/cpu1/metrics.json": {
+    "bytes": 186,
+    "sha256": "3e0e02922fed07638048cba80849cc98a1fbf34bb4899d94457fb598f59a7d6d"
+  },
+  "artifacts/roma_v2/cpu_multi/driver.log": {
+    "bytes": 1386,
+    "sha256": "4727dabacd68bd8078c18dd98d5668007ddeaf2ad88433fcb8b5ea352ab04e28"
+  },
+  "artifacts/roma_v2/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "2a44ed0edb9e111233ce3933b524f71b3637a1778fddc4717dfc6651d8759c19"
+  },
+  "artifacts/roma_v2/cpu_multi/metrics.json": {
+    "bytes": 196,
+    "sha256": "e1c5ad7ce90c9955b72f40365a4d84f89bda77698575e21a19dacc0d46bdd0aa"
+  },
+  "artifacts/roma_v2/gpu/driver.log": {
+    "bytes": 1386,
+    "sha256": "4727dabacd68bd8078c18dd98d5668007ddeaf2ad88433fcb8b5ea352ab04e28"
+  },
+  "artifacts/roma_v2/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "8c84bbee7871af796b438250800b32d9183d88977111c4c6f85a1f2dc81e9cb1"
+  },
+  "artifacts/roma_v2/gpu/metrics.json": {
+    "bytes": 184,
+    "sha256": "b5f4813a24fbb762220abff129e9de63bc90739edd6139f6d77f989b26c12d73"
+  },
+  "artifacts/tiny_coarse__frozen/cpu1/driver.log": {
+    "bytes": 2078,
+    "sha256": "2f73e101efb71097f98a39ff89d53b707f2a0afab3a759bf08634eb3bc7d675e"
+  },
+  "artifacts/tiny_coarse__frozen/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "8f32af9a7ff277997e419107c353cd12467640a10f536fa1ed5e20834642ad57"
+  },
+  "artifacts/tiny_coarse__frozen/cpu1/metrics.json": {
+    "bytes": 210,
+    "sha256": "dc5b754c0a3b1c81f325c152890a41044feadf14245d67b8947f18b41b9c5dad"
+  },
+  "artifacts/tiny_coarse__frozen/cpu_multi/driver.log": {
+    "bytes": 2078,
+    "sha256": "2f73e101efb71097f98a39ff89d53b707f2a0afab3a759bf08634eb3bc7d675e"
+  },
+  "artifacts/tiny_coarse__frozen/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "5223b0bbd18ca01c6eb70dfecbe472869eb29dcc6c97dc72dd8a5023b57c033c"
+  },
+  "artifacts/tiny_coarse__frozen/cpu_multi/metrics.json": {
+    "bytes": 220,
+    "sha256": "668ff6b0b27f22cf6bb125281a42cd73082a2cc28010a78c214c9fb371d7b743"
+  },
+  "artifacts/tiny_coarse__frozen/gpu/driver.log": {
+    "bytes": 2078,
+    "sha256": "2f73e101efb71097f98a39ff89d53b707f2a0afab3a759bf08634eb3bc7d675e"
+  },
+  "artifacts/tiny_coarse__frozen/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "4d3bed81105a2860c39009f06ef66a41491689abf07dcfe8e4583ef4282a1384"
+  },
+  "artifacts/tiny_coarse__frozen/gpu/metrics.json": {
+    "bytes": 208,
+    "sha256": "462a59469249cb6aed36b080344fd5cc91f613ff7eb2534f2f29afe14fc2f979"
+  },
+  "artifacts/tiny_coarse__unfrozen/cpu1/driver.log": {
+    "bytes": 2078,
+    "sha256": "2f73e101efb71097f98a39ff89d53b707f2a0afab3a759bf08634eb3bc7d675e"
+  },
+  "artifacts/tiny_coarse__unfrozen/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "848b0b7fc182b4cfcc68beec33fdc9b746b64549ec67bfe7aed83efba684bccf"
+  },
+  "artifacts/tiny_coarse__unfrozen/cpu1/metrics.json": {
+    "bytes": 214,
+    "sha256": "fcc40592e13133736906d50c2d81666aea6acdb041cd2846e34658320358e5bd"
+  },
+  "artifacts/tiny_coarse__unfrozen/cpu_multi/driver.log": {
+    "bytes": 2078,
+    "sha256": "2f73e101efb71097f98a39ff89d53b707f2a0afab3a759bf08634eb3bc7d675e"
+  },
+  "artifacts/tiny_coarse__unfrozen/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "7dbab92e5358c5d6b206dd65b9671d25e67643e25dc0e310232113b46cadac40"
+  },
+  "artifacts/tiny_coarse__unfrozen/cpu_multi/metrics.json": {
+    "bytes": 224,
+    "sha256": "b52e9f13ab45cc8c13222ab8b15e79a5c7778ad0d5115a8169fb9fe75e397ef4"
+  },
+  "artifacts/tiny_coarse__unfrozen/gpu/driver.log": {
+    "bytes": 2078,
+    "sha256": "2f73e101efb71097f98a39ff89d53b707f2a0afab3a759bf08634eb3bc7d675e"
+  },
+  "artifacts/tiny_coarse__unfrozen/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "359650b346938ad5331810be4054b6df6dd77e1b8940edf9ade300f1658d420e"
+  },
+  "artifacts/tiny_coarse__unfrozen/gpu/metrics.json": {
+    "bytes": 212,
+    "sha256": "3626fd09a139a05b44004505c2a9843c5b3352b861b0632ffdc255c4ff3238c1"
+  },
+  "artifacts/tiny_corr__frozen/cpu1/driver.log": {
+    "bytes": 2078,
+    "sha256": "2f73e101efb71097f98a39ff89d53b707f2a0afab3a759bf08634eb3bc7d675e"
+  },
+  "artifacts/tiny_corr__frozen/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "bcd9456db19e96645dc966036930b7762e6fb35ca9397815df29ef581819f29d"
+  },
+  "artifacts/tiny_corr__frozen/cpu1/metrics.json": {
+    "bytes": 206,
+    "sha256": "7cad45de15b85704f23eb33df0d8549d2eb53162ad3c8135483b51b3720b80f3"
+  },
+  "artifacts/tiny_corr__frozen/cpu_multi/driver.log": {
+    "bytes": 2078,
+    "sha256": "2f73e101efb71097f98a39ff89d53b707f2a0afab3a759bf08634eb3bc7d675e"
+  },
+  "artifacts/tiny_corr__frozen/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "fc739a41dd2e3692ef00ce71f633004500cc46dbfa8297aa352351fb66df3ae1"
+  },
+  "artifacts/tiny_corr__frozen/cpu_multi/metrics.json": {
+    "bytes": 216,
+    "sha256": "f39f2659550c19692caa0dc05a1722b765ae9748d681284b1966b71a61ca8adb"
+  },
+  "artifacts/tiny_corr__frozen/gpu/driver.log": {
+    "bytes": 2078,
+    "sha256": "2f73e101efb71097f98a39ff89d53b707f2a0afab3a759bf08634eb3bc7d675e"
+  },
+  "artifacts/tiny_corr__frozen/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "d2bd29e129d8f00c1c5d27fd39ae2faca45576ffb4a9fbedee802db98e1bd507"
+  },
+  "artifacts/tiny_corr__frozen/gpu/metrics.json": {
+    "bytes": 204,
+    "sha256": "810f51bf6373388f0c597d638a77dd57dca4fd729e84d4be923f235d1372c1cd"
+  },
+  "artifacts/tiny_corr__unfrozen/cpu1/driver.log": {
+    "bytes": 2078,
+    "sha256": "2f73e101efb71097f98a39ff89d53b707f2a0afab3a759bf08634eb3bc7d675e"
+  },
+  "artifacts/tiny_corr__unfrozen/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "67f277464e0d8b84826c6e966557eca4c2a1897895868c61e47006b438c31500"
+  },
+  "artifacts/tiny_corr__unfrozen/cpu1/metrics.json": {
+    "bytes": 210,
+    "sha256": "baa8af05053fd1042b96c99fa0d4ef9440c8f3e088d6b4fadfb5c4b2ac230780"
+  },
+  "artifacts/tiny_corr__unfrozen/cpu_multi/driver.log": {
+    "bytes": 2078,
+    "sha256": "2f73e101efb71097f98a39ff89d53b707f2a0afab3a759bf08634eb3bc7d675e"
+  },
+  "artifacts/tiny_corr__unfrozen/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "fc91fa3b70b753518da0f8f329455b7f4fafd2f4685114999c9120e6454c367b"
+  },
+  "artifacts/tiny_corr__unfrozen/cpu_multi/metrics.json": {
+    "bytes": 220,
+    "sha256": "90f7b083d8c848a44c0373a127002a1fb33a294d572d41c87dc979451a2bd91d"
+  },
+  "artifacts/tiny_corr__unfrozen/gpu/driver.log": {
+    "bytes": 2078,
+    "sha256": "2f73e101efb71097f98a39ff89d53b707f2a0afab3a759bf08634eb3bc7d675e"
+  },
+  "artifacts/tiny_corr__unfrozen/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "4acf912cedbdf13b3ec24c60bf8e46ffed8e1f71cd2c7c7520488c42437ceeec"
+  },
+  "artifacts/tiny_corr__unfrozen/gpu/metrics.json": {
+    "bytes": 208,
+    "sha256": "7f4c8764278a0d4e269a3e93a8f07f9f358d413ef102fa4bd483fe432da7c3f8"
+  },
+  "artifacts/tiny_full__frozen/cpu1/driver.log": {
+    "bytes": 2078,
+    "sha256": "2f73e101efb71097f98a39ff89d53b707f2a0afab3a759bf08634eb3bc7d675e"
+  },
+  "artifacts/tiny_full__frozen/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "de814c693f3dd1946cac76ca2070475218e3eacc8f0603a839384dfed2a2f344"
+  },
+  "artifacts/tiny_full__frozen/cpu1/metrics.json": {
+    "bytes": 206,
+    "sha256": "996294e4d87f7c706a4ca3a40c4de5c01fdca8684b55cba479e3fe122cc5afdd"
+  },
+  "artifacts/tiny_full__frozen/cpu_multi/driver.log": {
+    "bytes": 2078,
+    "sha256": "2f73e101efb71097f98a39ff89d53b707f2a0afab3a759bf08634eb3bc7d675e"
+  },
+  "artifacts/tiny_full__frozen/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "f3ed06b45d5ddef5e4a8a0993505453d5b320d9876463b0de7e2ffa04d80726a"
+  },
+  "artifacts/tiny_full__frozen/cpu_multi/metrics.json": {
+    "bytes": 216,
+    "sha256": "0c8d2f66468ca51145cb4f6a446deebe9920ed55f91919de3f162419cbb454e5"
+  },
+  "artifacts/tiny_full__frozen/gpu/driver.log": {
+    "bytes": 2078,
+    "sha256": "2f73e101efb71097f98a39ff89d53b707f2a0afab3a759bf08634eb3bc7d675e"
+  },
+  "artifacts/tiny_full__frozen/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "6bbef3d73f82fdc33e3efb95320483fbe5956505a00301ec33a9c5dccf37b1ef"
+  },
+  "artifacts/tiny_full__frozen/gpu/metrics.json": {
+    "bytes": 204,
+    "sha256": "dd6619a92414ab7ab88495833faf4f66be7944d3a5e8cd67f095e1aac3ec74a4"
+  },
+  "artifacts/tiny_full__unfrozen/cpu1/driver.log": {
+    "bytes": 2078,
+    "sha256": "2f73e101efb71097f98a39ff89d53b707f2a0afab3a759bf08634eb3bc7d675e"
+  },
+  "artifacts/tiny_full__unfrozen/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "162141973b2fef4c6339dd78daebdccb120a407c6fd56f1bc77a6ce7f939c0a9"
+  },
+  "artifacts/tiny_full__unfrozen/cpu1/metrics.json": {
+    "bytes": 210,
+    "sha256": "7ff145f86ae50bcf78474b1cfa27840ca5c59f86b1e8c2156f2dc507b1c0e92c"
+  },
+  "artifacts/tiny_full__unfrozen/cpu_multi/driver.log": {
+    "bytes": 2078,
+    "sha256": "2f73e101efb71097f98a39ff89d53b707f2a0afab3a759bf08634eb3bc7d675e"
+  },
+  "artifacts/tiny_full__unfrozen/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "45bfc9f481015c4256daa4dbf2ba92a95078523f63a088d75dc4103b6fcca972"
+  },
+  "artifacts/tiny_full__unfrozen/cpu_multi/metrics.json": {
+    "bytes": 220,
+    "sha256": "c42b162ad438545ecec66e0ad95fb9c86acd232323bcf0fb9f89f5c4b267f3c2"
+  },
+  "artifacts/tiny_full__unfrozen/gpu/driver.log": {
+    "bytes": 2078,
+    "sha256": "2f73e101efb71097f98a39ff89d53b707f2a0afab3a759bf08634eb3bc7d675e"
+  },
+  "artifacts/tiny_full__unfrozen/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "6f323f079176313c973d0c1b4154a81d2606b83a6e0b0f7252ba2be92d102ac3"
+  },
+  "artifacts/tiny_full__unfrozen/gpu/metrics.json": {
+    "bytes": 208,
+    "sha256": "a31b0e3adba1739e1c8c40cb5bc79d873853058290728042307955d33d3b9848"
+  },
+  "artifacts/tiny_roma_official/cpu1/driver.log": {
+    "bytes": 1418,
+    "sha256": "4826ac013f8c67708761690f1f1c917cc8d2c5f51a94541452058478d11bd68b"
+  },
+  "artifacts/tiny_roma_official/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "f56f73095ea82ae15c2383f01860b2d538b781b278f10ec5dc6128c26c3c7a64"
+  },
+  "artifacts/tiny_roma_official/cpu1/metrics.json": {
+    "bytes": 208,
+    "sha256": "6ad5de6e62e11378896136361459ce5fb2f5bbb5fa5ec8e13a907bcb5a03c085"
+  },
+  "artifacts/tiny_roma_official/cpu_multi/driver.log": {
+    "bytes": 1418,
+    "sha256": "4826ac013f8c67708761690f1f1c917cc8d2c5f51a94541452058478d11bd68b"
+  },
+  "artifacts/tiny_roma_official/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "f7fb8591034b1c1747a1cb250944b18d5f3d45745e52bfc509e0551de4975d52"
+  },
+  "artifacts/tiny_roma_official/cpu_multi/metrics.json": {
+    "bytes": 218,
+    "sha256": "c7d503e3a509d3551dfb0b549844f89deead0142789937eaa0d6949b0cc70ff9"
+  },
+  "artifacts/tiny_roma_official/gpu/driver.log": {
+    "bytes": 1418,
+    "sha256": "4826ac013f8c67708761690f1f1c917cc8d2c5f51a94541452058478d11bd68b"
+  },
+  "artifacts/tiny_roma_official/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "bd4682835ac359f44a17a25d51e6ef6897bc6335c063f2b73df87531ce05d82b"
+  },
+  "artifacts/tiny_roma_official/gpu/metrics.json": {
+    "bytes": 206,
+    "sha256": "9bec7169e48824d2c0c61b9e6897d6d33201b1008002465b1e743f0c50ed79b8"
+  },
+  "artifacts/xfeat_lighterglue/cpu1/driver.log": {
+    "bytes": 917,
+    "sha256": "1b3c40a4dd805afe22303e6bb9254871714fcaba3d8f0fc1c5d572f2fe807527"
+  },
+  "artifacts/xfeat_lighterglue/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "a3afa293ca348b27d5d028eb4809c40252a5f5787b414bb5b3596e294a57df2f"
+  },
+  "artifacts/xfeat_lighterglue/cpu1/metrics.json": {
+    "bytes": 206,
+    "sha256": "ead64ff4fe3556f3fa3e0532f7649b8630a6a4a9a6138e032abdd46bfcd529f4"
+  },
+  "artifacts/xfeat_lighterglue/cpu_multi/driver.log": {
+    "bytes": 917,
+    "sha256": "1b3c40a4dd805afe22303e6bb9254871714fcaba3d8f0fc1c5d572f2fe807527"
+  },
+  "artifacts/xfeat_lighterglue/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "81623f7eec18a9a7352b78a774a72aebbacb0ee90de7f520535dce09f08f68c0"
+  },
+  "artifacts/xfeat_lighterglue/cpu_multi/metrics.json": {
+    "bytes": 216,
+    "sha256": "f3c126d3c76518965a5b167a880b94e48275ea8f0615cff413927480dd20fc0a"
+  },
+  "artifacts/xfeat_lighterglue/gpu/driver.log": {
+    "bytes": 917,
+    "sha256": "1b3c40a4dd805afe22303e6bb9254871714fcaba3d8f0fc1c5d572f2fe807527"
+  },
+  "artifacts/xfeat_lighterglue/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "66f57f8fda70cedfdc86f9d5f6eb84844f23b4219ad9a726dbb7835408eb0a71"
+  },
+  "artifacts/xfeat_lighterglue/gpu/metrics.json": {
+    "bytes": 204,
+    "sha256": "e4adb3721bfd8d101d64b22d116de5f0713d12affce662905c1bf02d76a6056c"
+  },
+  "artifacts/xfeat_mnn/cpu1/driver.log": {
+    "bytes": 1582,
+    "sha256": "c50b598a6bab8925d1642a3b495f8ce2f62acc5c8efb36b29ef0250d18a9a714"
+  },
+  "artifacts/xfeat_mnn/cpu1/environment.json": {
+    "bytes": 11921,
+    "sha256": "324870f4fa0dc75f5f03c927146d9f816d94f5f27d3fb144c8332e5eb8b2f284"
+  },
+  "artifacts/xfeat_mnn/cpu1/metrics.json": {
+    "bytes": 1475,
+    "sha256": "a4bfa2cc306aeccd82edaeea8918a81f76130e43c14073abd223464e5c009bfa"
+  },
+  "artifacts/xfeat_mnn/cpu1/pairs.jsonl": {
+    "bytes": 7810,
+    "sha256": "e22d2891017878d6135dc58380f3bee5d5f488ccdd6acab3a51e0f336d3c6c82"
+  },
+  "artifacts/xfeat_mnn/cpu_multi/driver.log": {
+    "bytes": 1598,
+    "sha256": "73ef003a54ccb5e4ddebe7cf94790b657d7337b876aa7356a1f4494e57ead492"
+  },
+  "artifacts/xfeat_mnn/cpu_multi/environment.json": {
+    "bytes": 11921,
+    "sha256": "718fe3246a7f4898422d7240f9207aaac34c41fef566350c4925cb9284a162ba"
+  },
+  "artifacts/xfeat_mnn/cpu_multi/metrics.json": {
+    "bytes": 1486,
+    "sha256": "4ea6d6781cedd875c6fa5b759b19b46df0ac309f072c60e4a91a99d12e9be886"
+  },
+  "artifacts/xfeat_mnn/cpu_multi/pairs.jsonl": {
+    "bytes": 7822,
+    "sha256": "c6c05f91b752d9138f2c885dc09611a87c2459a60d8c6dc966594cc552f75ff0"
+  },
+  "artifacts/xfeat_mnn/gpu/driver.log": {
+    "bytes": 2469,
+    "sha256": "a6829c8b0fc580e6f502a01d425363c253e1010aefe91ebb04a70751f195ed8f"
+  },
+  "artifacts/xfeat_mnn/gpu/environment.json": {
+    "bytes": 12353,
+    "sha256": "83bbf4a8d5fff568d6f119a9083e876a67048b9ffa9c02fff1aad3610b094724"
+  },
+  "artifacts/xfeat_mnn/gpu/metrics.json": {
+    "bytes": 1635,
+    "sha256": "fc6e5a635c13fab8c4c045c35eb92a5f95d4f151dc2ddb690a7d75a335c8eccd"
+  },
+  "artifacts/xfeat_mnn/gpu/pairs.jsonl": {
+    "bytes": 482193,
+    "sha256": "26e98314c29ab9cdd8ef20ee8b54abafa52cf484f26ed13f395c416ba7438855"
+  },
+  "missing-outputs.json": {
+    "bytes": 6844,
+    "sha256": "198a4cec5f99b49ff40ce09f47e66926a02ea4e97cb9b3d33b40de1d74dcd0a1"
+  },
+  "ray-evaluation-driver.log": {
+    "bytes": 8585,
+    "sha256": "89fd5af926e77984b64f9c320e1b314b2f35f502ac4232d3908a142387318182"
+  },
+  "ray-evaluation-status.json": {
+    "bytes": 3681,
+    "sha256": "3a9e5dd07392196672410e432e7c99521fc5885e426ad1ffd5e349ee9edc298d"
+  },
+  "source-manifest.json": {
+    "bytes": 41586,
+    "sha256": "c88a60f6b314ee1e07280f4c00e079fa96aa29660fe8ed5fa0d0e5e84aaa7b78"
+  }
+}
