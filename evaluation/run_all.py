@@ -1,0 +1,426 @@
+#!/usr/bin/env python3
+"""Unified 25-model inference benchmark; offline, read-only checkpoint inputs."""
+from __future__ import annotations
+import argparse, csv, hashlib, json, os, platform, subprocess, sys, time, traceback
+from pathlib import Path
+
+HERE=Path(__file__).resolve().parent
+ROOT=HERE.parent
+DEFAULT_G2L=Path('/home/VLLab_Rae/G2L')
+CACHE=Path('/mnt/shared/shared-storage/VLLab_Rae/G2L/model_cache')
+MODES=('gpu','cpu1','cpu_multi')
+SEED=53
+H,W=768,1024
+BUDGET=4096
+
+def sha(path):
+    with Path(path).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def save(path,data):
+    path=Path(path); path.parent.mkdir(parents=True,exist_ok=True)
+    tmp=path.with_suffix('.tmp')
+    tmp.write_text(json.dumps(data,indent=2,allow_nan=False)+'\n')
+    os.replace(tmp,path)
+def shell(*args):
+    try:return subprocess.check_output(args,text=True,stderr=subprocess.STDOUT,timeout=15).strip()
+    except Exception as e:return repr(e)
+def args():
+    p=argparse.ArgumentParser()
+    p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--inventory',type=Path,default=HERE/'ray_model_inventory.json')
+    p.add_argument('--g2l',type=Path,default=DEFAULT_G2L)
+    p.add_argument('--dataset-root',type=Path)
+    p.add_argument('--metadata',type=Path)
+    p.add_argument('--cpu-threads',type=int,default=0,help='0 = CPU affinity count limited by cgroup quota')
+    p.add_argument('--latency-pairs',type=int,default=32)
+    p.add_argument('--warmup',type=int,default=2)
+    p.add_argument('--models',default='',help='optional comma-separated subset; default all 25')
+    p.add_argument('--modes',default=','.join(MODES))
+    p.add_argument('--resume',action='store_true')
+    p.add_argument('--child',nargs=2,metavar=('MODEL','MODE'),help=argparse.SUPPRESS)
+    return p.parse_args()
+def config(a):
+    inv=json.loads(a.inventory.read_text())
+    return inv,{m['id']:m for m in inv['models']}
+def checked(entry):
+    p=Path(entry['path'])
+    if not p.is_file() or p.stat().st_size!=entry['bytes'] or sha(p)!=entry['sha256']:
+        raise ValueError('Missing or SHA/size mismatch: '+str(p))
+    return p
+def cpu_threads():
+    n=len(os.sched_getaffinity(0)) if hasattr(os,'sched_getaffinity') else (os.cpu_count() or 1)
+    try:
+        q,p=Path('/sys/fs/cgroup/cpu.max').read_text().split()
+        if q!='max':n=min(n,max(1,int(q)//int(p)))
+    except (OSError,ValueError):pass
+    return n
+
+def environment(torch,cv2,threads,device,g2l):
+    import importlib.metadata as md
+    versions={}
+    for name in ('torch','torchvision','numpy','opencv-python','opencv-python-headless','kornia','poselib','romatch','romav2','threadpoolctl'):
+        try:versions[name]=md.version(name)
+        except md.PackageNotFoundError:versions[name]=None
+    pools=[]
+    try:
+        from threadpoolctl import threadpool_info
+        pools=threadpool_info()
+    except ImportError:pass
+    return {'hostname':platform.node(),'platform':platform.platform(),'python':sys.version,
+        'lscpu':shell('lscpu'),'cpu_affinity':sorted(os.sched_getaffinity(0)) if hasattr(os,'sched_getaffinity') else None,
+        'cpu_max':Path('/sys/fs/cgroup/cpu.max').read_text().strip() if Path('/sys/fs/cgroup/cpu.max').exists() else None,
+        'memory':shell('free','-b'),'nvidia_smi':shell('nvidia-smi'),
+        'cuda_visible_devices':os.getenv('CUDA_VISIBLE_DEVICES'),'device':str(device),
+        'gpu_name':torch.cuda.get_device_name(0) if device.type=='cuda' else None,
+        'gpu_total_bytes':torch.cuda.get_device_properties(0).total_memory if device.type=='cuda' else None,
+        'torch_cuda':torch.version.cuda,'cudnn':torch.backends.cudnn.version(),
+        'torch_threads':torch.get_num_threads(),'torch_interop_threads':torch.get_num_interop_threads(),
+        'opencv_threads':cv2.getNumThreads(),'requested_threads':threads,'threadpools':pools,
+        'versions':versions,'torch_config':torch.__config__.show(),
+        'git_ml_fp':shell('git','-C',str(ROOT),'rev-parse','HEAD'),
+        'source_commits':{p:shell('git','-C',str(g2l/'third_party'/p),'rev-parse','HEAD')
+            for p in ('accelerated_features','RoMa','RoMaV2')}}
+
+def run_child(a,inv,models,mid,mode):
+    import numpy as np
+    import torch
+    import cv2
+    import random
+    import poselib
+    import resource
+    import torch.nn.functional as F
+    from PIL import Image
+    threads=1 if mode in ('gpu','cpu1') else (a.cpu_threads or cpu_threads())
+    torch.set_num_threads(threads); torch.set_num_interop_threads(1); cv2.setNumThreads(threads)
+    try:
+        from threadpoolctl import threadpool_limits
+        limiter=threadpool_limits(limits=threads)
+    except ImportError:limiter=None
+    torch.set_float32_matmul_precision('highest')
+    torch.backends.cuda.matmul.allow_tf32=False
+    torch.backends.cudnn.allow_tf32=False
+    torch.backends.cudnn.benchmark=False
+    random.seed(SEED); np.random.seed(SEED); torch.manual_seed(SEED)
+    device=torch.device('cuda:0' if mode=='gpu' else 'cpu')
+    if mode=='gpu' and not torch.cuda.is_available():raise RuntimeError('CUDA unavailable')
+    if mode!='gpu' and torch.cuda.is_available():raise RuntimeError('CPU mode must hide CUDA before import')
+    xfdir=a.g2l/'third_party/accelerated_features'
+    hy=ROOT/'hybrid/live-f7171b9f1d08'
+    old=ROOT/'lg-tiny/v58-original/scripts'
+    sys.path[:0]=[str(hy),str(old),str(xfdir),str(a.g2l/'third_party/RoMa'),str(a.g2l/'third_party/RoMaV2/src')]
+    metadata=a.metadata or Path(inv['metadata'])
+    data_root=a.dataset_root or Path(inv['dataset_root'])
+    if sha(metadata)!=inv['metadata_sha256']:raise ValueError('MegaDepth1500 metadata SHA mismatch')
+    pairs=json.loads(metadata.read_text())
+    if len(pairs)!=1500:raise ValueError('Expected exactly 1500 ordered pairs')
+    # Fixed, deterministic, evenly spaced selection shared across devices.
+    indices=np.linspace(0,len(pairs)-1,a.latency_pairs,dtype=int).tolist()
+    if len(set(indices))!=len(indices):raise ValueError('Duplicate latency indices')
+    meta=models[mid]; path=checked(meta)
+    auxiliary={}
+    # No implicit network. Allow only existing local hub cache or exact inventory
+    # files, record the actual auxiliary bytes. Other dependencies fail visibly.
+    old_hub=torch.hub.load_state_dict_from_url
+    def offline_hub(url,*pos,**kw):
+        from urllib.parse import urlparse
+        filename=kw.get('file_name') or Path(urlparse(url).path).name
+        if filename==Path(models['roma_v2']['path']).name:
+            candidate=checked(models['roma_v2'])
+        else:
+            roots=[Path(kw.get('model_dir') or torch.hub.get_dir())/'checkpoints',
+                   Path(kw.get('model_dir') or torch.hub.get_dir()),
+                   CACHE/'torch/hub/checkpoints',a.g2l/'model_cache/torch/hub/checkpoints',
+                   a.g2l/'model_cache/checkpoints',CACHE/'checkpoints']
+            candidate=next((p/filename for p in roots if (p/filename).is_file()),None)
+            if candidate is None:raise FileNotFoundError('Missing offline dependency '+filename+' for '+url)
+        auxiliary[str(candidate)]={'sha256':sha(candidate),'bytes':candidate.stat().st_size,'url':url}
+        return torch.load(candidate,map_location=kw.get('map_location','cpu'),weights_only=True)
+    torch.hub.load_state_dict_from_url=offline_hub
+    def forbidden_hub(*a,**k):raise RuntimeError('Offline benchmark disallows implicit torch.hub model download')
+    torch.hub.load=forbidden_hub
+    def state(p):return torch.load(p,map_location='cpu',weights_only=True)
+    def xfeat_state():return state(checked(models['xfeat_mnn']))
+    def backbone(trim):
+        from modules.model import XFeatModel
+        model=XFeatModel(); model.load_state_dict(xfeat_state(),strict=True)
+        if trim:
+            for name in ('heatmap_head','keypoint_head','fine_matcher'):delattr(model,name)
+        return model
+    def ref():
+        from modules.xfeat import XFeat
+        return XFeat(weights=xfeat_state(),top_k=BUDGET,detection_threshold=.05).to(device).eval()
+    def tensor(img):
+        return torch.from_numpy(img.copy()).permute(2,0,1)[None].to(device,dtype=torch.float32)/255
+    def arr(t):
+        return t.detach().cpu().numpy() if torch.is_tensor(t) else np.asarray(t)
+    def get_pair(i):
+        row=pairs[i]; images=[]
+        for name in row['pair_names']:
+            p=(data_root/name).resolve()
+            if not p.is_relative_to(data_root.resolve()):raise ValueError('Unsafe pair path')
+            bgr=cv2.imread(str(p),cv2.IMREAD_COLOR)
+            if bgr is None:raise FileNotFoundError(str(p))
+            images.append(cv2.cvtColor(cv2.resize(bgr,(W,H),interpolation=cv2.INTER_LINEAR),cv2.COLOR_BGR2RGB))
+        return images,row
+    def normalized_to_pixels(matches):
+        return (matches[:,:2]+1)*np.array([W/2,H/2]),(matches[:,2:]+1)*np.array([W/2,H/2])
+    def sample_dense(warp,certainty,i):
+        # Identical confidence-weighted, nonreplacement cap for all dense
+        # warp-output methods. This is NOT their official balanced sampler.
+        m=warp.reshape(-1,4).float(); c=certainty.reshape(-1).float()
+        mask=torch.isfinite(m).all(1)&torch.isfinite(c)&(m.abs()<=1).all(1)&(c>0)
+        m=m[mask]; c=c[mask]
+        if not len(c):return np.empty((0,2)),np.empty((0,2))
+        g=torch.Generator(device=c.device).manual_seed(SEED+i)
+        selected=torch.multinomial(c,min(BUDGET,len(c)),replacement=False,generator=g)
+        return normalized_to_pixels(arr(m[selected]))
+    def dense_forward(model,im0,im1,i):
+        stages=model({'im_A':tensor(im0),'im_B':tensor(im1)})
+        final=stages[min(stages)]
+        flow=F.interpolate(final['flow'],size=(H,W),mode='bilinear',align_corners=False)[0].permute(1,2,0)
+        cert=F.interpolate(final['certainty'],size=(H,W),mode='bilinear',align_corners=False)[0,0].sigmoid()
+        yy,xx=torch.meshgrid((torch.arange(H,device=device,dtype=flow.dtype)+.5)*2/H-1,
+                             (torch.arange(W,device=device,dtype=flow.dtype)+.5)*2/W-1,indexing='ij')
+        return sample_dense(torch.cat((torch.stack((xx,yy),-1),flow),-1),cert,i)
+    model=None; method=''; resolution={'external_input_hw':[H,W]}
+    if mid=='xfeat_mnn':
+        model=ref(); method='official XFeat MNN'
+        def match(a,b,i):return model.match_xfeat(a,b,top_k=BUDGET,min_cossim=-1)
+    elif mid=='xfeat_lighterglue':
+        from modules.lighterglue import LighterGlue
+        model=ref()
+        model.lighterglue=LighterGlue(weights=str(path)).to(device).eval()
+        # Upstream constructor is non-strict; independently verify all keys and
+        # exact tensors after upstream documented key renaming.
+        weight=state(path)
+        for i in range(model.lighterglue.net.conf.n_layers):
+            weight={k.replace(f'self_attn.{i}',f'transformers.{i}.self_attn').replace(
+                f'cross_attn.{i}',f'transformers.{i}.cross_attn').replace('matcher.',''):v for k,v in weight.items()}
+        live=model.lighterglue.net.state_dict()
+        missing=set(live)-set(weight); unexpected=set(weight)-set(live)
+        if any(k not in live or not torch.equal(live[k].cpu(),v.cpu()) for k,v in weight.items()):
+            raise ValueError('Official LighterGlue checkpoint tensors not completely loaded')
+        auxiliary['lighterglue_load']={'missing_keys':sorted(missing),'unexpected_keys':sorted(unexpected)}
+        method='official XFeat LighterGlue'
+        def match(a,b,i):
+            d0,d1=model.detectAndCompute(torch.cat((tensor(a),tensor(b))),top_k=BUDGET)
+            for d in (d0,d1):d['image_size']=(W,H)
+            return model.match_lighterglue(d0,d1,min_conf=.1)[:2]
+    elif mid.startswith('lg_'):
+        from matcher_ladder import lg_template,LGLadder,decode_lg
+        from matcher_ladder_matrix import LadderMatrixCell
+        arm,feature=mid.split('__')
+        detector=ref(); ck=state(path)
+        if ck['cell_id']!=mid or ck['updates']!=meta['updates']:raise ValueError('LG checkpoint identity mismatch')
+        model=LadderMatrixCell(arm,feature,LGLadder(lg_template(seed=53,flash=False),arm,detach_features=feature=='frozen'),
+                               xfeat_net=detector.net if feature=='unfrozen' else None)
+        model.load_state_dict(ck['model'],strict=True); model.to(device).eval(); del ck
+        method='native LG ladder; fixed original detector; final assignment threshold .1'
+        def match(a,b,i):
+            a,b=tensor(a),tensor(b)
+            d0,d1=detector.detectAndCompute(torch.cat((a,b)),top_k=BUDGET,detection_threshold=.05)
+            xy0,xy1=d0['keypoints'][None],d1['keypoints'][None]
+            if not xy0.shape[1] or not xy1.shape[1]:return np.empty((0,2)),np.empty((0,2))
+            scores=model.forward_lg([a,b],[xy0,xy1]) if feature=='unfrozen' else model.forward_cached(
+                d0['descriptors'][None],d1['descriptors'][None],xy0,xy1,(H,W),(H,W))
+            ids=decode_lg(scores,.1)
+            return arr(xy0[0,ids[:,0]]),arr(xy1[0,ids[:,1]])
+    elif mid.startswith('tiny_') and '__' in mid or mid in ('hybrid_native','casp_context','edm_context','eloftr_context'):
+        from tiny_official_model import training_model_class
+        from shared_window_native_tiny import native_rung_class
+        author=training_model_class(hy/'vendor/author/train_tiny_roma_v1_outdoor.py')
+        ck=state(path)
+        if ck['updates']!=meta['updates']:raise ValueError('Checkpoint step mismatch')
+        if '__' in mid:
+            arm,feature=mid.split('__')
+            if ck['cell_id']!=mid:raise ValueError('Tiny cell identity mismatch')
+            bb=backbone(trim=True)
+            if feature=='frozen':
+                bb.load_state_dict(ck['reference_backbone'],strict=True)
+                bb.to(device).eval()
+            model=native_rung_class(author)(bb,arm,feature)
+        else:
+            from hybrid_model import HybridTiny
+            from hybrid_context_variants import make_context
+            from vendor.xfeat.model import XFeatModel
+            if ck['recipe'].get('context_cell')!=mid or ck['next_batch']!=190523:raise ValueError('Context identity mismatch')
+            bb=XFeatModel(); bb.load_state_dict(xfeat_state(),strict=True)
+            model=HybridTiny(native_rung_class(author)(bb,'tiny_full','unfrozen'),make_context(mid))
+        model.load_state_dict(ck['model'],strict=True); model.to(device).eval(); del ck
+        method='native exact-softmax Tiny stages; finest available stage; common dense sampling'
+        def match(a,b,i):return dense_forward(model,a,b,i)
+    elif mid=='tiny_roma_official':
+        from romatch import tiny_roma_v1_outdoor
+        model=tiny_roma_v1_outdoor(device,weights=state(path),xfeat=backbone(trim=True)).eval()
+        method='official TinyRoMa default approximate inference; common dense sampling'
+        def match(a,b,i):
+            warp,cert=model.match(tensor(a),tensor(b),batched=False)
+            return sample_dense(warp,cert,i)
+    elif mid=='roma_outdoor':
+        from romatch import roma_outdoor
+        # RoMa excludes DINOv2 from its main state; separately resolve/cache it.
+        dino=offline_hub('https://dl.fbaipublicfiles.com/dinov2/dinov2_vitl14/dinov2_vitl14_pretrain.pth',map_location='cpu')
+        model=roma_outdoor(device,weights=state(path),dinov2_weights=dino,
+            coarse_res=560,upsample_res=864,use_custom_corr=False,
+            amp_dtype=torch.float16 if mode=='gpu' else torch.float32).eval()
+        del dino
+        resolution.update(coarse=560,upsample=864)
+        method='official RoMa outdoor; common dense sampling; CPU fp32'
+        def match(a,b,i):
+            warp,cert=model.match(Image.fromarray(a),Image.fromarray(b),device=device)
+            return sample_dense(warp,cert,i)
+    elif mid=='roma_v2':
+        from romav2 import RoMaV2
+        model=RoMaV2(RoMaV2.Cfg(setting='mega1500',compile=False)).to(device).eval()
+        if str(path) not in auxiliary:raise ValueError('RoMaV2 constructor did not use inventoried weight')
+        method='official RoMaV2 mega1500; official sample API; max 4096'
+        resolution['internal_setting']='mega1500'
+        def match(a,b,i):
+            pred=model.match(a,b)
+            torch.manual_seed(SEED+i)
+            matches,*_=model.sample(pred,BUDGET)
+            a,b=model.to_pixel_coordinates(matches,H,W,H,W)
+            return arr(a),arr(b)
+    else:raise ValueError('Unsupported model '+mid)
+    env=environment(torch,cv2,threads,device,a.g2l)
+    directory=a.output/mid/mode; directory.mkdir(parents=True,exist_ok=True)
+    save(directory/'environment.json',env)
+    def sync():
+        if mode=='gpu':torch.cuda.synchronize()
+    def pair_call(i):
+        sync(); tick=time.perf_counter()
+        (a0,b0),row=get_pair(i)
+        with torch.inference_mode():p0,p1=match(a0,b0,i)
+        p0,p1=np.asarray(p0,dtype=np.float64).reshape(-1,2),np.asarray(p1,dtype=np.float64).reshape(-1,2)
+        if p0.shape!=p1.shape or len(p0)>BUDGET:raise ValueError('Invalid matching output or exceeded match budget')
+        valid=np.isfinite(p0).all(1)&np.isfinite(p1).all(1)
+        valid&=(p0[:,0]>=0)&(p0[:,0]<W)&(p0[:,1]>=0)&(p0[:,1]<H)
+        valid&=(p1[:,0]>=0)&(p1[:,0]<W)&(p1[:,1]>=0)&(p1[:,1]<H)
+        p0,p1=p0[valid],p1[valid]
+        # Inverse fixed input resize then original metadata scale: native pixels.
+        p0*=np.array([row['size0_hw'][1]/W,row['size0_hw'][0]/H])*np.asarray(row['scale0'])
+        p1*=np.array([row['size1_hw'][1]/W,row['size1_hw'][0]/H])*np.asarray(row['scale1'])
+        sync(); elapsed=(time.perf_counter()-tick)*1000
+        return p0,p1,row,elapsed
+    def cam(k):
+        return {'model':'PINHOLE','width':int(round(2*k[0,2])),'height':int(round(2*k[1,2])),
+                'params':[float(k[0,0]),float(k[1,1]),float(k[0,2]),float(k[1,2])]}
+    def pose(p0,p1,row,i):
+        if len(p0)<5:return None,0,'insufficient_matches'
+        try:
+            result,info=poselib.estimate_relative_pose(p0,p1,cam(np.asarray(row['K0'])),cam(np.asarray(row['K1'])),
+                {'max_epipolar_error':2.5,'success_prob':.99999,'min_iterations':20,'max_iterations':1000,'seed':SEED+i})
+            if result is None:return None,0,'no_pose'
+            gt=np.asarray(row['T_0to1']); t=np.asarray(result.t).reshape(3); g=gt[:3,3]
+            denom=np.linalg.norm(t)*np.linalg.norm(g)
+            te=180. if denom<=1e-12 else np.degrees(np.arccos(np.clip(t@g/denom,-1,1)))
+            te=min(te,180-te) if denom>1e-12 else te
+            re=np.degrees(np.arccos(np.clip((np.trace(np.asarray(result.R).T@gt[:3,:3])-1)/2,-1,1)))
+            err=float(max(te,re))
+            return (err if np.isfinite(err) else None),int(np.asarray(info.get('inliers',[])).sum()),None
+        except Exception as e:return None,0,repr(e)
+    def auc(errors,t):
+        x=np.array([0.]+sorted(float('inf') if e is None else e for e in errors))
+        y=np.linspace(0,1,len(x)); j=np.searchsorted(x,t)
+        return 100*float(np.trapz(np.r_[y[:j],y[j-1]],np.r_[x[:j],t])/t)
+    for i in indices[:a.warmup]:pair_call(i)
+    if mode=='gpu':torch.cuda.reset_peak_memory_stats()
+    # Time identical pair subset on every device. GPU accuracy uses all pairs.
+    measured=range(1500) if mode=='gpu' else indices
+    rows=[]
+    with (directory/'pairs.jsonl').open('w') as log:
+        for i in measured:
+            p0,p1,row,ms=pair_call(i)
+            result={'index':i,'pair_names':row['pair_names'],'scene_id':row.get('scene_id'),
+                    'matches':len(p0),'latency_ms':ms,'latency_subset':i in indices}
+            if mode=='gpu':
+                err,n,failure=pose(p0,p1,row,i);result.update(pose_error_deg=err,inliers=n,pose_failure=failure)
+            rows.append(result); log.write(json.dumps(result,allow_nan=False)+'\n');log.flush()
+            if len(rows)%50==0 or len(rows)==len(measured):
+                print(mid,mode,len(rows),'/',len(measured),flush=True)
+    times=np.asarray([r['latency_ms'] for r in rows if r['latency_subset']])
+    result={'status':'passed','model':mid,'mode':mode,'checkpoint':meta,'method':method,'resolution':resolution,
+        'latency_boundary':'disk image decode + resize + transfer + feature/match + sample/decode + CPU native coordinates; excludes model load and pose solver',
+        'match_budget':BUDGET,'latency_indices':indices,'latency_count':len(times),'warmup':a.warmup,
+        'latency_mean_ms':float(times.mean()),'latency_p50_ms':float(np.median(times)),
+        'latency_p95_ms':float(np.percentile(times,95)),'cpu_threads':threads,'evaluated_pairs':len(rows),
+        'peak_gpu_allocated_bytes':torch.cuda.max_memory_allocated() if mode=='gpu' else None,
+        'peak_gpu_reserved_bytes':torch.cuda.max_memory_reserved() if mode=='gpu' else None,
+        'peak_process_rss_kib':resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+        'auxiliary':auxiliary,'metadata_sha256':inv['metadata_sha256'],
+        'environment_file':str(directory/'environment.json')}
+    if mode=='gpu':
+        errors=[r['pose_error_deg'] for r in rows]
+        result.update(auc5=auc(errors,5),auc10=auc(errors,10),auc20=auc(errors,20),
+                      pose_failures=sum(e is None for e in errors),mean_matches=float(np.mean([r['matches'] for r in rows])))
+        # Systematic solver errors are not real model failures.
+        if all(r['pose_failure'] not in (None,'insufficient_matches','no_pose') for r in rows):
+            raise RuntimeError('Pose solver failed on all pairs; inspect per-pair logs')
+    save(directory/'metrics.json',result)
+    print(json.dumps(result,allow_nan=False),flush=True)
+
+def parent(a,inv,models):
+    selected=a.models.split(',') if a.models else list(models)
+    modes=a.modes.split(',')
+    if not set(selected)<=set(models) or not set(modes)<=set(MODES):raise ValueError('Unknown model/mode')
+    if not 1<=a.latency_pairs<=1500 or not 1<=a.warmup<=a.latency_pairs or a.cpu_threads<0:raise ValueError('Invalid settings')
+    if a.cpu_threads>cpu_threads():raise ValueError('CPU thread request exceeds visible allocation')
+    if a.output.exists() and not a.resume:raise FileExistsError('New output directory required; use --resume explicitly')
+    a.output.mkdir(parents=True,exist_ok=True)
+    protocol={'inventory_sha256':sha(a.inventory),'source_commit':inv['source_commit'],'metadata_sha256':inv['metadata_sha256'],
+        'input_hw':[H,W],'latency_pairs':a.latency_pairs,'warmup':a.warmup,'cpu_threads':a.cpu_threads or cpu_threads(),
+        'seed':SEED,'budget':BUDGET,'models':selected,'modes':modes,'git':shell('git','-C',str(ROOT),'rev-parse','HEAD')}
+    protocol_path=a.output/'protocol.json'
+    if protocol_path.exists() and json.loads(protocol_path.read_text())!=protocol:raise ValueError('Resume protocol changed')
+    save(protocol_path,protocol)
+    def aggregate():
+        data=[]
+        for mid in selected:
+            for mode in modes:
+                d=a.output/mid/mode
+                p=d/'metrics.json'
+                if p.is_file():data.append(json.loads(p.read_text()))
+        save(a.output/'results.json',data)
+        fields=['model','status','auc5','auc10','auc20','pose_failures','gpu_mean_ms','gpu_p50_ms','gpu_p95_ms',
+                'cpu1_mean_ms','cpu1_p50_ms','cpu1_p95_ms','cpu_multi_mean_ms','cpu_multi_p50_ms','cpu_multi_p95_ms','cpu_multi_threads']
+        with (a.output/'comparison.csv').open('w',newline='') as f:
+            writer=csv.DictWriter(f,fieldnames=fields);writer.writeheader()
+            for mid in selected:
+                by={r['mode']:r for r in data if r['model']==mid}
+                row={'model':mid,'status':';'.join(m+':'+by.get(m,{}).get('status','pending') for m in modes)}
+                for m in modes:
+                    v=by.get(m,{})
+                    for k in ('mean','p50','p95'):row[m+'_'+k+'_ms']=v.get('latency_'+k+'_ms')
+                    if m=='gpu':row.update({k:v.get(k) for k in ('auc5','auc10','auc20','pose_failures')})
+                    if m=='cpu_multi':row['cpu_multi_threads']=v.get('cpu_threads')
+                writer.writerow(row)
+    for mid in selected:
+        for mode in modes:
+            directory=a.output/mid/mode;directory.mkdir(parents=True,exist_ok=True)
+            metrics=directory/'metrics.json'
+            if a.resume and metrics.is_file() and json.loads(metrics.read_text()).get('status')=='passed':continue
+            n=protocol['cpu_threads'] if mode=='cpu_multi' else 1
+            env=dict(os.environ,OMP_NUM_THREADS=str(n),MKL_NUM_THREADS=str(n),OPENBLAS_NUM_THREADS=str(n),
+                NUMEXPR_NUM_THREADS=str(n),VECLIB_MAXIMUM_THREADS=str(n),PYTHONHASHSEED=str(SEED),
+                TORCH_HOME=str(CACHE/'torch'),HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1')
+            if mode!='gpu':env['CUDA_VISIBLE_DEVICES']=''
+            cmd=[sys.executable,'-u',str(Path(__file__).resolve()),'--output',str(a.output),'--inventory',str(a.inventory),
+                 '--g2l',str(a.g2l),'--latency-pairs',str(a.latency_pairs),'--warmup',str(a.warmup),
+                 '--cpu-threads',str(protocol['cpu_threads']),'--child',mid,mode]
+            if a.dataset_root:cmd+=['--dataset-root',str(a.dataset_root)]
+            if a.metadata:cmd+=['--metadata',str(a.metadata)]
+            print('START',mid,mode,flush=True)
+            with (directory/'driver.log').open('a') as log:
+                proc=subprocess.run(cmd,env=env,stdout=log,stderr=subprocess.STDOUT)
+            if proc.returncode or not metrics.is_file():
+                save(metrics,{'model':mid,'mode':mode,'status':'failed','exit_code':proc.returncode,'log':str(directory/'driver.log')})
+            aggregate()
+    aggregate()
+    print('FINISHED',a.output/'comparison.csv',flush=True)
+
+if __name__=='__main__':
+    a=args(); inv,models=config(a)
+    if a.child:
+        try:run_child(a,inv,models,*a.child)
+        except Exception:
+            traceback.print_exc();sys.exit(1)
+    else:parent(a,inv,models)
