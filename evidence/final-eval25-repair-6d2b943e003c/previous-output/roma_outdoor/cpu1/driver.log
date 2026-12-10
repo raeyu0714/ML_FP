@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-cv-final-eval25-bd7893482de1/evaluation/run_all.py", line 435, in <module>
+    try:run_child(a,inv,models,*a.child)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-cv-final-eval25-bd7893482de1/evaluation/run_all.py", line 263, in run_child
+    dino=offline_hub('https://dl.fbaipublicfiles.com/dinov2/dinov2_vitl14/dinov2_vitl14_pretrain.pth',map_location='cpu')
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-cv-final-eval25-bd7893482de1/evaluation/run_all.py", line 136, in offline_hub
+    if candidate is None:raise FileNotFoundError('Missing offline dependency '+filename+' for '+url)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: Missing offline dependency dinov2_vitl14_pretrain.pth for https://dl.fbaipublicfiles.com/dinov2/dinov2_vitl14/dinov2_vitl14_pretrain.pth

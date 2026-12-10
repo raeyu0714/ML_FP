@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "matches": 4096,
+  "latency_ms": 57917.484558187425,
+  "auxiliary": {
+    "/mnt/shared/shared-storage/VLLab_Rae/G2L/model_cache/torch/hub/checkpoints/romav2.0.1.pt": {
+      "sha256": "1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7",
+      "bytes": 1095883548,
+      "url": "https://github.com/Parskatt/RoMaV2/releases/download/v2.0.1/romav2.0.1.pt"
+    },
+    "dinov3_source": {
+      "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L/model_cache/sources/dinov3-adc254450203739c8149213a7a69d8d905b4fcfa",
+      "commit": "adc254450203739c8149213a7a69d8d905b4fcfa",
+      "pretrained": false
+    }
+  }
+}

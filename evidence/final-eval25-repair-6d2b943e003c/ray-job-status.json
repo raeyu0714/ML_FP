@@ -1,0 +1,39 @@
+{
+  "path": "/projects/P26000191/ray/api/jobs/cv-final-eval25-repair-6d2b943e003c",
+  "status": 200,
+  "body": {
+    "type": "SUBMISSION",
+    "job_id": "02000000",
+    "submission_id": "cv-final-eval25-repair-6d2b943e003c",
+    "driver_info": {
+      "id": "02000000",
+      "node_ip_address": "10.245.1.16",
+      "pid": "1044"
+    },
+    "status": "FAILED",
+    "entrypoint": "python -B -c 'import base64,zlib;exec(zlib.decompress(base64.b64decode('\"'\"'eNqtVdtu4zYQffdXaJ8oFbr4lk2cQEAdW9kYdWLDcdIugkCgJNpiI5ECL67dov/eoaQkzmIDLIp9sEkNhzNnLmdIy4oLZQl8cKVOKsFTIqUrD9Ll0q2wyguadODUp4wqG2eZgPMQYa04cjq/mhNBSq6IzXQZbystw55rtqnZDp1ORjaW0Mx2zjsWbZx96MiVuVa0cHMs688/JWcdi2sVtgr+ElYbBSVTgcyxIFm7eFJxgbckeJjPcRKvMAm+9OewHmIArAslgw1luPDIDv76J8i5yEhV8MPPsFzbbMyVhCkv3XlvzvonniAVpsL7nPWT0XBAut1BCv4TnD7r6qdH5iVkwwX5MRBQko3FuDI59qmMMyqgUAJTSawrWpBbrq64ZlkkBBc2Wgi6NTaNeqWVVVIpKdu2dpoM+GRPpZK2Y3FhNTG+io4sR7WotbsiGw1yQcz/WyLfLBgPb13jm356RFuqkIvSgjMCq+cZKAXxEoFZmteS1y3ZV0RQY1MG+SERNPNSzhTZK6/EStA96ORKVfI8CMBsrhM/5WUgMDno7mlvGNzM46ulX3uUStgNRufJTXOSPodrocnHCL3Ju0sA2VyCFNYYM6JwjfFk1E2Hg6Q3JEl/OBhh3B91z87OBgN8lqTdZHNKhng06nbRN15xqjQuwiPn9XHc1OhjFILsvAoLaZJ3HY2nYNckpDHrgyqt7KawjYdP4Y9DbAu90kxB1tsqS65FSqy767FpHMg7hG2yVnMe8l0dlCDEBtxuU3WYDmVB2bN8CdXMkhIzuiFS2ZWZKNAzSgtm/WNC28MoKrCiOxIrDufOOYikwso28cSS/k1eRosP5OqffK6v4CxODopAfzp+TvYZ3RrzjmMBj6y9RZlV+WJb8MRGvyDHJGRvuLKBLoYuxyyrGVTLWsC28y+MLSBL+IoWonIuTIxvoibIJsVG+VNozr+buiUQuiFwS4h3GawEZcpGd4v71SRCblMuF12OJ7/dL5uqt75c9BCtZlezaBpfzebRHXILwmzjHI4m99Nx/DC7m13Oo3gaPcwmRoFLn7AdFZz5WwJevqvluJtCy/ylTnAhPLpnwrKdC/h8RMuv6+vF7XRxu/59NVtHl1/X0WQxjdBTiHroWGU5Xl8b6f+aiC3HodelVxKxhUu90/5otDnp9bNeF3WstMzCRxTkvDy2A0Mz1Rn2qsOg1/d2vSChLIC+zDkzFNJmlMA41dBknAVA8hgXhV8daiY3hGvybcptZPAKeio3PSZBZ1jrGZAlabf1UD6SVEYE1TbQ0dNrbSeLm5vx7RS5gPt9rlsCfDN7jFr6VxY2bHdNQeDn+I12yjPSEaF5vE1N4cLLI+44F63H6GE8j6M/ZmvkimOPF/Bkm4EO15zOfzzbzek='\"'\"')))'",
+    "message": "Job entrypoint command failed with exit code 1, last available logs (truncated to 20,000 chars):\n\u001b[36m(run pid=1070, ip=10.245.1.27)\u001b[0m SMOKE xfeat_lighterglue cpu_multi\n\u001b[36m(run pid=1070, ip=10.245.1.27)\u001b[0m START xfeat_lighterglue cpu_multi\n\u001b[36m(run pid=1070, ip=10.245.1.27)\u001b[0m SMOKE roma_v2 gpu\n\u001b[36m(run pid=1070, ip=10.245.1.27)\u001b[0m START roma_v2 gpu\n\u001b[36m(run pid=1070, ip=10.245.1.27)\u001b[0m SMOKE roma_v2 cpu1\n\u001b[36m(run pid=1070, ip=10.245.1.27)\u001b[0m START roma_v2 cpu1\n\u001b[36m(run pid=1070, ip=10.245.1.27)\u001b[0m SMOKE roma_v2 cpu_multi\n\u001b[36m(run pid=1070, ip=10.245.1.27)\u001b[0m START roma_v2 cpu_multi\n\u001b[36m(run pid=1070, ip=10.245.1.27)\u001b[0m FINISHED /mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/final-eval-25/comparison.csv\nEVAL_EXIT 1\n",
+    "error_type": "JOB_ENTRYPOINT_COMMAND_ERROR",
+    "start_time": 1796927314924,
+    "end_time": 1796942311044,
+    "metadata": {
+      "purpose": "final-eval-25-repair",
+      "source_commit": "590c43b14eb2439aa29088833a8bc0bf7e4a9900",
+      "output": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/final-eval-25",
+      "cpu_threads": "4",
+      "gpu_count": "1",
+      "deployment": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-cv-final-eval25-repair-6d2b943e003c",
+      "backup": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/final-eval-25-before-cv-final-eval25-repair-6d2b943e003c",
+      "prior_job": "cv-final-eval25-bd7893482de1"
+    },
+    "runtime_env": {
+      "env_vars": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      }
+    },
+    "driver_agent_http_address": "http://10.245.1.16:52365",
+    "driver_node_id": "91e03f4f87e05878b859cf264ee4c775051b8d6a5c7fd63402d17fa9",
+    "driver_exit_code": 1
+  },
+  "utc": "2026-12-10T22:45:31.959724+00:00"
+}

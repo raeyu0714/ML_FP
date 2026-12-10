@@ -1,0 +1,29 @@
+{
+  "path": "/projects/P26000191/ray/api/jobs/cv-eval25-repair-read-0167949f5b5c",
+  "status": 200,
+  "body": {
+    "type": "SUBMISSION",
+    "job_id": null,
+    "submission_id": "cv-eval25-repair-read-0167949f5b5c",
+    "driver_info": null,
+    "status": "SUCCEEDED",
+    "entrypoint": "python -B -c 'import base64;exec(compile(base64.b64decode('\"'\"'aW1wb3J0IHBhdGhsaWIsIGpzb24sIG9zLCBoYXNobGliLCBiYXNlNjQsIGd6aXAsIGlvLCB0YXJmaWxlCnJvb3Q9cGF0aGxpYi5QYXRoKCcvbW50L3NoYXJlZC9zaGFyZWQtc3RvcmFnZS9WTExhYl9SYWUvRzJMX1JheV9yZXN1bHRzL2ZpbmFsLWV2YWwtMjUnKQpmaWxlcz1bXTsgZXJyb3JzPVtdOyBvdXQ9aW8uQnl0ZXNJTygpCndpdGggdGFyZmlsZS5vcGVuKGZpbGVvYmo9b3V0LG1vZGU9J3c6Z3onKSBhcyB0YXI6CiBmb3IgcCBpbiBzb3J0ZWQocm9vdC5yZ2xvYignKicpKToKICBpZiBwLmlzX3N5bWxpbmsoKTogZXJyb3JzLmFwcGVuZCh7J3BhdGgnOnN0cihwLnJlbGF0aXZlX3RvKHJvb3QpKSwnZXJyb3InOidzeW1saW5rX25vdF9mb2xsb3dlZCd9KTsgY29udGludWUKICBpZiBub3QgcC5pc19maWxlKCk6IGNvbnRpbnVlCiAgdHJ5OgogICBkYXRhPXAucmVhZF9ieXRlcygpOyBuYW1lPXN0cihwLnJlbGF0aXZlX3RvKHJvb3QpKTsgZmlsZXMuYXBwZW5kKHsncGF0aCc6bmFtZSwnYnl0ZXMnOmxlbihkYXRhKSwnc2hhMjU2JzpoYXNobGliLnNoYTI1NihkYXRhKS5oZXhkaWdlc3QoKX0pOyB0aT10YXJmaWxlLlRhckluZm8obmFtZSk7IHRpLnNpemU9bGVuKGRhdGEpOyB0aS5tdGltZT0wOyB0YXIuYWRkZmlsZSh0aSxpby5CeXRlc0lPKGRhdGEpKQogIGV4Y2VwdCBFeGNlcHRpb24gYXMgZTogZXJyb3JzLmFwcGVuZCh7J3BhdGgnOnN0cihwLnJlbGF0aXZlX3RvKHJvb3QpKSwnZXJyb3InOnJlcHIoZSl9KQpiPW91dC5nZXR2YWx1ZSgpOyBwcmludCgnRVhQT1JUX01BTklGRVNUPScranNvbi5kdW1wcyh7J3Jvb3QnOnN0cihyb290KSwnZmlsZXMnOmZpbGVzLCdlcnJvcnMnOmVycm9ycywnYXJjaGl2ZV9ieXRlcyc6bGVuKGIpLCdhcmNoaXZlX3NoYTI1Nic6aGFzaGxpYi5zaGEyNTYoYikuaGV4ZGlnZXN0KCl9LHNlcGFyYXRvcnM9KCcsJywnOicpKSxmbHVzaD1UcnVlKQpwcmludCgnRVhQT1JUX0JBU0U2ND0nK2Jhc2U2NC5iNjRlbmNvZGUoYikuZGVjb2RlKCksZmx1c2g9VHJ1ZSkK'\"'\"'),\"readonly_export\",\"exec\"))'",
+    "message": "Job finished successfully.",
+    "error_type": null,
+    "start_time": 1796942784998,
+    "end_time": 1796942811410,
+    "metadata": {
+      "purpose": "readonly-repair-final-eval25-complete-export",
+      "source_sha256": "8bff947ea44f4fc0fb3ef46ad2903fb8966b73607b7ee475aee675e6bd5c7654"
+    },
+    "runtime_env": {
+      "env_vars": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      }
+    },
+    "driver_agent_http_address": "http://10.245.1.184:52365",
+    "driver_node_id": "a5333129fdd197c5365912a1ce7989b20bbf79d689f383c7d2c019f6",
+    "driver_exit_code": 0
+  },
+  "utc": "2026-12-10T22:47:30.902616+00:00"
+}

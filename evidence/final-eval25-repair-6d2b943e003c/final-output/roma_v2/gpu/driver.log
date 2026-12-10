@@ -1,0 +1,50 @@
+Traceback (most recent call last):
+  File "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-cv-final-eval25-bd7893482de1/evaluation/run_all.py", line 435, in <module>
+    try:run_child(a,inv,models,*a.child)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-cv-final-eval25-bd7893482de1/evaluation/run_all.py", line 275, in run_child
+    model=RoMaV2(RoMaV2.Cfg(setting='mega1500',compile=False)).to(device).eval()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/VLLab_Rae/G2L/third_party/RoMaV2/src/romav2/romav2.py", line 102, in __init__
+    self.f = Descriptor(cfg.descriptor)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/VLLab_Rae/G2L/third_party/RoMaV2/src/romav2/features.py", line 103, in __new__
+    dinov3_vitl16: nn.Module = torch.hub.load(
+                               ^^^^^^^^^^^^^^^
+  File "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-cv-final-eval25-bd7893482de1/evaluation/run_all.py", line 140, in forbidden_hub
+    def forbidden_hub(*a,**k):raise RuntimeError('Offline benchmark disallows implicit torch.hub model download')
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Offline benchmark disallows implicit torch.hub model download
+2026-12-10 12:32:32 INFO     romav2.romav2 - romav2:117 in __init__ - RoMa v2   
+                             initialized.                                       
+roma_v2 gpu 50 / 1500
+roma_v2 gpu 100 / 1500
+roma_v2 gpu 150 / 1500
+roma_v2 gpu 200 / 1500
+roma_v2 gpu 250 / 1500
+roma_v2 gpu 300 / 1500
+roma_v2 gpu 350 / 1500
+roma_v2 gpu 400 / 1500
+roma_v2 gpu 450 / 1500
+roma_v2 gpu 500 / 1500
+roma_v2 gpu 550 / 1500
+roma_v2 gpu 600 / 1500
+roma_v2 gpu 650 / 1500
+roma_v2 gpu 700 / 1500
+roma_v2 gpu 750 / 1500
+roma_v2 gpu 800 / 1500
+roma_v2 gpu 850 / 1500
+roma_v2 gpu 900 / 1500
+roma_v2 gpu 950 / 1500
+roma_v2 gpu 1000 / 1500
+roma_v2 gpu 1050 / 1500
+roma_v2 gpu 1100 / 1500
+roma_v2 gpu 1150 / 1500
+roma_v2 gpu 1200 / 1500
+roma_v2 gpu 1250 / 1500
+roma_v2 gpu 1300 / 1500
+roma_v2 gpu 1350 / 1500
+roma_v2 gpu 1400 / 1500
+roma_v2 gpu 1450 / 1500
+roma_v2 gpu 1500 / 1500
+{"status": "passed", "model": "roma_v2", "mode": "gpu", "checkpoint": {"id": "roma_v2", "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L/model_cache/torch/hub/checkpoints/romav2.0.1.pt", "bytes": 1095883548, "sha256": "1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7", "updates": null}, "method": "official RoMaV2 mega1500; official sample API; max 4096", "resolution": {"external_input_hw": [768, 1024], "internal_setting": "mega1500"}, "latency_boundary": "disk image decode + resize + transfer + feature/match + sample/decode + CPU native coordinates; excludes model load and pose solver", "match_budget": 4096, "latency_indices": [0, 48, 96, 145, 193, 241, 290, 338, 386, 435, 483, 531, 580, 628, 676, 725, 773, 822, 870, 918, 967, 1015, 1063, 1112, 1160, 1208, 1257, 1305, 1353, 1402, 1450, 1499], "latency_count": 32, "warmup": 2, "latency_mean_ms": 240.0729254586622, "latency_p50_ms": 238.1251569604501, "latency_p95_ms": 249.09353912808, "cpu_threads": 1, "evaluated_pairs": 1500, "peak_gpu_allocated_bytes": 7141876736, "peak_gpu_reserved_bytes": 10968104960, "peak_process_rss_kib": 2441804, "auxiliary": {"/mnt/shared/shared-storage/VLLab_Rae/G2L/model_cache/torch/hub/checkpoints/romav2.0.1.pt": {"sha256": "1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7", "bytes": 1095883548, "url": "https://github.com/Parskatt/RoMaV2/releases/download/v2.0.1/romav2.0.1.pt"}, "dinov3_source": {"path": "/mnt/shared/shared-storage/VLLab_Rae/G2L/model_cache/sources/dinov3-adc254450203739c8149213a7a69d8d905b4fcfa", "commit": "adc254450203739c8149213a7a69d8d905b4fcfa", "pretrained": false}}, "metadata_sha256": "6aa01108aa26b1d5f5f1aad58a35514a173febd525f71cdab312ef72edbcca19", "environment_file": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/final-eval-25/roma_v2/gpu/environment.json", "auc5": 69.08038286319294, "auc10": 81.00986272456419, "auc20": 88.97158313980344, "pose_failures": 0, "mean_matches": 4096.0}

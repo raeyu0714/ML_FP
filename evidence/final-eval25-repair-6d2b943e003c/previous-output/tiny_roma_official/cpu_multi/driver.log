@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-cv-final-eval25-bd7893482de1/evaluation/run_all.py", line 435, in <module>
+    try:run_child(a,inv,models,*a.child)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-cv-final-eval25-bd7893482de1/evaluation/run_all.py", line 255, in run_child
+    model=tiny_roma_v1_outdoor(device,weights=state(path),xfeat=backbone(trim=True)).eval()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/VLLab_Rae/G2L/third_party/RoMa/romatch/models/model_zoo/__init__.py", line 28, in tiny_roma_v1_outdoor
+    return tiny_roma_v1_model(weights=weights, xfeat=xfeat).to(device)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/VLLab_Rae/G2L/third_party/RoMa/romatch/models/model_zoo/roma_models.py", line 24, in tiny_roma_v1_model
+    model = TinyRoMa(
+            ^^^^^^^^^
+  File "/home/VLLab_Rae/G2L/third_party/RoMa/romatch/models/tiny.py", line 42, in __init__
+    del xfeat.heatmap_head, xfeat.keypoint_head, xfeat.fine_matcher
+        ^^^^^^^^^^^^^^^^^^
+  File "/home/VLLab_Rae/cv-cuda-py312-v1/lib/python3.12/site-packages/torch/nn/modules/module.py", line 2077, in __delattr__
+    super().__delattr__(name)
+AttributeError: 'XFeatModel' object has no attribute 'heatmap_head'

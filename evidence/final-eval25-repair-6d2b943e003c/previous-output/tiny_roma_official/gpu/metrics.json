@@ -1,0 +1,7 @@
+{
+  "model": "tiny_roma_official",
+  "mode": "gpu",
+  "status": "failed",
+  "exit_code": 1,
+  "log": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/final-eval-25/tiny_roma_official/gpu/driver.log"
+}

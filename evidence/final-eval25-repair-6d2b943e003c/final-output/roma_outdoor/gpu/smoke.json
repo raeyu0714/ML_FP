@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "matches": 4096,
+  "latency_ms": 4813.854137202725,
+  "auxiliary": {
+    "/mnt/shared/shared-storage/VLLab_Rae/G2L/model_cache/torch/hub/checkpoints/dinov2_vitl14_pretrain.pth": {
+      "sha256": "d5383ea8f4877b2472eb973e0fd72d557c7da5d3611bd527ceeb1d7162cbf428",
+      "bytes": 1217586395,
+      "url": "https://dl.fbaipublicfiles.com/dinov2/dinov2_vitl14/dinov2_vitl14_pretrain.pth"
+    }
+  },
+  "pose_error_deg": 1.7318960081707053,
+  "pose_failure": null
+}

@@ -1,0 +1,4 @@
+2026-12-10 14:04:29 INFO     romav2.romav2 - romav2:117 in __init__ - RoMa v2   
+                             initialized.                                       
+/home/VLLab_Rae/cv-cuda-py312-v1/lib/python3.12/site-packages/torch/amp/autocast_mode.py:266: UserWarning: User provided device_type of 'cuda', but CUDA is not available. Disabling
+  warnings.warn(

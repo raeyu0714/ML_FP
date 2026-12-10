@@ -1,0 +1,8 @@
+{
+  "model": "tiny_corr__unfrozen",
+  "mode": "cpu1",
+  "status": "failed",
+  "stage": "smoke",
+  "exit_code": 1,
+  "log": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/final-eval-25/tiny_corr__unfrozen/cpu1/smoke.log"
+}

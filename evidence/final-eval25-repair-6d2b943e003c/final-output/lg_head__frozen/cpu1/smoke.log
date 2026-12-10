@@ -1,0 +1,10 @@
+/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-deps-merged-17299f512d10/kornia/feature/lightglue.py:44: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  @torch.cuda.amp.custom_fwd(cast_inputs=torch.float32)
+Traceback (most recent call last):
+  File "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-cv-final-eval25-repair-6d2b943e003c/evaluation/run_all.py", line 576, in <module>
+    try:run_child(a,inv,models,*a.child)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-cv-final-eval25-repair-6d2b943e003c/evaluation/run_all.py", line 296, in run_child
+    if ck['cell_id']!=mid or ck['updates']!=meta['updates']:raise ValueError('LG checkpoint identity mismatch')
+       ~~^^^^^^^^^^^
+KeyError: 'cell_id'
