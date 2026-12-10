@@ -59,6 +59,9 @@ Separate experiments from the four-model Hybrid run below. The static `tiny_corr
 
 Names are those of files found; no claim that these are the only RoMa variants or that they were used in a specific run.
 
+- `roma_outdoor.pth` (baseline recovery, verified by Ray job `cv-roma-path-64cc5466de6b`): `/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hermes-cv-baseline-recovery-v1-20261030/checkpoints-v1/roma_outdoor.pth`
+  - Bytes: 445647516; SHA-256: `c7a45c80d41ad788a63c641d1b686d7cb3f297f40097c6f4e75039889e5cc8ba`
+
 - `tiny_roma_v1_outdoor.pth`: `/home/VLLab_Rae/G2L/model_cache/tiny_roma/tiny_roma_v1_outdoor.pth`
   - Bytes: 11432107; SHA-256: `3e2ac3481f754243eb3f5c8ea0358667561f1ce139c3edd03d7d21927ffba30c`
 - `xfeat-lighterglue.pt`: `/home/VLLab_Rae/G2L/third_party/accelerated_features/weights/xfeat-lighterglue.pt`
