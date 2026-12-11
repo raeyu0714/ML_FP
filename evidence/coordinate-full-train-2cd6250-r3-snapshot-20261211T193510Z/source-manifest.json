@@ -1,0 +1,32 @@
+[
+  {
+    "path": "journal/run-descriptor.json",
+    "size": 1711,
+    "sha256": "58f056300e1a1be28d90c20701cd7517396f6e2c87360bcd299304ed2d7eb8d0",
+    "chunks": 1
+  },
+  {
+    "path": "journal/journal.json",
+    "size": 104857,
+    "sha256": "b9f79f16d3f5df108ee3cbeba2dcec2564caa2699d2f07714f50e39173b20e71",
+    "chunks": 1
+  },
+  {
+    "path": "output/windows.jsonl",
+    "size": 164066,
+    "sha256": "84bef7df7416d346542b758db6363b85923b64596aa763f5788551e6da849457",
+    "chunks": 1
+  },
+  {
+    "path": "output/training.jsonl",
+    "size": 7750593,
+    "sha256": "346fe088bf23e419d4c268af6a73065f2da235b70df8812c1d1b40a1278be376",
+    "chunks": 2
+  },
+  {
+    "path": "output/coordinate-milestones.jsonl",
+    "size": 1252,
+    "sha256": "79e32e0f5fad1c6a8a0494dfe36e6446d47b650313eae0326501859a210d036c",
+    "chunks": 1
+  }
+]

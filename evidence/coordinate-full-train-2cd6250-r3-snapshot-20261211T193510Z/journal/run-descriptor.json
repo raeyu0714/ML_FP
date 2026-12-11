@@ -1,0 +1,23 @@
+{
+  "data_cursor_ceiling": 190523,
+  "descriptor_sha256": "f23873c5a5a3abc54f30c7a8f075eaf037b57b4cf0b4173a6371d4a2a63523e4",
+  "initial_acquisition_sha256": "26ae1943e07f13b17e4cbdf014bccc54149d9741dc381d99c22529a20c3c2da1",
+  "initial_data_checkpoint_sha256": "5e883c41136b0d2e835ec1341d815a2c404ef09bfbe03b1103973a2a0f16ad81",
+  "initial_manifest_sha256": "9eaa381a00ce67331f2b267f065721d1e9f0aef675f4b619da5970584a26e1fd",
+  "metadata_inventory_sha256": "4cf8d63b7bc9d2da9eaa8aaf628116c0d8088f31c821d83167694f3d999693a9",
+  "metadata_root": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/g2l-ray-official-tiny-sampler-20261007-v1/native_data/prep_scene_info",
+  "model_cursor_origin": 90523,
+  "native_root": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-f7171b9f1d08/native",
+  "optimizer_updates_target": 100000,
+  "pool_identity_sha256": "1a5a4e471bbf7f8dc5349a044a264a7f34adce3cef3b2b9a041cf27e8653ea05",
+  "protocol_sha256": "c4ee1d821923cc9aa560f7598ea0d167c9caf4ba7acd582adae1b0f6aec7277b",
+  "recipe_sha256": "0700baad11516acb486694c75e7022db39146df0786080944dff5cecb64d2089",
+  "run_id": "hybrid-coordinate-full-2cd6250fc351",
+  "schema": "hybrid-run-descriptor-v1",
+  "source_commit": "bdcb9cc5d802877d8c626614e3d79c63aadfd58e",
+  "source_snapshot": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-f7171b9f1d08/owned-source-snapshot",
+  "supplier_input_root": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results",
+  "supplier_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798",
+  "window_updates": 32,
+  "xfeat_sha256": "0f5187fd7bedd26c7fe6acc9685444493a165a35ecc087b33c2db3627f3ea10b"
+}

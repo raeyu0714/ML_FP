@@ -1,0 +1,1516 @@
+{
+  "active_window": {
+    "completed_cells": [],
+    "identity": {
+      "batches": [
+        {
+          "augmentation_sha256": "068d56370e592bf4ecd1dcb10a7dd521fb1dd5aebfb47a7931704c89c1313e67",
+          "batch_index": 92227,
+          "pair_ids": [
+            "ff9de2a50ac6106b96daa77b25c1477e3f3168a7e1bfd7ef43f421f8c98d07a7",
+            "07f28a97d09eab0ee299946b9bfc1f588917effa83e49858b106295e4e0ed478",
+            "5129c0031916eee6ac2be2e809223e8877899bc9f65c5bb23cd669f34645ae9e",
+            "0aa0f3423a31c1286402c054f05826a87d305da85a3a24d1908754b62aa61f94",
+            "51121bf87c50fba966d516230224f04c18a9fa60ede40f441e4255afa6816439",
+            "d524b3749fbb82e8c004a33d3214697f0640c4a2ac061bba53c9632693672a33",
+            "577d6c43ad21eb77026e96ad51594419d8c2c2331eefd6e8cf5de7ae83af5017",
+            "b2d8c10aa49d776da614d072c625b4be24ef3c5b4cf8624e0631079c600ed18d"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "b4b7485755e66b96b82409f823c6b5f9f6bd8ed6eda67475b0e6ee169a599969",
+          "batch_index": 92228,
+          "pair_ids": [
+            "9511a5e2de91e6088b0cd454ffa01c923bcc02e26b4e56ee88e16323ccfdbe88",
+            "b54080b5c86c9afedf17a85bbc82ce5053091a64ffd0f353e779f282d0df888a",
+            "d338edc2fd038054bd682b85babc6f097696dff02c9e27ca45fe81d191cc4418",
+            "9c9a5569ecf6f631d926b2b2cc6b171d05894d2a0b9a36f7ab60192379ff7d61",
+            "4325dfc124f5300e06db1f5e619f9b7a423e5ea239e92179751828a359a73d6a",
+            "73d62c082d83b0a54e9660be003bc54d10bb8c1d197ce286f789c008b7172cc0",
+            "97b5a48c959fa925ffb7417b4b5da4b545cf93b3031e202b813e94c2bad96519",
+            "cf56673da0f4d95c1ee65547253d5fb624f614a9c1583723722cfcadb296b547"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "8204404ed9aadd97a5ceeb56682bb44000656ecd60e2aa4112197d82683d5f2e",
+          "batch_index": 92229,
+          "pair_ids": [
+            "e3f107f261536b06a6a773159a9f853ddeff8b3733ef28ad52a0234ca49409dd",
+            "fd5bb3eede7fe44fbf99bfd46f8d471b829f6a382124ad0204a6dc4dfedfbba9",
+            "a9da14b931977b123eba0eba110988d3b33a5e23570be721f61bc68cebdb3cbb",
+            "1e448266e390818afc0a14c56441d5b7981f0f194943e7f61e26e65949fa4044",
+            "a3f18b4bf57a0f1765d83fd5cfc5fdbf27909858b07771765b3640fc750a5991",
+            "f877a6c57214ee1027cf9974c12db05d42f4ede14aceca3aec53d0861a92c973",
+            "054fb3e12006e5f525138e0bfde56097cc516a0b5379b384ab364582bd96cb22",
+            "a14c7b99c7cbdc3c58827d574248aef6569a9f2851b7111a02e3af5711b6614f"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "e34522a3dfe6073f511b47e6f6e45362e9774fa34507fa7c9a3e9668bc3df6c2",
+          "batch_index": 92230,
+          "pair_ids": [
+            "d40c78f5c64641037cabb36b1b23b708193b4038b4f3c15be96ccfc7dbaead04",
+            "d74cc57521f01059e9e91a3c94ac911558072057d7ee392eebfb6a78eaa45b3e",
+            "353d759095ba2a198954d88703f5a1742a53fd5245821cf4db8b8af7e7c4713d",
+            "e4c0c3df197e9132573b4783ff67c31a3926d11eac658f5348af7af325dc9571",
+            "b36142f940952a36c7ad397e244c641012d6018bd3143d4c8e2b62a6411f87b5",
+            "68f60946594fb42667913b78f96f01dc012cf486fe8bca23dc89ad4ea83cbad4",
+            "3fc49ef40bb996c1f5565e5e4fc0b366c790e13ccc3e375ddaf107a24ca4aedb",
+            "91026e6967c40f9e7fa2665610af43857d450b317c9fcaf47ee72d69ffcb9993"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "2af421b24305a017ef3d09399a4e73d84a5c3958eff5dc3ce9e8d42f2807cca3",
+          "batch_index": 92231,
+          "pair_ids": [
+            "9bd3b27aad5feffe96e00f21519b81590a8b010d73571b2ad9f30eb19b08b09b",
+            "efad5b5da89852c07958a225c4be06a86d89450b2acf7745628e8d2d38b05b52",
+            "aa826991f343ab9939168253e89b837f227d05a4d19c8b7107ddd71b146ec7e7",
+            "96014eb3a25a60624ef34b028344b7698d94cddb81d535015a485d5a3cd5b70c",
+            "a06a891a5dd5626e0e608733bc0547193b3104d9af9c688baf9a84f99ccfc675",
+            "9d68493f581bb31cebc4ab15dd9608e64cfd387b1853561a31fc956e2d406aed",
+            "d18445742b15bc251b1001fce4b23c7cd6d8953dd8d836eda68fec4ad07a1413",
+            "e729a8095a93f4ec5074fb37cb6b093d1ac91da87d40c225b023863faefecb24"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "aa1679a249f3a014693c214dcf84be4f4fec8adda5a9f5d14d435f1616f53abc",
+          "batch_index": 92232,
+          "pair_ids": [
+            "af8cfa375e741ec89f431b7791088393b44d913e54350a7ffd408049eccdf827",
+            "898c317e5e1a0b737fa8baf07911c173ab665f4e12f2e27e585e7acd362e495d",
+            "5423e08b668ab54c58e7e4a6b19a6fd3f89f21ba56f4b98c4e813e666c306888",
+            "0a573d9b59bc09da5eba20d011e0fdb658b9ae2906042fd6f7bc3ac1013bee77",
+            "1d7167906377fc470b43d1e90dfbc5e7f027efd537ba697722f6dcdac91f91b1",
+            "b5ccffab612c0d2ad60357bc145aa61c6e865c7ff5bfa2f850fe35f6400b521c",
+            "c7e27b2417ddad3566bd7bf122019be7b7765c30b49368ebd9300d2c9fffa953",
+            "eb11bb471ef057a2a3b42f1ac85cc2dc94d1724e6bfb3168062937f9c403ec17"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "fb27fda4e64faf689a3c0b59c5805d4b18a46c4da7f609a0d7c83c8bc0c4c5be",
+          "batch_index": 92233,
+          "pair_ids": [
+            "4452860a864c2a0af6125e54db85ddf76f60330fe1861d1888a455efffdced3b",
+            "3ad472dd97f7805de380d9281b3bf247beb182529459ddcf415fd7f63cdec0f2",
+            "3baaea7020df7edde775a7bc81554b62312cbb55d40676bb99c57d70136c9c54",
+            "f5bc4c6165bddd3af8edefd18152399577da5ca889cbc36489b8c857dd78e728",
+            "cedccf26052157d257fc6274d0b657d43bd262e5e169af0aed44bbc581de2e66",
+            "67ab2edd5875b3a870e2b1f6adeeadec1a98e8d2f22ebd179f1ec47a083d0fa1",
+            "f88ac5eb3ad389397c13531b184b7bfbf02a9ff8a0045d1ae1d15841094de4bb",
+            "b753b7e64b3a356635cd1228753d8991a90236b9ce97dd7c88d3b920fe3f8a0e"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "34450e06dfbe8a35f9f61e095d86e20580a940ca328e9361f294e1426ed2c4d6",
+          "batch_index": 92234,
+          "pair_ids": [
+            "058872cd21414bb384bc0911d89c5adc9e371fd65a64c8730afd33a44258400f",
+            "1c84d49084b4a57eeb4459ea4c505e1c0e4ff32269c8c796ebed327620189fd2",
+            "1f3fb6a9882cb9d88552f1b3b1f44159bb52eb51e37ec46083288445145863f9",
+            "9d3409080bcd8cc9708b919855dcb40d7165342f730b0378a0d1b62e410725fb",
+            "4847db0fbcf69f316f35bcac8aa45434c667f7cb08efec9b6fbd40d9dc3ad5b6",
+            "a7a22823687e1c00fd8eeaf20ebc4710fa7ae87560bc7221ca5b6a6560881ef6",
+            "b1c776580f8ec713f1ab5a5a6ab6aac705b9a3dfd8522ceb096886f1597478c7",
+            "c5222a1903a31b4e7c74215d0d39f1dfebb6d17476451dedfa7dea650cd75126"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "e0ca4b7d30849fe7035e88aea56bee95757307267d2562e51bbce3f87b222f7d",
+          "batch_index": 92235,
+          "pair_ids": [
+            "5eaba4ad99d88523dc2f72b76e06434bc7f49f42625250d9dc1fa2d92a6175f9",
+            "23fc356dc8bf97bfd54272c874a8b317349f8f23acc6437a1836618496722ab3",
+            "f88c486e892ba4fecddbb9115c0f14eafbade6ff0544f432a87dfd493197620b",
+            "9cf2c9c793db0afb6454d8898f89b0e766e554248b03974a2ecbfba6180701c4",
+            "a87cdc15b71c6b1988fcc109b6672c2f3a72d8a4257d11f6384ef95246ea1119",
+            "17dfb270efa36ce0ff6f22dcb1c6e14acb056978a65ace0f89fa34df9b8c0913",
+            "8f1fa729ae322a41166b52d9955d61f14743d4c671862d7d985e610cc7cd3427",
+            "7b5afac8f6920b95bc21f731277602a01479c7a9ae626f7b061468770f1ebb5f"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "2ef5421f7126136d11917b272370ac49d98d9e070e4c9fa7430559a6f69c1106",
+          "batch_index": 92236,
+          "pair_ids": [
+            "98d5890a10a7a89cac5b5ced5d33ae5c506dfe159eb12e4d6aaa46741cd51c37",
+            "24213f9b5a2ea9fb569d75ce4c38fef76417b2f12fe5bf343617b41496157e9a",
+            "5176975d49a34a70b58327bd740e72f37acb0bf8b15d2921549e621855b935ee",
+            "beac56cf50881dfd46c1050117c62335c47168cc46ed30c06f74e949421db650",
+            "073aac54cb401dbe6652fd093948f0d78ffcf1dffcadb28af7561d3f41c6af10",
+            "cd702013ca2de1afcb08e72fa0a86d6c182aca96afe7e12eead8b99085a2c73b",
+            "248c943626910f9eda1713560e703d451013da4de2764737cf277d2485643ae0",
+            "4263d9b49c4982cd49145bf0508fc23c0ac4d1c4ee3c5cdd582cb335cdd1724c"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "fa3a76c2eb2463c026113e6b4d24b687b85e7728933a84ed6ed39abbd406a901",
+          "batch_index": 92237,
+          "pair_ids": [
+            "6035ba33deabb549385e363d1353532d2940c575f8ac6b9b03d238272f207b9c",
+            "5912dba40c3ad56538633aef2720cc200f4b48f94187e64cdf01c7cc3d025f02",
+            "373a5f1aebc6096a0d1d56197ea3d8ced3d3a4027fe9cc1eba01c6dd8f118a1f",
+            "7e56fda2317183f6b33a149a5c70fff0f148e63b4c6a9bb70c1d3cf60a18251a",
+            "baa36e77f3089602bf138cc96559c10b4cde4b12c9a93af79f52c78685ee041e",
+            "fcd20eb9a0892c5e98ca731abe7a979093d3bc8a358700d202312be2401bd8a0",
+            "fcc29b15688695ce9203c9641cec4508868867780c2b0fdee9a1b9deea257199",
+            "6fa4c2a2eaf39e1b8b1bb10e7f1906e05e98d3cbea9a1431a64459ebc4f48dea"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "38c89d5a73b4488016be16460a7320d06cf5af44d7e703c3e4f1c7a6ce36ce02",
+          "batch_index": 92238,
+          "pair_ids": [
+            "fa97b5442ece77601c059a9449eb96eb10ac993c8579ec909b065eeeb469c1a4",
+            "8f25efd86fcbabf5d83fd6c52e92f7112e62c4dad50b8e02a7a7e3bc74547df5",
+            "f60335c3bb5d01c2d6be8978bc031fa84dbcee9baf9e9a59c8676b85632b48f7",
+            "c71165505752cea22ce48451196a98dacb3e36722c5f214d6be0b8e4e159d29b",
+            "9eada36932f39f5f8fe4a80b4af6ceb20deae2c47d4bbb947fee8e65d9d535ca",
+            "575f40567671e6fab832ce19c7e0df0f9e19d8a96e4020bb3b17d57ec2c29c1a",
+            "cc0a0388329de845a5edae77ca395fe6c89aefba254df00d2925407b855d5c07",
+            "9c821bdc1e8d33ff53ad162153e02a82a2c92053c301f1c7b86c2b59997ff197"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "03464472b29bc6edcc6594f4b88d29d66665d3270ac7dff50cd8a45276d66e31",
+          "batch_index": 92239,
+          "pair_ids": [
+            "258255f00816c19d6e27a855fd9b11fcd3a45dad2ba02c9766ec4a0dbc1f19bd",
+            "ddb507813ec63ef217ecac086d5c5c5a51c61b0ea8216ef13ce07109cfc5e775",
+            "9b72e4ee38dc9590ccbec4c3f72ef9d65367400a949e51faaef8d5a76658dbf4",
+            "62013cda2ebd5173b861b3684be90bca9cccd420096f6091c93bc5ad73e658f1",
+            "01d1b1cab54c12353205e75ccc538856d85182480a9a546dc8a4acbc32efbf12",
+            "38cca930ffd099545980d0f094d6cf68bb45c123ddbd5ca259cb96867810da57",
+            "494d644cbe06ed3e37894e4c0f81c2d37c01b572cfbede8a10542d2e6e8a1ae5",
+            "7401182acfd8f4f0888291211334708b8e417a64223854786d10c485b63bb99e"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "b0c004436f5dc2f50a5342808b583a84544012efbcfe23463878df3bc974331e",
+          "batch_index": 92240,
+          "pair_ids": [
+            "8830095bcd5990f2a3686ad569fa04ae08b2ef96bb53efc877cea8da87c5e715",
+            "ace776d47b67a918acf12309ed100b4abc65ae9696332e9098402194d45a0fcc",
+            "835fbf9b041515cd4c142577347c5c1b6fb9beaf57e2cb81062333014250da96",
+            "31cb75eed7055ecdd648451971395d681b201f67a218460bff836ef0b58474d4",
+            "00c8e63377f7f005836547dbaab87f9378d9f3c09c4136885007b5a93d074376",
+            "4b37df4028e6a5bebd5679fa5e33c7e8b4fc05dd7fa69bbd4fa368a87491b92d",
+            "666b98f9497759681549e018802cef19581326001a9ccc1d0a52eb2da072b44e",
+            "13bd620328235706614283748500b5cbd285406ee122fd7e0a647c452ac731c6"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "2fd178234a684834857fdadbf8dbc584c3ad4440980c2c08a59a3e75b9788a1e",
+          "batch_index": 92241,
+          "pair_ids": [
+            "810e8b4fd79bd42ef2ae98070a354c114d59e4105943b188b9497b6adb80c8ac",
+            "3b8d42f4bf6cb5745744a90398cbf9348e8fb8d93e2135fb605447a9870b7019",
+            "03e6d004ad8a1c452a3afc26b61820480deceb539d88e6f5c432c67356984f44",
+            "59c16f5857532501d0bdccb50f1d36dd1b4dafa1ab5e05ae7dc95bfc46f914b1",
+            "d688d7be320477037664494f8c813183123a4fb0669f61c57243d888e168d339",
+            "25d96944edeec4f68b3de271e9feffec1d6568987cc3cbe1782f4fd18ddfc94e",
+            "c01a13eda87b2f5f6549f4143773cc0d4a100de79f6208af16913dfea284d181",
+            "fde26b55f8f0d32bac523c8670e0543ab4836eaa763cc69b8f2e548f04068d2c"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "cd744ae775c647003ec84687a1f72417cee64e6ffd042a87574e90078ff6dc36",
+          "batch_index": 92242,
+          "pair_ids": [
+            "c144b81ee1f1e2e221d772fd1423763410da8f326428bc8c8f9004829269cbe2",
+            "fa31d1303769e2873f6d58f36da00a2bbae5844053e6a9c3a37a49f23591914c",
+            "4ef6f752e194813ee32d7ecd46acb0786e57516adcca981410b410e8465a9066",
+            "c6ca0873408a0161e2cbc7d54b5eefc3ce7e38e044652284b543666ff44c6ce0",
+            "b3d9e2e7f0e38215ba6731c7c0284749d591ba4919473a7cc1f9381a7b9d0ef4",
+            "20e9280b0128016512c7c78fae31f3bb23b60f991a32acba094b90915aee70ac",
+            "8b9a0a77bdcd623b88e2b75b5d2b6dd48088ed81adced1da1209838f00b9ade9",
+            "cd485809807fe4125d14c33c286d8f0284602cec331aa2ec58c298e3bf3dc967"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "3a9c13d77184c69bab1ec7e98dc1f318a4e9b701901ac5b927b13130748768a2",
+          "batch_index": 92243,
+          "pair_ids": [
+            "a39f40eb1b578e2db8c5d11f51c206fcbe466813060618228f75091def46c54e",
+            "90001f09b544d907199601cefba6105f649e4c1ebc272c0cc0360d2ea23e3982",
+            "3083def9ee232d6ac131f80a405da41d85d3d1b2e840190df5c52d38c3bbc603",
+            "8a4d7861c1b37fac496c2a2007bb341681ff7044f7098bc5981a50d114f1487a",
+            "1bb9fb3bc4a1b3fcd93c0b885f84c505b65b0a39691c1cabc74758cca324521c",
+            "3fd9af4b641130840642b47635ef9398c7c23c2e1757a7a4a6657b22d236c543",
+            "dc72ce1534d15f44510c5b8dc35f3d4d8f0ef3f85dc23b9b416ccb7bf4b03061",
+            "8ca81108b5040540b237e54d3dd8ee9fb42e801d999adc7e6a24ddf5d650ef4e"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "1940af16abaf1131d2d66f83e3c35b0aefa400e0361cc2fa7854c0f5a9bc4ba0",
+          "batch_index": 92244,
+          "pair_ids": [
+            "efff97b2bc459214ffb4d9084d09dc8ba3e452ed625c04b7b161201adff4ad1f",
+            "0b2297e73d4834c88bc79aafbc3a766afb2c68f70c11f57dbdb0d14b383f7269",
+            "b20b94e48c1022c6fdd73ab8dae40bd1b100e96e6b134dbc8528b3fbac7978fb",
+            "173fd9c112645eee3f964b3e28005b20dd05dbb70c5e603918c68070c0973a2d",
+            "5355757549f0b23b774fc5a02940444cf100989c7796421a97b0c82297b38718",
+            "ffd0ccc5f1183f3311ce28f0dbc54253725a8a206fc408cd5c2636f584aacb50",
+            "3a47427847f3bf0211b2550988fc4647278b90d985838afebb5e51c4348d3590",
+            "4d01c9877104a78c40beb4411a92dfcc39bc06212fe489b59ecf54747e4a09bd"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "2ab80858235663792ca44decf08021b887e4275d539db21d5db3039815299fb3",
+          "batch_index": 92245,
+          "pair_ids": [
+            "fbeeb32796c9a598039a6ebe2f7ca487a16e2b73c7cb2e97c975361a94c510c7",
+            "6c114099634c3770db074467ff8f3496ba80300a45effa571bdfef1ac50f3d39",
+            "4d108592521ca6ea9a6e024480caac0fe55ffc079effa833e3bbf177808484c7",
+            "e87bfc70c9d502abe26fbb567b56c4fdcc002325e5b3aa3ad2846f91fd950446",
+            "33faee9975236c2d90256cc3ff84d2fd6028c4346fbe96e564a18eecc9d76bd3",
+            "1a9bd31dde90f85bc2d76b277f5c599663160541a715a5f22ea949cb748c08a2",
+            "6cea12e9519312ade80d51de7881b73f744830e014d1a0e84a8a47ddcb02504f",
+            "171974127bb1537f3e4deb0e25fbacb72e80144d7330a2b62442a99cc84dbe49"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "4a7addb8c701fe3ba1bcb0652dbffb9417e9761896162c9a0208a45bfd34c890",
+          "batch_index": 92246,
+          "pair_ids": [
+            "f5f9bc0977eec658052927376bf8c35f770c13a4a766386f4d8a5a23d89ba355",
+            "3c8d9047d36af522bb2f66d7c81dcaef5605a2ca44608c2e62912449c2d1f05b",
+            "9741c0813e2d56c727b6814c4c77ceef869e87fe25a5ae87ada82f82f3409012",
+            "e81328f133cdb2a3a8be5d388a0d3e1b8639ccab45ecc55108fd034d447732eb",
+            "c27c33d49238ac09d07990d7d57907c6dc49a15acc4750e613b51f8c9e735493",
+            "c095ff71cf89f56b182db1a3ab672206884d7f78bc211540b24b7396637723d8",
+            "02a91edd8b8aa42f6d41a66991057298d311bd5b2c77993892ce8ba97f5c78db",
+            "2c349f30673256d963b716b7235fc2d3356368a5cc7b0c5582bb5b3e055bb04a"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "80ddf69060d50e93c5d810621d77a527e0877cab68a1eb4d1a19e8999f97afa3",
+          "batch_index": 92247,
+          "pair_ids": [
+            "39c6d493d27eca49174fd6f56f0a5fb78f4b66edfc30b1e01209fb560636069c",
+            "1919dccee4e73276500dfbdf44d0e23ad12d3822fd564f9539eed2c72b551680",
+            "10f466b96c44dac258783d17dbdbf8fd96f1d10869485ce157649ba44085761a",
+            "d1591eaba9282bfe7091237507d39172bb0883b04470a989db024e189d64fab4",
+            "4289612a97d7b7e42e4ff053e2a6165575614b6ebd3454773989fff4c4fc45fc",
+            "92585e2d484dd47ad8b8e5cc84d43fb646bcbcdbbb6bf8b04cf9020f3eda5c48",
+            "1d9d5e9a72304bb32b4f36dcbc5e3369c83bcb51fd3e90e52331e16075912bad",
+            "a9fd0a63482a2688446ccca986736481f7fb0041c04cb52470cea731771c5573"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "3c48e7348e7a6af750bb50795b831922ab65d1cbd92717097f6372286ed58dbf",
+          "batch_index": 92248,
+          "pair_ids": [
+            "4fae0b7c900173cc3c6fdd0ba8309d4b301d34cf1891aa60422eb5387a33b943",
+            "95d1d7105141ff655f6bfc86501819ab9c6b34df563e9005e2df49bbb3fb95a5",
+            "2413651e32cea1113c6a905e390a7923070e9f917daf40671b0ef8ddefd2e882",
+            "43bf686d790491e22999ffa68a17bd436c1315e6ec14c161dbb867632d78b544",
+            "ca3bca5430c4016ac026c26d6c1fc20e9a22766877e89e15d3aa8d1a32e7ae8e",
+            "81b925fa02f1fdaf5afac15737102571ab6461d960182e249c0df8ab9db08927",
+            "0c1e73ab136ba4f4c2dd4282a497e7bcf35e560bdb7bcd433984a9227097e8b9",
+            "32d7d83c87d888a58ddd54c86087f42ea98b5cb0e6d8e3ecdb03d78213de7487"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "f3b8ac34d7f645cb77dd764fa77fdf74bdf6993b895d5e472045e139536cc9ca",
+          "batch_index": 92249,
+          "pair_ids": [
+            "3a414080dcab4e115b8e57c53d74af8f63d0c5af625cff6bf1dca989d4692c80",
+            "5898ab8740bbb63664eaaf75a5a8160cb3846ff0df6fcf9e04496f6ea0e2d07f",
+            "6092c10e15787cca3b3a5747bdd132994638ecf0a9f0a947fd036733cd111ced",
+            "b72ac1672426541d5562625d7f688f4530a64ba9d72dd96998ebc3f03e8d4f50",
+            "645286df93d0718b7848770a217c243c6c16b625e17d535060cd4be2d50ae3bb",
+            "22fc437be329887bbcb4432c6ac520cc7d23058c403248994d8c110c2d9b4b12",
+            "4b8e3b4b04f9c4bc0c41f2554ae89a1f06b05a40828f92b3fe04f787a3fc65b0",
+            "f660b067324f5880f5dfa59aed9bd0bf5a69ae52672891aa8b5ea96c147be09e"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "2bfa79668501e2f9177abc454ea074ff4fc30af4abde29ff62b0d987eac3dbcd",
+          "batch_index": 92250,
+          "pair_ids": [
+            "c33c43bf5c190206c5aa6908cb7aad91ee344a91410f8d855d81c6126b64330f",
+            "11b18da4d13e3bdddce5aac9b6d19debdf98c645be1ce5181ea82721221a1b48",
+            "950cab5de463b1c3ef3523bd73f50f67853271ff9372dedea99f754ab380e804",
+            "024811f4d922b21199ca6c3cec071724446872bf281f8289f0562c15b4032371",
+            "225097b53ede72293311f16423b797b0d2e963591737a9d1afd8c4402cc90358",
+            "ca3358b25c0b361b0d4ccecd62896d9f41316bd3af82ac305cef7e7e4dd0942a",
+            "3de9a774685467de72381e051ceeb6490b8a79508b4e8fa9e52a01d8fa5cebbb",
+            "3c65d47bfe9e8668e3a0d3438252ab202d91b86fb23807590f73038683411264"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "cbd9b674fde1b8817a97eea0bd514591274868531c86df9a914c923f4e0081fb",
+          "batch_index": 92251,
+          "pair_ids": [
+            "204b706970c130e762c3ff0ee272f56ac6cfdc37cee190a90fa54f08f7840ecf",
+            "9292f041e32e487c61b5d373bbbdae90df7a2466b37fbb807e287b742a69ef54",
+            "53a8444427a6ddaea1090c1706ed3616040ba9f753707ce794aee9b9f68dca60",
+            "95b0f43a0a3b8acd5ae2ff1cb3603203d3a623d65f38d67176842fd9f9f21b37",
+            "2404765abc033e65d374a1c87d76a6aba53c6e253372031d47fa7f8d5a4ff104",
+            "bdf0d2d1a1ae51b143ae25169bc8ff922d7c91c9a3ba3f4be17d2cc047be5424",
+            "8535c86568e23498285e4426cfc4b1389f9df558a9c8026f1c7fda7a5e8385a7",
+            "165784a7d4fdead34cdba15542b8e6132ef29970f32c518c83620270091705ef"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "d9bef3708c8d2cd4797df95b4f9a9ee4d1ddb6079e1d95d906dc04d5fa50bd32",
+          "batch_index": 92252,
+          "pair_ids": [
+            "ac668e70ee5ca12ea446a8b4c8270ee1c17ba5b50c2c6587cf1164e96f8350d0",
+            "e1e1473b39b7d52fde4e2cb558362428d1cb4f7a109d30e968671003868005cd",
+            "78bb313f6ace7feff8f86df884a77f5332c9d5e279da4baffa149babdda069f1",
+            "1a38c76fcb37a63fca75e09ed3e014ac94127e3fa2b435659259c655cba9506a",
+            "90f2fbed07ce19068dece4b541ee05ab04945c35746d77e84b0da411f4427e1e",
+            "c9db0dafcf3d5df06225d69358c9f77d0d32c970a280e13fdf8645c0f5ed50be",
+            "473f343ebe2e053e2de5ee456abc17f64e6b2772ffe9027175354b3d4d0e1279",
+            "3b8d16a516c657ce76a3c6c88baf6df0dd072d63b96406c634a6ab623f8ab07c"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "c7caf3b7395632ae27bcd9a5da7a03b0eda33ce4cdb29cf7f752454036c2174f",
+          "batch_index": 92253,
+          "pair_ids": [
+            "73df96998b27b7a10435a0c73d62140c7406f4019913ba0baa8c9c9cdcfbfeee",
+            "4cf0fc8f5b78718fe6a466731aedbc0621c886ad64648ffb058a8fda2c338a10",
+            "9ec239085ff542433115fe2f1fd90faaf4e5fe27ce7704fbb0ce32d646e42669",
+            "85d51b4f43851c5cc132c1453881945a5d974deeea7a9eed38fa530a704a3ada",
+            "6b27a633c30c801d9d3e4bb6a0de92f64dadec0f23ffe513e74eb526c1f82ee2",
+            "093a7bcfdc95dd3332b505688286a293ae012cba5c9a4fdbddb1a822756d526b",
+            "b41292783959f8a230209e99bfdbc2faa8e09b8e5ec54e9bf730f6b647128a3c",
+            "f7f2e32f68eebe4e34edabeca8a702808b165ab3e35e3dc93496ce1783128888"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "b821bf884a80f432c5673b265034068aaf957c207bd87e4d65a0e5694979e4dc",
+          "batch_index": 92254,
+          "pair_ids": [
+            "3b7fdb11b6d2b434ae2c822a101e61f91fbcb5b65aa627231f456d3732939ee9",
+            "17ec5c52c58e9c6cf4abe3f9a10f2703f4b3ffd515b39dc8b902980903edc1f3",
+            "41825f2d3fbc779ed3808606290e127d2ae7d86c2196f94a7e5b43c484d24e79",
+            "018b5e86f8d4f23517ee9fa52d433913ed2240a75aeaca08b790c30cbc1fde3c",
+            "0a7d8e38e2f62b540ef7e874fd6893bbc65790b0eba5484f389225e798a2099d",
+            "8cda8e393c85e84c5c91503a13103d88dc375cdbe4b4c9f99d439abb192fe336",
+            "f209d12b32b52eaec7c7c4cbc14dda61f53c85d50e7e9ee1f36bd8064e71b4b6",
+            "7c8952aec70a911358e3243b0d6b075daffb628e0d07a39b5400a2dd9fed36d8"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "250f9797ac9ee6a8ed075d98016a4b06876aa093ceaeddd90dfec75e8706ffae",
+          "batch_index": 92255,
+          "pair_ids": [
+            "e21238d77aad852892731787ac02ed92fa3c689889024d7f39cf3b15691588c6",
+            "9087b70f8496b535c2c0421e83503642f0afc9cdb7bffd730e8cff3481b81b98",
+            "06b815a7a8e0883419af6f3acf25b1ee722a42825bb0efa6eb868abbd2acdd4b",
+            "525d9bb118623d8826e91a37f5b5bc4332f9b824e5f144143d7b9a56edc8dfea",
+            "8bd4eb05c11138dc3ed7e8b268bfa97350988c716d611f425033bea5558184d0",
+            "51e3e39d873ef5076f6fafcddb1eab0a7f7ccb4a25378ad92b4fa2aca0559322",
+            "b0b310a1ec43e9889d774b8001efb912d53c9a7e959c581518a3351efdca011c",
+            "704add70bb6dd58549d01106fcea63f7aef365317725e40933627e23476586e6"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "f3c19467b54e7e5cbd23ec11585c61eb68fe6fe39fbf55a6d88c80c50de827f1",
+          "batch_index": 92256,
+          "pair_ids": [
+            "f0299a807b4078ce29dc83c062121ba806f858521f1721d9fc1c018fd7b3f64c",
+            "bc79b512a6df383deeec0034c424b65c682acded09474c2b7f8807160478f4a4",
+            "bbdc402d785be58cdc51dbf50fc4cce75b461678ce4f0129b33126656c4ca55a",
+            "c266f136c172929e3fccab3c489c72a4f8ea229a0d2b042ae9cd37fcb8cc58d4",
+            "7730acd25a5cc8fe92fb6b394c14a8bb46a5759b8ff855fce668989d8ade3db7",
+            "cddd11d717c5b0120dfb1eb5df75f249b99f70b5a7c38f0c649e0dcea6695d9c",
+            "00917d9472404e83acf15720186d22eb1053387c24116e2c7bd38958c3285c79",
+            "70fe81368a4f8da3446012c8f6f866848a30747727762417cb2bf4b88cb05d3d"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "dec062f6338cf70fc00743b59d11307f31c7c5ae33d83c4b55bb04748fbb005e",
+          "batch_index": 92257,
+          "pair_ids": [
+            "317cfb660b9ef48340ff4a26cbed24e1f4bab772eca0fbac159ee102f478acfe",
+            "22a781dc1e70b11875c8ab155866a802255a62dff9378b66643aeaf74767d4ac",
+            "1b97899e009e602563e6f438c2dd06d9f63df95a626a7c5603c71003f39ced32",
+            "f1d73c728d211bd241d9433895aaf6172ba51662d9037cd0cdc90a0cfc97d709",
+            "4ecb5787ada97989b556289b3a29da38a43d2ccda5160394dfe31dddd2c1562c",
+            "5bef457a9f1e5bd6345eb2f3bbc564ff00adc9e1f29d0e7126bbe8ac4e41d798",
+            "430ae5de8a2fa1ea170352cf7dd5317cb2f45e1e2049a0bc68f4eb855759405f",
+            "9ca7d3352cd0b8c7d0b929b567c47c433c85afdd18c0c0dfd2cb1c3a362fb895"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        },
+        {
+          "augmentation_sha256": "b556641b942b097b74892a809b45921be33bbd7898c99b2f8392de9db3c18ee0",
+          "batch_index": 92258,
+          "pair_ids": [
+            "e7cb59155fcb4e8719a95f55fe5c5222fecf8d802f5c863826823d97d288f40e",
+            "46060a38ad9ef68c7dc09bad63fd0d0a5212a768767d8727c775281eaa0b2e2a",
+            "71db513c109087c5bdb8b4f8265014fbc97d17d0ad5362456c4508f34b1ff538",
+            "8e66f4bb82f0a776eca5cbdc976cdf39109474eca50c8cabbbacbed4084b6871",
+            "6901c9bc851e80400c50fd50bfcd4717a14aeb430909bdf8fc114794671bae9d",
+            "38cfa1e76fe157bf9547392fc4170159e6fb72c0c18e40a7cb9144ff52af4e1f",
+            "e4433edd401ccd32028ed8166d55e56f04d154e6cd5665c83814b4133bd07931",
+            "0341cc82ce725ecf1b78f7f3cdb465a5deeedc11676d34e0aeedbda1f1249cd3"
+          ],
+          "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+        }
+      ],
+      "start_batch_index": 92227,
+      "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+    },
+    "identity_sha256": "a7d67c2e8cb658a86f4ac07cc37ac9bb26ddb7c464cbfefab0884772c1bb0f5d",
+    "input_identities": {
+      "92227": {
+        "augmentation_sha256": "068d56370e592bf4ecd1dcb10a7dd521fb1dd5aebfb47a7931704c89c1313e67",
+        "batch_index": 92227,
+        "input_sha256": "12789f3f086f82c5a68deadbf63c89b84883869ff083c43a0b1a014cdde51593",
+        "pair_ids": [
+          "ff9de2a50ac6106b96daa77b25c1477e3f3168a7e1bfd7ef43f421f8c98d07a7",
+          "07f28a97d09eab0ee299946b9bfc1f588917effa83e49858b106295e4e0ed478",
+          "5129c0031916eee6ac2be2e809223e8877899bc9f65c5bb23cd669f34645ae9e",
+          "0aa0f3423a31c1286402c054f05826a87d305da85a3a24d1908754b62aa61f94",
+          "51121bf87c50fba966d516230224f04c18a9fa60ede40f441e4255afa6816439",
+          "d524b3749fbb82e8c004a33d3214697f0640c4a2ac061bba53c9632693672a33",
+          "577d6c43ad21eb77026e96ad51594419d8c2c2331eefd6e8cf5de7ae83af5017",
+          "b2d8c10aa49d776da614d072c625b4be24ef3c5b4cf8624e0631079c600ed18d"
+        ],
+        "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+      },
+      "92228": {
+        "augmentation_sha256": "b4b7485755e66b96b82409f823c6b5f9f6bd8ed6eda67475b0e6ee169a599969",
+        "batch_index": 92228,
+        "input_sha256": "713e635b98a16435ffff05f9e69b21840ff65957f9e113a73c377047e6b62273",
+        "pair_ids": [
+          "9511a5e2de91e6088b0cd454ffa01c923bcc02e26b4e56ee88e16323ccfdbe88",
+          "b54080b5c86c9afedf17a85bbc82ce5053091a64ffd0f353e779f282d0df888a",
+          "d338edc2fd038054bd682b85babc6f097696dff02c9e27ca45fe81d191cc4418",
+          "9c9a5569ecf6f631d926b2b2cc6b171d05894d2a0b9a36f7ab60192379ff7d61",
+          "4325dfc124f5300e06db1f5e619f9b7a423e5ea239e92179751828a359a73d6a",
+          "73d62c082d83b0a54e9660be003bc54d10bb8c1d197ce286f789c008b7172cc0",
+          "97b5a48c959fa925ffb7417b4b5da4b545cf93b3031e202b813e94c2bad96519",
+          "cf56673da0f4d95c1ee65547253d5fb624f614a9c1583723722cfcadb296b547"
+        ],
+        "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+      },
+      "92229": {
+        "augmentation_sha256": "8204404ed9aadd97a5ceeb56682bb44000656ecd60e2aa4112197d82683d5f2e",
+        "batch_index": 92229,
+        "input_sha256": "5a9d88034475628a7460ca441ac30c59c380bad14bf1aef3c3e2dcdf7bf6ba8d",
+        "pair_ids": [
+          "e3f107f261536b06a6a773159a9f853ddeff8b3733ef28ad52a0234ca49409dd",
+          "fd5bb3eede7fe44fbf99bfd46f8d471b829f6a382124ad0204a6dc4dfedfbba9",
+          "a9da14b931977b123eba0eba110988d3b33a5e23570be721f61bc68cebdb3cbb",
+          "1e448266e390818afc0a14c56441d5b7981f0f194943e7f61e26e65949fa4044",
+          "a3f18b4bf57a0f1765d83fd5cfc5fdbf27909858b07771765b3640fc750a5991",
+          "f877a6c57214ee1027cf9974c12db05d42f4ede14aceca3aec53d0861a92c973",
+          "054fb3e12006e5f525138e0bfde56097cc516a0b5379b384ab364582bd96cb22",
+          "a14c7b99c7cbdc3c58827d574248aef6569a9f2851b7111a02e3af5711b6614f"
+        ],
+        "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+      },
+      "92230": {
+        "augmentation_sha256": "e34522a3dfe6073f511b47e6f6e45362e9774fa34507fa7c9a3e9668bc3df6c2",
+        "batch_index": 92230,
+        "input_sha256": "9979fc3cb178679c09d3ed617e5307a6f7817816277ea1ec5b38fb30ba07a07d",
+        "pair_ids": [
+          "d40c78f5c64641037cabb36b1b23b708193b4038b4f3c15be96ccfc7dbaead04",
+          "d74cc57521f01059e9e91a3c94ac911558072057d7ee392eebfb6a78eaa45b3e",
+          "353d759095ba2a198954d88703f5a1742a53fd5245821cf4db8b8af7e7c4713d",
+          "e4c0c3df197e9132573b4783ff67c31a3926d11eac658f5348af7af325dc9571",
+          "b36142f940952a36c7ad397e244c641012d6018bd3143d4c8e2b62a6411f87b5",
+          "68f60946594fb42667913b78f96f01dc012cf486fe8bca23dc89ad4ea83cbad4",
+          "3fc49ef40bb996c1f5565e5e4fc0b366c790e13ccc3e375ddaf107a24ca4aedb",
+          "91026e6967c40f9e7fa2665610af43857d450b317c9fcaf47ee72d69ffcb9993"
+        ],
+        "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+      },
+      "92231": {
+        "augmentation_sha256": "2af421b24305a017ef3d09399a4e73d84a5c3958eff5dc3ce9e8d42f2807cca3",
+        "batch_index": 92231,
+        "input_sha256": "2d53c343ae4dab736925f982c0ec55e983fc7403e15a7bcf2c231c4362673806",
+        "pair_ids": [
+          "9bd3b27aad5feffe96e00f21519b81590a8b010d73571b2ad9f30eb19b08b09b",
+          "efad5b5da89852c07958a225c4be06a86d89450b2acf7745628e8d2d38b05b52",
+          "aa826991f343ab9939168253e89b837f227d05a4d19c8b7107ddd71b146ec7e7",
+          "96014eb3a25a60624ef34b028344b7698d94cddb81d535015a485d5a3cd5b70c",
+          "a06a891a5dd5626e0e608733bc0547193b3104d9af9c688baf9a84f99ccfc675",
+          "9d68493f581bb31cebc4ab15dd9608e64cfd387b1853561a31fc956e2d406aed",
+          "d18445742b15bc251b1001fce4b23c7cd6d8953dd8d836eda68fec4ad07a1413",
+          "e729a8095a93f4ec5074fb37cb6b093d1ac91da87d40c225b023863faefecb24"
+        ],
+        "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+      },
+      "92232": {
+        "augmentation_sha256": "aa1679a249f3a014693c214dcf84be4f4fec8adda5a9f5d14d435f1616f53abc",
+        "batch_index": 92232,
+        "input_sha256": "6b03e026345b641d500e3638a990190e2384a07d5f78feb8b0868b8cd9696db3",
+        "pair_ids": [
+          "af8cfa375e741ec89f431b7791088393b44d913e54350a7ffd408049eccdf827",
+          "898c317e5e1a0b737fa8baf07911c173ab665f4e12f2e27e585e7acd362e495d",
+          "5423e08b668ab54c58e7e4a6b19a6fd3f89f21ba56f4b98c4e813e666c306888",
+          "0a573d9b59bc09da5eba20d011e0fdb658b9ae2906042fd6f7bc3ac1013bee77",
+          "1d7167906377fc470b43d1e90dfbc5e7f027efd537ba697722f6dcdac91f91b1",
+          "b5ccffab612c0d2ad60357bc145aa61c6e865c7ff5bfa2f850fe35f6400b521c",
+          "c7e27b2417ddad3566bd7bf122019be7b7765c30b49368ebd9300d2c9fffa953",
+          "eb11bb471ef057a2a3b42f1ac85cc2dc94d1724e6bfb3168062937f9c403ec17"
+        ],
+        "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+      },
+      "92233": {
+        "augmentation_sha256": "fb27fda4e64faf689a3c0b59c5805d4b18a46c4da7f609a0d7c83c8bc0c4c5be",
+        "batch_index": 92233,
+        "input_sha256": "565c45e941e222f263d526aece319d32d5ab204d460ae30aa3e10ce119980985",
+        "pair_ids": [
+          "4452860a864c2a0af6125e54db85ddf76f60330fe1861d1888a455efffdced3b",
+          "3ad472dd97f7805de380d9281b3bf247beb182529459ddcf415fd7f63cdec0f2",
+          "3baaea7020df7edde775a7bc81554b62312cbb55d40676bb99c57d70136c9c54",
+          "f5bc4c6165bddd3af8edefd18152399577da5ca889cbc36489b8c857dd78e728",
+          "cedccf26052157d257fc6274d0b657d43bd262e5e169af0aed44bbc581de2e66",
+          "67ab2edd5875b3a870e2b1f6adeeadec1a98e8d2f22ebd179f1ec47a083d0fa1",
+          "f88ac5eb3ad389397c13531b184b7bfbf02a9ff8a0045d1ae1d15841094de4bb",
+          "b753b7e64b3a356635cd1228753d8991a90236b9ce97dd7c88d3b920fe3f8a0e"
+        ],
+        "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+      },
+      "92234": {
+        "augmentation_sha256": "34450e06dfbe8a35f9f61e095d86e20580a940ca328e9361f294e1426ed2c4d6",
+        "batch_index": 92234,
+        "input_sha256": "6475b922dea75110c7b22b36947e49344e6af2a9e93daee1f5dfa287da311c7f",
+        "pair_ids": [
+          "058872cd21414bb384bc0911d89c5adc9e371fd65a64c8730afd33a44258400f",
+          "1c84d49084b4a57eeb4459ea4c505e1c0e4ff32269c8c796ebed327620189fd2",
+          "1f3fb6a9882cb9d88552f1b3b1f44159bb52eb51e37ec46083288445145863f9",
+          "9d3409080bcd8cc9708b919855dcb40d7165342f730b0378a0d1b62e410725fb",
+          "4847db0fbcf69f316f35bcac8aa45434c667f7cb08efec9b6fbd40d9dc3ad5b6",
+          "a7a22823687e1c00fd8eeaf20ebc4710fa7ae87560bc7221ca5b6a6560881ef6",
+          "b1c776580f8ec713f1ab5a5a6ab6aac705b9a3dfd8522ceb096886f1597478c7",
+          "c5222a1903a31b4e7c74215d0d39f1dfebb6d17476451dedfa7dea650cd75126"
+        ],
+        "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+      },
+      "92235": {
+        "augmentation_sha256": "e0ca4b7d30849fe7035e88aea56bee95757307267d2562e51bbce3f87b222f7d",
+        "batch_index": 92235,
+        "input_sha256": "e05eb741b6999b4e8ffe0e7991cfd9f6477f30f22670fccd276dd836a70fd849",
+        "pair_ids": [
+          "5eaba4ad99d88523dc2f72b76e06434bc7f49f42625250d9dc1fa2d92a6175f9",
+          "23fc356dc8bf97bfd54272c874a8b317349f8f23acc6437a1836618496722ab3",
+          "f88c486e892ba4fecddbb9115c0f14eafbade6ff0544f432a87dfd493197620b",
+          "9cf2c9c793db0afb6454d8898f89b0e766e554248b03974a2ecbfba6180701c4",
+          "a87cdc15b71c6b1988fcc109b6672c2f3a72d8a4257d11f6384ef95246ea1119",
+          "17dfb270efa36ce0ff6f22dcb1c6e14acb056978a65ace0f89fa34df9b8c0913",
+          "8f1fa729ae322a41166b52d9955d61f14743d4c671862d7d985e610cc7cd3427",
+          "7b5afac8f6920b95bc21f731277602a01479c7a9ae626f7b061468770f1ebb5f"
+        ],
+        "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+      },
+      "92236": {
+        "augmentation_sha256": "2ef5421f7126136d11917b272370ac49d98d9e070e4c9fa7430559a6f69c1106",
+        "batch_index": 92236,
+        "input_sha256": "39f9aea8309f403dc8300e3ea397e7cd513d1cdf5f6903c545767fb6b7b644d7",
+        "pair_ids": [
+          "98d5890a10a7a89cac5b5ced5d33ae5c506dfe159eb12e4d6aaa46741cd51c37",
+          "24213f9b5a2ea9fb569d75ce4c38fef76417b2f12fe5bf343617b41496157e9a",
+          "5176975d49a34a70b58327bd740e72f37acb0bf8b15d2921549e621855b935ee",
+          "beac56cf50881dfd46c1050117c62335c47168cc46ed30c06f74e949421db650",
+          "073aac54cb401dbe6652fd093948f0d78ffcf1dffcadb28af7561d3f41c6af10",
+          "cd702013ca2de1afcb08e72fa0a86d6c182aca96afe7e12eead8b99085a2c73b",
+          "248c943626910f9eda1713560e703d451013da4de2764737cf277d2485643ae0",
+          "4263d9b49c4982cd49145bf0508fc23c0ac4d1c4ee3c5cdd582cb335cdd1724c"
+        ],
+        "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+      },
+      "92237": {
+        "augmentation_sha256": "fa3a76c2eb2463c026113e6b4d24b687b85e7728933a84ed6ed39abbd406a901",
+        "batch_index": 92237,
+        "input_sha256": "c3f99832afa84e60b23b06c5d5dc9ce5e2e98008f7587453d12d4a8e7d995b0c",
+        "pair_ids": [
+          "6035ba33deabb549385e363d1353532d2940c575f8ac6b9b03d238272f207b9c",
+          "5912dba40c3ad56538633aef2720cc200f4b48f94187e64cdf01c7cc3d025f02",
+          "373a5f1aebc6096a0d1d56197ea3d8ced3d3a4027fe9cc1eba01c6dd8f118a1f",
+          "7e56fda2317183f6b33a149a5c70fff0f148e63b4c6a9bb70c1d3cf60a18251a",
+          "baa36e77f3089602bf138cc96559c10b4cde4b12c9a93af79f52c78685ee041e",
+          "fcd20eb9a0892c5e98ca731abe7a979093d3bc8a358700d202312be2401bd8a0",
+          "fcc29b15688695ce9203c9641cec4508868867780c2b0fdee9a1b9deea257199",
+          "6fa4c2a2eaf39e1b8b1bb10e7f1906e05e98d3cbea9a1431a64459ebc4f48dea"
+        ],
+        "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+      },
+      "92238": {
+        "augmentation_sha256": "38c89d5a73b4488016be16460a7320d06cf5af44d7e703c3e4f1c7a6ce36ce02",
+        "batch_index": 92238,
+        "input_sha256": "37986b63d3449b25ddd48ddb76baa5d79f9e45f2ae77e7cb51a88f1d3d8ce4c3",
+        "pair_ids": [
+          "fa97b5442ece77601c059a9449eb96eb10ac993c8579ec909b065eeeb469c1a4",
+          "8f25efd86fcbabf5d83fd6c52e92f7112e62c4dad50b8e02a7a7e3bc74547df5",
+          "f60335c3bb5d01c2d6be8978bc031fa84dbcee9baf9e9a59c8676b85632b48f7",
+          "c71165505752cea22ce48451196a98dacb3e36722c5f214d6be0b8e4e159d29b",
+          "9eada36932f39f5f8fe4a80b4af6ceb20deae2c47d4bbb947fee8e65d9d535ca",
+          "575f40567671e6fab832ce19c7e0df0f9e19d8a96e4020bb3b17d57ec2c29c1a",
+          "cc0a0388329de845a5edae77ca395fe6c89aefba254df00d2925407b855d5c07",
+          "9c821bdc1e8d33ff53ad162153e02a82a2c92053c301f1c7b86c2b59997ff197"
+        ],
+        "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+      },
+      "92239": {
+        "augmentation_sha256": "03464472b29bc6edcc6594f4b88d29d66665d3270ac7dff50cd8a45276d66e31",
+        "batch_index": 92239,
+        "input_sha256": "7cced3c5700357c39478da81b458c561c4dc185e01c6d49931244b09069520d8",
+        "pair_ids": [
+          "258255f00816c19d6e27a855fd9b11fcd3a45dad2ba02c9766ec4a0dbc1f19bd",
+          "ddb507813ec63ef217ecac086d5c5c5a51c61b0ea8216ef13ce07109cfc5e775",
+          "9b72e4ee38dc9590ccbec4c3f72ef9d65367400a949e51faaef8d5a76658dbf4",
+          "62013cda2ebd5173b861b3684be90bca9cccd420096f6091c93bc5ad73e658f1",
+          "01d1b1cab54c12353205e75ccc538856d85182480a9a546dc8a4acbc32efbf12",
+          "38cca930ffd099545980d0f094d6cf68bb45c123ddbd5ca259cb96867810da57",
+          "494d644cbe06ed3e37894e4c0f81c2d37c01b572cfbede8a10542d2e6e8a1ae5",
+          "7401182acfd8f4f0888291211334708b8e417a64223854786d10c485b63bb99e"
+        ],
+        "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+      },
+      "92240": {
+        "augmentation_sha256": "b0c004436f5dc2f50a5342808b583a84544012efbcfe23463878df3bc974331e",
+        "batch_index": 92240,
+        "input_sha256": "7a0fc1f4e186c20b23eb143db338e195d0ac825d65fccf4bf566938ec0d52640",
+        "pair_ids": [
+          "8830095bcd5990f2a3686ad569fa04ae08b2ef96bb53efc877cea8da87c5e715",
+          "ace776d47b67a918acf12309ed100b4abc65ae9696332e9098402194d45a0fcc",
+          "835fbf9b041515cd4c142577347c5c1b6fb9beaf57e2cb81062333014250da96",
+          "31cb75eed7055ecdd648451971395d681b201f67a218460bff836ef0b58474d4",
+          "00c8e63377f7f005836547dbaab87f9378d9f3c09c4136885007b5a93d074376",
+          "4b37df4028e6a5bebd5679fa5e33c7e8b4fc05dd7fa69bbd4fa368a87491b92d",
+          "666b98f9497759681549e018802cef19581326001a9ccc1d0a52eb2da072b44e",
+          "13bd620328235706614283748500b5cbd285406ee122fd7e0a647c452ac731c6"
+        ],
+        "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+      },
+      "92241": {
+        "augmentation_sha256": "2fd178234a684834857fdadbf8dbc584c3ad4440980c2c08a59a3e75b9788a1e",
+        "batch_index": 92241,
+        "input_sha256": "1ebbc8e41977db6a6d4d8e0eca9c2c9cf56f9d6b081acb63c10ac0409e96b019",
+        "pair_ids": [
+          "810e8b4fd79bd42ef2ae98070a354c114d59e4105943b188b9497b6adb80c8ac",
+          "3b8d42f4bf6cb5745744a90398cbf9348e8fb8d93e2135fb605447a9870b7019",
+          "03e6d004ad8a1c452a3afc26b61820480deceb539d88e6f5c432c67356984f44",
+          "59c16f5857532501d0bdccb50f1d36dd1b4dafa1ab5e05ae7dc95bfc46f914b1",
+          "d688d7be320477037664494f8c813183123a4fb0669f61c57243d888e168d339",
+          "25d96944edeec4f68b3de271e9feffec1d6568987cc3cbe1782f4fd18ddfc94e",
+          "c01a13eda87b2f5f6549f4143773cc0d4a100de79f6208af16913dfea284d181",
+          "fde26b55f8f0d32bac523c8670e0543ab4836eaa763cc69b8f2e548f04068d2c"
+        ],
+        "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+      },
+      "92242": {
+        "augmentation_sha256": "cd744ae775c647003ec84687a1f72417cee64e6ffd042a87574e90078ff6dc36",
+        "batch_index": 92242,
+        "input_sha256": "0fde2a83a007ce3093d2778c283d2a332df72de5b4366f48525eacc27a05213d",
+        "pair_ids": [
+          "c144b81ee1f1e2e221d772fd1423763410da8f326428bc8c8f9004829269cbe2",
+          "fa31d1303769e2873f6d58f36da00a2bbae5844053e6a9c3a37a49f23591914c",
+          "4ef6f752e194813ee32d7ecd46acb0786e57516adcca981410b410e8465a9066",
+          "c6ca0873408a0161e2cbc7d54b5eefc3ce7e38e044652284b543666ff44c6ce0",
+          "b3d9e2e7f0e38215ba6731c7c0284749d591ba4919473a7cc1f9381a7b9d0ef4",
+          "20e9280b0128016512c7c78fae31f3bb23b60f991a32acba094b90915aee70ac",
+          "8b9a0a77bdcd623b88e2b75b5d2b6dd48088ed81adced1da1209838f00b9ade9",
+          "cd485809807fe4125d14c33c286d8f0284602cec331aa2ec58c298e3bf3dc967"
+        ],
+        "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+      },
+      "92243": {
+        "augmentation_sha256": "3a9c13d77184c69bab1ec7e98dc1f318a4e9b701901ac5b927b13130748768a2",
+        "batch_index": 92243,
+        "input_sha256": "ab1f2ea012f2b4cb56c91d04e2a44581e9204518c8ef4317b50c0258136a3562",
+        "pair_ids": [
+          "a39f40eb1b578e2db8c5d11f51c206fcbe466813060618228f75091def46c54e",
+          "90001f09b544d907199601cefba6105f649e4c1ebc272c0cc0360d2ea23e3982",
+          "3083def9ee232d6ac131f80a405da41d85d3d1b2e840190df5c52d38c3bbc603",
+          "8a4d7861c1b37fac496c2a2007bb341681ff7044f7098bc5981a50d114f1487a",
+          "1bb9fb3bc4a1b3fcd93c0b885f84c505b65b0a39691c1cabc74758cca324521c",
+          "3fd9af4b641130840642b47635ef9398c7c23c2e1757a7a4a6657b22d236c543",
+          "dc72ce1534d15f44510c5b8dc35f3d4d8f0ef3f85dc23b9b416ccb7bf4b03061",
+          "8ca81108b5040540b237e54d3dd8ee9fb42e801d999adc7e6a24ddf5d650ef4e"
+        ],
+        "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+      },
+      "92244": {
+        "augmentation_sha256": "1940af16abaf1131d2d66f83e3c35b0aefa400e0361cc2fa7854c0f5a9bc4ba0",
+        "batch_index": 92244,
+        "input_sha256": "e030e20cb3de58ddab06ba1322dd3cd33206cd8358da2ffa4fc25180b1c7e03e",
+        "pair_ids": [
+          "efff97b2bc459214ffb4d9084d09dc8ba3e452ed625c04b7b161201adff4ad1f",
+          "0b2297e73d4834c88bc79aafbc3a766afb2c68f70c11f57dbdb0d14b383f7269",
+          "b20b94e48c1022c6fdd73ab8dae40bd1b100e96e6b134dbc8528b3fbac7978fb",
+          "173fd9c112645eee3f964b3e28005b20dd05dbb70c5e603918c68070c0973a2d",
+          "5355757549f0b23b774fc5a02940444cf100989c7796421a97b0c82297b38718",
+          "ffd0ccc5f1183f3311ce28f0dbc54253725a8a206fc408cd5c2636f584aacb50",
+          "3a47427847f3bf0211b2550988fc4647278b90d985838afebb5e51c4348d3590",
+          "4d01c9877104a78c40beb4411a92dfcc39bc06212fe489b59ecf54747e4a09bd"
+        ],
+        "window_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136"
+      }
+    },
+    "supply": {
+      "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092227/acquisition.json",
+      "acquisition_sha256": "724ec233ae022461430e27c0a60ae4c39328deb2f16024a5b77454fc19a76421",
+      "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092227/sample_manifest.json",
+      "manifest_sha256": "946f293cf695a77595d8616e9e65ed9c42a1cc018196776b7f65a152658a2136",
+      "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092227/native_data",
+      "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092227"
+    }
+  },
+  "cell_contract_sha256": "99005299b5f3b5ca055392d7ed9557eafdcc5fa033f0409b6a684b8876712be6",
+  "cells": {
+    "casp_context": {
+      "checkpoint": {
+        "bytes": 38150641,
+        "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-coordinate-full-2cd6250fc351/journal/models/casp_context-92227-1797017971821998850.pt",
+        "sha256": "b0cd0ee1b5c9f40c87060baf89aadfba08f26d2bdf9e8dea09201c39e8d81a85"
+      },
+      "pair_exposures": 13632,
+      "trainable": true,
+      "updates": 1704
+    },
+    "edm_context": {
+      "checkpoint": {
+        "bytes": 38661969,
+        "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-coordinate-full-2cd6250fc351/journal/models/edm_context-92227-1797017972066430749.pt",
+        "sha256": "91b4033135033707a1a527ac64010fb29828a25ccdb26023e4b61da799d9d58c"
+      },
+      "pair_exposures": 13632,
+      "trainable": true,
+      "updates": 1704
+    },
+    "eloftr_context": {
+      "checkpoint": {
+        "bytes": 38790673,
+        "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-coordinate-full-2cd6250fc351/journal/models/eloftr_context-92227-1797017972360050437.pt",
+        "sha256": "95ce52edaf8201455667b4fc296a0977c3bb266ed4295fa13cbad92923e32562"
+      },
+      "pair_exposures": 13632,
+      "trainable": true,
+      "updates": 1704
+    },
+    "hybrid_native": {
+      "checkpoint": {
+        "bytes": 38150641,
+        "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-coordinate-full-2cd6250fc351/journal/models/hybrid_native-92227-1797017972620319607.pt",
+        "sha256": "8e70a992847386b86b2b6b223d8bc4f59a91af1ba0a8382bf5f0547e151f0010"
+      },
+      "pair_exposures": 13632,
+      "trainable": true,
+      "updates": 1704
+    }
+  },
+  "committed_supplies": [
+    {
+      "end_batch_index": 90531,
+      "start_batch_index": 90523,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/g2l-ray-cv-23h-input-selected-20261019-v58/supply/window-090523/acquisition.json",
+        "acquisition_sha256": "26ae1943e07f13b17e4cbdf014bccc54149d9741dc381d99c22529a20c3c2da1",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/g2l-ray-cv-23h-input-selected-20261019-v58/supply/window-090523/sample_manifest.json",
+        "manifest_sha256": "9eaa381a00ce67331f2b267f065721d1e9f0aef675f4b619da5970584a26e1fd",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/g2l-ray-cv-23h-input-selected-20261019-v58/supply/window-090523/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/g2l-ray-cv-23h-input-selected-20261019-v58/supply/window-090523"
+      }
+    },
+    {
+      "end_batch_index": 90563,
+      "start_batch_index": 90531,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090531/acquisition.json",
+        "acquisition_sha256": "a538af6f42f1c2b8377b2016221d9a113dc0d21217b23eeefe1cf75897642803",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090531/sample_manifest.json",
+        "manifest_sha256": "4022c06d71e8975da8b2cdfc842f21ba390d1b3c1e4c26c9d2653a0623b04416",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090531/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090531"
+      }
+    },
+    {
+      "end_batch_index": 90595,
+      "start_batch_index": 90563,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090563/acquisition.json",
+        "acquisition_sha256": "2cd84a0d367d2964eb79b06f26ab7b31440e1db5e9844a64759c4c4a6145298a",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090563/sample_manifest.json",
+        "manifest_sha256": "207a7d00ec191309cd11333ac05d9da3aff5de79e53914a37fe630713531a09d",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090563/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090563"
+      }
+    },
+    {
+      "end_batch_index": 90627,
+      "start_batch_index": 90595,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090595/acquisition.json",
+        "acquisition_sha256": "84b41ee1ba9c181ff838b140aba8ef0f7e8ad0fbbc0aa17dd08f9316c82ea769",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090595/sample_manifest.json",
+        "manifest_sha256": "471d264c2221e7efe1ec7ccd84b6b09e230d849ffd994940a35a96e4f6488342",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090595/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090595"
+      }
+    },
+    {
+      "end_batch_index": 90659,
+      "start_batch_index": 90627,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090627/acquisition.json",
+        "acquisition_sha256": "56e6c5108f4d906986148186be6be2429da8338a03b6bde9e2fb1d5000616f69",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090627/sample_manifest.json",
+        "manifest_sha256": "bef9d14637cd1ac73d2787409019b6902a77947f3ecda7a40b5f57b344b8fe43",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090627/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090627"
+      }
+    },
+    {
+      "end_batch_index": 90691,
+      "start_batch_index": 90659,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090659/acquisition.json",
+        "acquisition_sha256": "0f14c1dfabeb052ca00d1f0d246f7575e73766373c9bc63e95d2f06e0c151ae5",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090659/sample_manifest.json",
+        "manifest_sha256": "1eeac0ebdf21e82087f67dda29b1ec840be099546de8f1531dd0a67d14d845f7",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090659/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090659"
+      }
+    },
+    {
+      "end_batch_index": 90723,
+      "start_batch_index": 90691,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090691/acquisition.json",
+        "acquisition_sha256": "7d2f24d1ce986260ee367f833f6a3a300d741050cce78a41e937534c98975339",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090691/sample_manifest.json",
+        "manifest_sha256": "d7b2fa1eac24f7cea9ae35e5820be35aa61083a4a8e8b656ca3e2370c0721452",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090691/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090691"
+      }
+    },
+    {
+      "end_batch_index": 90755,
+      "start_batch_index": 90723,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090723/acquisition.json",
+        "acquisition_sha256": "9774c4df84a4174067b859e547028f8a6239e5c3aab4d9a0168cb53bc43756cc",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090723/sample_manifest.json",
+        "manifest_sha256": "8e35671b525620da544a7e9109b90fe060b9cecbc852666ab2249cd786058a5c",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090723/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090723"
+      }
+    },
+    {
+      "end_batch_index": 90787,
+      "start_batch_index": 90755,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090755/acquisition.json",
+        "acquisition_sha256": "56d9f5e7d26b1676249a726b6e0a84f6a9b027f51153515a8cffaf11b9b59249",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090755/sample_manifest.json",
+        "manifest_sha256": "93ca15b8fae226792d85479df3463be0c1647fc86e7d362b80ca50df8d444f2b",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090755/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090755"
+      }
+    },
+    {
+      "end_batch_index": 90819,
+      "start_batch_index": 90787,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090787/acquisition.json",
+        "acquisition_sha256": "5b25eccfa21f87a97626485d23fb1dfec56e4d0eba675ff16af72e9f11638b52",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090787/sample_manifest.json",
+        "manifest_sha256": "2113668ad2ff54fc9c1948f66a5635078c9415d9d6906ffc2efc43939b2c91da",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090787/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090787"
+      }
+    },
+    {
+      "end_batch_index": 90851,
+      "start_batch_index": 90819,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090819/acquisition.json",
+        "acquisition_sha256": "d6aa8ecc04b045dd17758fe58e9cb7bd0f591c00dbe976ebdb0dcb68fe04c435",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090819/sample_manifest.json",
+        "manifest_sha256": "ff22d67d45e8cbde972b4120f2be6a6d46fcd7d2a2c75c811e79209a7777a204",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090819/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090819"
+      }
+    },
+    {
+      "end_batch_index": 90883,
+      "start_batch_index": 90851,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090851/acquisition.json",
+        "acquisition_sha256": "152ae85c66e0d06a0492750bd441b3f87f07fe6bd52b6bda7fa06d6131208aa3",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090851/sample_manifest.json",
+        "manifest_sha256": "360fce020631609a547eca230a38a6e560cfed83bfce7126b822eabc558bc3be",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090851/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090851"
+      }
+    },
+    {
+      "end_batch_index": 90915,
+      "start_batch_index": 90883,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090883/acquisition.json",
+        "acquisition_sha256": "2d503e9767aec42cdecf10499a27768c8218416d36d124f99cb5d50e617bb644",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090883/sample_manifest.json",
+        "manifest_sha256": "65ba08db33b578a9287b617c15b72de9c361cf5909920a302245c371aa4be955",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090883/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090883"
+      }
+    },
+    {
+      "end_batch_index": 90947,
+      "start_batch_index": 90915,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090915/acquisition.json",
+        "acquisition_sha256": "dee0ac5c569e2c87c45033e2c2fcaae9e9f7174ed99bf8dc0e773aaf783e39df",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090915/sample_manifest.json",
+        "manifest_sha256": "246bd3f5e7b072acd2b0a18cd1d66a96a96dff14d859baa26371c294563f6c4e",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090915/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090915"
+      }
+    },
+    {
+      "end_batch_index": 90979,
+      "start_batch_index": 90947,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090947/acquisition.json",
+        "acquisition_sha256": "80eb4f72fd539421adc61f25ed500f2876a07c0d4bc4b120d576bf19f7d27b45",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090947/sample_manifest.json",
+        "manifest_sha256": "26b039c6487ca44aa5ef41681182751b35e04528a661d08d224291b16a7be425",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090947/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090947"
+      }
+    },
+    {
+      "end_batch_index": 91011,
+      "start_batch_index": 90979,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090979/acquisition.json",
+        "acquisition_sha256": "fa95371590c6d238400fa1b992977e14a8fef5a5b7a76e9fcf1f6936c21f1735",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090979/sample_manifest.json",
+        "manifest_sha256": "15f87c17b7764566f26e12af0b217bd476b2a0d5c42ffa7e93a7971fcc954b59",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090979/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-090979"
+      }
+    },
+    {
+      "end_batch_index": 91043,
+      "start_batch_index": 91011,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091011/acquisition.json",
+        "acquisition_sha256": "206c4a7aad08fe9e1f9f390d1dd8443756c7e3ebe5ee9dee7dc51ac664e4dbb0",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091011/sample_manifest.json",
+        "manifest_sha256": "0bfe804300e281ee6ddc99c05c5eb618be803a3df00dc6dbf189158264825ed2",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091011/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091011"
+      }
+    },
+    {
+      "end_batch_index": 91075,
+      "start_batch_index": 91043,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091043/acquisition.json",
+        "acquisition_sha256": "eac3a4f8a328240116e642bcd4342b2fefc149fb14b8f37da0465fc362e20a88",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091043/sample_manifest.json",
+        "manifest_sha256": "41c4b1c10a0cb78ec84525e44a757e81bc00b84a20ac07c14656c60141dcbf6a",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091043/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091043"
+      }
+    },
+    {
+      "end_batch_index": 91107,
+      "start_batch_index": 91075,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091075/acquisition.json",
+        "acquisition_sha256": "fd7acb5f6012b93a28e36ff357f0df2e637ef5428578b0478f9b898ecd86c7b3",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091075/sample_manifest.json",
+        "manifest_sha256": "a96260d0ff9130bb15249d55d8da950d92996175872e18461f4408d8dc0ebdff",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091075/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091075"
+      }
+    },
+    {
+      "end_batch_index": 91139,
+      "start_batch_index": 91107,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091107/acquisition.json",
+        "acquisition_sha256": "7fab1d3236fe956d4afd5143561de9097f2947f39a512bad10830b23db6a2a36",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091107/sample_manifest.json",
+        "manifest_sha256": "87cdb161619bae6dc9920b0b473b3b563cde09f18288f74c95008dc5dd575485",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091107/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091107"
+      }
+    },
+    {
+      "end_batch_index": 91171,
+      "start_batch_index": 91139,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091139/acquisition.json",
+        "acquisition_sha256": "8ad77c7ed94ef1bc0556bdea7c42fcf1abb24732468e6b6499c98a885eb44793",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091139/sample_manifest.json",
+        "manifest_sha256": "16047962028a1d652f546b5244ef60d6b357062d4cd8e0d2da1f288ea935c277",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091139/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091139"
+      }
+    },
+    {
+      "end_batch_index": 91203,
+      "start_batch_index": 91171,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091171/acquisition.json",
+        "acquisition_sha256": "bfded5c54517a759c6c39e600c62b6c3a477212e5ac6fec44ee9f567e392dc26",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091171/sample_manifest.json",
+        "manifest_sha256": "3e261e2d444554129dc046526383be8a152746a05481f9992fbf7698c748fa69",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091171/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091171"
+      }
+    },
+    {
+      "end_batch_index": 91235,
+      "start_batch_index": 91203,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091203/acquisition.json",
+        "acquisition_sha256": "9aaf07d7b9682d0fabaf6fae294293c83cf0049438229f85414478998fea3a38",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091203/sample_manifest.json",
+        "manifest_sha256": "1bf409a44d6af5c711ef4a1046dd00cd3324d37b3c91dcb062f539a31c9855c3",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091203/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091203"
+      }
+    },
+    {
+      "end_batch_index": 91267,
+      "start_batch_index": 91235,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091235/acquisition.json",
+        "acquisition_sha256": "8c15cdd98a1981236c391b600f6a8c336e34ccf077b65f2ea91e0dfa0dac3af5",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091235/sample_manifest.json",
+        "manifest_sha256": "5153fa3aa75f183a32793c40c4b045142cf94ee9a8e222affb0f0b8f6a9d2c7b",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091235/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091235"
+      }
+    },
+    {
+      "end_batch_index": 91299,
+      "start_batch_index": 91267,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091267/acquisition.json",
+        "acquisition_sha256": "77349c5d6fe4283066c3fecca37618fc6993a08341ad32bdcdb2932149554d36",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091267/sample_manifest.json",
+        "manifest_sha256": "3589d7708a5ac3bfec4bfe748d07ccbd049242bf5c9ad46053d8e42a5cb906dd",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091267/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091267"
+      }
+    },
+    {
+      "end_batch_index": 91331,
+      "start_batch_index": 91299,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091299/acquisition.json",
+        "acquisition_sha256": "070838f5538258b0d5c686f1b1658c906d1789e6a6daa82f25788d0148953885",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091299/sample_manifest.json",
+        "manifest_sha256": "66eab4dda34f5597e6401cb0a7cdc2090b2a7b4a88c8b835ba558ead36ff9b7e",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091299/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091299"
+      }
+    },
+    {
+      "end_batch_index": 91363,
+      "start_batch_index": 91331,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091331/acquisition.json",
+        "acquisition_sha256": "d45c7f1be01a19cc10d24cdeefda71b1c26b8d62a36830c7f1a30cb25e7d5274",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091331/sample_manifest.json",
+        "manifest_sha256": "a2ef80abf607a704fe826dc2c530d08d76c4d66b4490ee9221b4625482f34208",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091331/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091331"
+      }
+    },
+    {
+      "end_batch_index": 91395,
+      "start_batch_index": 91363,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091363/acquisition.json",
+        "acquisition_sha256": "1e8952f1837598111e0ac59d2094b40ee9307ab821a3afe2ad2b25ad4c1d7bee",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091363/sample_manifest.json",
+        "manifest_sha256": "dacccf53d1ce08e215cae86b3cb19e5b23f5d9aa48ebc6beb6ec6b92bdd9f384",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091363/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091363"
+      }
+    },
+    {
+      "end_batch_index": 91427,
+      "start_batch_index": 91395,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091395/acquisition.json",
+        "acquisition_sha256": "4486247a2889bbf1213b90d30d00ef5bb9d2a3c29797fb4ad32bd2ef468a9d6f",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091395/sample_manifest.json",
+        "manifest_sha256": "78d26cc91b73093f0194cb280f64ee0438028d613baf682eb47be9f9e5829737",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091395/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091395"
+      }
+    },
+    {
+      "end_batch_index": 91459,
+      "start_batch_index": 91427,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091427/acquisition.json",
+        "acquisition_sha256": "0fd8f04532bb3ce1b1876e66949c324ec5f14958d7f6b3add46a26b5e70bf84b",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091427/sample_manifest.json",
+        "manifest_sha256": "a08eb1dd9ddd6c5b30c968dfbed23ff704b922c6d70205e687e47227147a7d88",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091427/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091427"
+      }
+    },
+    {
+      "end_batch_index": 91491,
+      "start_batch_index": 91459,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091459/acquisition.json",
+        "acquisition_sha256": "ab43b20a7b0fa963f81275571b40d908ca2e9b848ea73f4fd5e7c3eae5641e7f",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091459/sample_manifest.json",
+        "manifest_sha256": "3ca8fcfe3d3acbb59732891c2590dc4929e389bf12929988e6c17bbaa06a5aa6",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091459/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091459"
+      }
+    },
+    {
+      "end_batch_index": 91523,
+      "start_batch_index": 91491,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091491/acquisition.json",
+        "acquisition_sha256": "5815bef4a1899a352f511233f0f7cfdcfb42488e18ef60f944672e6b823a0505",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091491/sample_manifest.json",
+        "manifest_sha256": "34e37e46d5cbf38532f730b6323f2677e590965f962dbaf28a900d8385dac3cf",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091491/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091491"
+      }
+    },
+    {
+      "end_batch_index": 91555,
+      "start_batch_index": 91523,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091523/acquisition.json",
+        "acquisition_sha256": "9b49b9f99bb87775471f98b74cd7415cbde05373fd691e89b878c4a4cb43ff1f",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091523/sample_manifest.json",
+        "manifest_sha256": "49669177bb9fc4b958770e01743904aa92b03042f0c0e77e439fb1d741754b8d",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091523/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091523"
+      }
+    },
+    {
+      "end_batch_index": 91587,
+      "start_batch_index": 91555,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091555/acquisition.json",
+        "acquisition_sha256": "629367c39080b2743db4d354c4f592d55feb0a49c9777bc695b9fc9ba5aa2384",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091555/sample_manifest.json",
+        "manifest_sha256": "615ca56320f35612271dc30edf629900d079d6368a493a0d2636fd41790ad858",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091555/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091555"
+      }
+    },
+    {
+      "end_batch_index": 91619,
+      "start_batch_index": 91587,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091587/acquisition.json",
+        "acquisition_sha256": "6e98b0510ea4f960278bf4005d9bf6cb34ff858015f22b9e4bfc0e0d2c9fba98",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091587/sample_manifest.json",
+        "manifest_sha256": "1b07165cf4a8a931d158d04e5f378499023e3dd595a79aaabbe9322c2d050148",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091587/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091587"
+      }
+    },
+    {
+      "end_batch_index": 91651,
+      "start_batch_index": 91619,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091619/acquisition.json",
+        "acquisition_sha256": "e6349c61d10425127e0ca68d280262b8774a2e7df1b48a1bed560027b3960477",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091619/sample_manifest.json",
+        "manifest_sha256": "71c12cd94d19964b65a39d81e0734aca9d70da9987260fca087a9e3e908a253b",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091619/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091619"
+      }
+    },
+    {
+      "end_batch_index": 91683,
+      "start_batch_index": 91651,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091651/acquisition.json",
+        "acquisition_sha256": "9478a089a46ba9af65c60d7b7e38ab852889cdc079e8a8e19fdd8a7fa69e041d",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091651/sample_manifest.json",
+        "manifest_sha256": "5c181f19bd66997a63b0f8654ec29e45cfef1253964a759a9ab586ca5059acf5",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091651/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091651"
+      }
+    },
+    {
+      "end_batch_index": 91715,
+      "start_batch_index": 91683,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091683/acquisition.json",
+        "acquisition_sha256": "1e01036969b788b59ae8e4ea903b5730d7535122a6f9d5ce36a82caeb967ec4c",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091683/sample_manifest.json",
+        "manifest_sha256": "98b4bfdd68afb222e64398cf51913c45a0985efff39612f85bdb3e61e9032bf4",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091683/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091683"
+      }
+    },
+    {
+      "end_batch_index": 91747,
+      "start_batch_index": 91715,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091715/acquisition.json",
+        "acquisition_sha256": "9b180a863fafa0803bb3176b88a0189004e23e35ba3c6a3ca3d491863897e232",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091715/sample_manifest.json",
+        "manifest_sha256": "2ac7954c019d264b557b77d95a30b3c3945f46213a3bb3f4d636997ecad2c3e9",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091715/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091715"
+      }
+    },
+    {
+      "end_batch_index": 91779,
+      "start_batch_index": 91747,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091747/acquisition.json",
+        "acquisition_sha256": "7e4a1fc27142d5a9e7832625cc1727c70e9442f52039362c7a5755e36598e51a",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091747/sample_manifest.json",
+        "manifest_sha256": "bc7c39ec222891f29e181052134c184fc9e1a41a366dff1a480b59d6bfffa5a5",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091747/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091747"
+      }
+    },
+    {
+      "end_batch_index": 91811,
+      "start_batch_index": 91779,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091779/acquisition.json",
+        "acquisition_sha256": "fb714f88ff8fd3e56d872814eda17820a5d7100f8ba7da84fc2e9d2b5af5baef",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091779/sample_manifest.json",
+        "manifest_sha256": "e7560871b343cdd0f52032b6056e889b7690a23219ef0ae6f6951f12f6fd57e7",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091779/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091779"
+      }
+    },
+    {
+      "end_batch_index": 91843,
+      "start_batch_index": 91811,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091811/acquisition.json",
+        "acquisition_sha256": "7b10895099f1866bf1bf735b9867aa0bb5a6d05e03fcfaf29fd990a24228d699",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091811/sample_manifest.json",
+        "manifest_sha256": "481e626d2b5f3134655d6660df4dac0fb4890cea5174e41b70ab071ba8e0a010",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091811/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091811"
+      }
+    },
+    {
+      "end_batch_index": 91875,
+      "start_batch_index": 91843,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091843/acquisition.json",
+        "acquisition_sha256": "2a4a8bd123ce2bb1408426eaa59a7148d028db3f3697b23eb6727e50ece79261",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091843/sample_manifest.json",
+        "manifest_sha256": "f7e119834a211bd0e80695c075c142ce1fc67aad7db96ea05492b8e8ef19563c",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091843/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091843"
+      }
+    },
+    {
+      "end_batch_index": 91907,
+      "start_batch_index": 91875,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091875/acquisition.json",
+        "acquisition_sha256": "458bf9e0bddd0e55ed8bcba9a1559154b42002b9ce4bba50d71a68f4dad3b652",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091875/sample_manifest.json",
+        "manifest_sha256": "264e4cb39cc3e8fafd13fa71909fb7b3613322bbb1ea1ccc5f4f4843f8dacd7d",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091875/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091875"
+      }
+    },
+    {
+      "end_batch_index": 91939,
+      "start_batch_index": 91907,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091907/acquisition.json",
+        "acquisition_sha256": "3aeaaff3a01b4204f37b8e407ac819886e604e4807c31bca7af7ecb47cc8d222",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091907/sample_manifest.json",
+        "manifest_sha256": "16304d11ce437b088a04c270822c0f00ae55e0faf89b1f9e343e112523fd3a04",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091907/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091907"
+      }
+    },
+    {
+      "end_batch_index": 91971,
+      "start_batch_index": 91939,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091939/acquisition.json",
+        "acquisition_sha256": "38132720c5e1d96abd5f70e89a612e65bb487b8114171a674a12842299f06cbd",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091939/sample_manifest.json",
+        "manifest_sha256": "8c41d3c1965f4db950d3c3e44a33170d3f2b9b5cf57da93f4c6b8e04f96d511b",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091939/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091939"
+      }
+    },
+    {
+      "end_batch_index": 92003,
+      "start_batch_index": 91971,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091971/acquisition.json",
+        "acquisition_sha256": "833dbdde906962bf84f82849c13d54c9df9e434443d24df202b5cea629ae5303",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091971/sample_manifest.json",
+        "manifest_sha256": "44e0eb75e7048dc67e4fe53d95f9a405a03629e4deba82d69ecf0eec2506a039",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091971/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-091971"
+      }
+    },
+    {
+      "end_batch_index": 92035,
+      "start_batch_index": 92003,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092003/acquisition.json",
+        "acquisition_sha256": "0bf9a09dfbde158e0e351e14e2654f507c38e89c2a50a6d010dd4ac4a7ccd575",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092003/sample_manifest.json",
+        "manifest_sha256": "1f7fce2b19c3ed635fbc4fcb1b87bed28199c3c719eed9f12f4454e429429147",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092003/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092003"
+      }
+    },
+    {
+      "end_batch_index": 92067,
+      "start_batch_index": 92035,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092035/acquisition.json",
+        "acquisition_sha256": "7a171a18beae9639d9614a7539245d251e6e1bb350d4efbe19af158bd331999b",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092035/sample_manifest.json",
+        "manifest_sha256": "860f95811fcaab235f4408d1204be3eb9a55eadc3cb18f0efc0a7890c08c7ab3",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092035/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092035"
+      }
+    },
+    {
+      "end_batch_index": 92099,
+      "start_batch_index": 92067,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092067/acquisition.json",
+        "acquisition_sha256": "7149feffb87b6af0c197d287f52c4e17e4b71e1cb1085b978f91298d5816a9d6",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092067/sample_manifest.json",
+        "manifest_sha256": "098523af9ae1ea6299ba59837b0aaa18ca3ad1460c5667394d8bc1d6aa4ef433",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092067/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092067"
+      }
+    },
+    {
+      "end_batch_index": 92131,
+      "start_batch_index": 92099,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092099/acquisition.json",
+        "acquisition_sha256": "be171d5cec0ae2d795caf7803b2d5819a715636a2a47f4103d94256293c3dab7",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092099/sample_manifest.json",
+        "manifest_sha256": "55709ead6a8d441e8679c7e9fea4f4bfff3498c491f9433114de6d491663410a",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092099/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092099"
+      }
+    },
+    {
+      "end_batch_index": 92163,
+      "start_batch_index": 92131,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092131/acquisition.json",
+        "acquisition_sha256": "c98e458fef0e749366a73b657a579873e0f14538dc43e34065adf094e837aecc",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092131/sample_manifest.json",
+        "manifest_sha256": "ae431f342f5d5661f68ed56413526159e09df54fdec5538c4639aa995f0d6355",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092131/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092131"
+      }
+    },
+    {
+      "end_batch_index": 92195,
+      "start_batch_index": 92163,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092163/acquisition.json",
+        "acquisition_sha256": "46f2d33533288d2e459b54d31e844b6e732dd1483b132590ccd61bd280726241",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092163/sample_manifest.json",
+        "manifest_sha256": "4c5ef9860e7e22b297c308cad6ee2216b1fd65c1539300e5a0e45085bb45e210",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092163/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092163"
+      }
+    },
+    {
+      "end_batch_index": 92227,
+      "start_batch_index": 92195,
+      "supply": {
+        "acquisition_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092195/acquisition.json",
+        "acquisition_sha256": "1ace1d106fec5dd2bb28998f86497229a36e5ca59b5ef8f24d8d2bd2161e5f80",
+        "manifest_path": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092195/sample_manifest.json",
+        "manifest_sha256": "e656ca2ba1686f188355db5a8e50c90a8e656ed59c6870096fd5730946711271",
+        "native_data_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092195/native_data",
+        "root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798/window-092195"
+      }
+    }
+  ],
+  "data_checkpoint": {
+    "bytes": 15145,
+    "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-coordinate-full-2cd6250fc351/journal/data-state/data-data_stream-hybrid-7f2caad3ebe84ead81648a5fa110ccd5-end92227-5f02788aa2b5.pt",
+    "sha256": "6088d005440609ddca7437d0ae37cc888677df7866bac3d82a6b09a097f9ee85"
+  },
+  "model_cursor_origin": 90523,
+  "model_updates_base": 0,
+  "next_batch_index": 92227,
+  "recipe_sha256": "0700baad11516acb486694c75e7022db39146df0786080944dff5cecb64d2089",
+  "run_descriptor": {
+    "data_cursor_ceiling": 190523,
+    "descriptor_sha256": "f23873c5a5a3abc54f30c7a8f075eaf037b57b4cf0b4173a6371d4a2a63523e4",
+    "initial_acquisition_sha256": "26ae1943e07f13b17e4cbdf014bccc54149d9741dc381d99c22529a20c3c2da1",
+    "initial_data_checkpoint_sha256": "5e883c41136b0d2e835ec1341d815a2c404ef09bfbe03b1103973a2a0f16ad81",
+    "initial_manifest_sha256": "9eaa381a00ce67331f2b267f065721d1e9f0aef675f4b619da5970584a26e1fd",
+    "metadata_inventory_sha256": "4cf8d63b7bc9d2da9eaa8aaf628116c0d8088f31c821d83167694f3d999693a9",
+    "metadata_root": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/g2l-ray-official-tiny-sampler-20261007-v1/native_data/prep_scene_info",
+    "model_cursor_origin": 90523,
+    "native_root": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-f7171b9f1d08/native",
+    "optimizer_updates_target": 100000,
+    "pool_identity_sha256": "1a5a4e471bbf7f8dc5349a044a264a7f34adce3cef3b2b9a041cf27e8653ea05",
+    "protocol_sha256": "c4ee1d821923cc9aa560f7598ea0d167c9caf4ba7acd582adae1b0f6aec7277b",
+    "recipe_sha256": "0700baad11516acb486694c75e7022db39146df0786080944dff5cecb64d2089",
+    "run_id": "hybrid-coordinate-full-2cd6250fc351",
+    "schema": "hybrid-run-descriptor-v1",
+    "source_commit": "bdcb9cc5d802877d8c626614e3d79c63aadfd58e",
+    "source_snapshot": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-f7171b9f1d08/owned-source-snapshot",
+    "supplier_input_root": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results",
+    "supplier_root": "/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents/hybrid-window-supply-f737101c1ffd467f9d53b5aa71511798",
+    "window_updates": 32,
+    "xfeat_sha256": "0f5187fd7bedd26c7fe6acc9685444493a165a35ecc087b33c2db3627f3ea10b"
+  },
+  "schema": "shared-training-window-journal-v2"
+}
