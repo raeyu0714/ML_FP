@@ -147,6 +147,10 @@ def _finalize_production_run(*,journal,args,descriptor,outcomes,initial_updates,
         'supplier_input_root':str(args.supplier_owned_root),'supplier_output_root':str(supplier_root),
         'ray_address':args.ray_address,'elapsed_seconds':time.monotonic()-started,
         'fixture_only':False,'ray_actually_executed':True}
+    if recipe.get('matching_mode')=='coordinate-read-v1':
+        receipt.update(matching_mode=recipe['matching_mode'],initialization_updates_per_cell=100000,
+            initialization=recipe['initialization'],coordinate_policy=recipe['coordinate_policy'],
+            new_optimizer_updates_per_cell=target,data_schedule_replayed=True)
     receipt_path.write_text(json.dumps(receipt,indent=2)+'\n')
     print(json.dumps(receipt,indent=2))
     return receipt
@@ -918,6 +922,14 @@ def _run(args):
             protected.add(Path(state['data_checkpoint']['path']))
             protected.add(model_root/'hybrid-initial.pt')
             removed=[]
+            u=state['next_batch_index']-args.start
+            if coordinate and u in (520,1000,2024,5000,10000):
+                receipt=out/'coordinate-milestones.jsonl'
+                with receipt.open('a',encoding='utf-8') as handle:
+                    for cell,row in state['cells'].items():
+                        reference=row['checkpoint']
+                        handle.write(json.dumps({'cell':cell,'updates':u,'checkpoint':reference},allow_nan=False)+'\n')
+                        preexisting.add(reference['path'])
             if os.environ.get('HYBRID_PRUNE_CHECKPOINTS','1')=='1':
                 entries=[(cell,model_root,row['checkpoint']) for cell,row in state['cells'].items()]
                 entries.append(('data_stream',data_root,state['data_checkpoint']))
@@ -925,17 +937,6 @@ def _run(args):
                     q=Path(reference['path'])
                     if q.parent!=root or q.is_symlink() or not q.is_file():
                         raise ValueError('Unexpected committed checkpoint retention path')
-                    # Keep selected model milestones, without changing the
-                    # original eight-update first window or 32-update supply.
-                    u=state['next_batch_index']-args.start
-                    milestones=(520,1000,2024,5000,10000)
-                    if coordinate and cell!='data_stream' and u in milestones:
-                        receipt=out/'coordinate-milestones.jsonl'
-                        with receipt.open('a',encoding='utf-8') as handle:
-                            handle.write(json.dumps({'cell':cell,'updates':u,'checkpoint':reference},allow_nan=False)+'\n')
-                        # Remove this from rolling deletion eligibility; the
-                        # checkpoint remains immutable in the original store.
-                        preexisting.add(str(q))
                     if str(q) not in preexisting and q not in recent[cell]:
                         recent[cell].append(q)
                     while len(recent[cell])>2:
