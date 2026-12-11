@@ -1,3 +1,22 @@
+# Repair 2 — complete the remaining 16 models / 48 modes
+
+The first repair completed all four official references. Evidence commit `135ef1d` has 27/75 passed modes. The remaining 16 self-trained LG/Tiny models failed at the outer checkpoint keys, not deserialization. This revision validates and unwraps the original shared-window envelope, reconstructs the schema-specific LG matcher (including training-only heads for method-v2), and verifies the frozen Tiny reference digest. No checkpoint is rewritten.
+
+From the updated experiment branch, run this one command in the same original Ray GPU worker environment:
+
+```bash
+python -m unittest discover -s evaluation -p test_checkpoint_repair.py && \
+python -u evaluation/run_all.py \
+  --output /mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/final-eval-25 \
+  --cpu-threads 4 --resume --repair-resume
+```
+
+Retains all 27 passed modes from the original evaluator and repair 1. Preserves both previous protocol archives, checks their individual evaluator provenance and the original inventory/hardware/software settings, and retries only failed modes. All 48 remaining modes run isolated single-pair smoke tests before full evaluation. No need to prepare the official dependencies again because their successful records are preserved. If any previously successful official record is missing, add `--prepare-deps` to enable preparation for that model.
+
+The regression tests are synthetic envelope fixtures, not actual checkpoint or GPU validation. Keep the same Git HEAD for interrupted resumes. Final success requires 75/75 passed modes; upload full CSV, JSON, pair logs, environments, and any remaining error logs. The `tiny_corr__frozen` cell is intentionally a zero-update control. No additional training is needed.
+
+---
+
 # Repair and complete the existing 25-model evaluation
 
 The previous run (evidence commit `bb9b037`, evaluator `79e040a`) passed 5 models / 15 modes and failed 20 models / 60 modes. Run the following **once** in the same Ray GPU allocation type and Python environment, on the updated experiment branch:
