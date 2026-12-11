@@ -56,7 +56,8 @@ def main():
     parser.add_argument('--data-store-bytes',type=int,help='Hybrid endpoint store cap; default 8 GiB')
     parser.add_argument('--run-wall-seconds',type=int,help='Allocation wall budget (maximum/default 23 hours, includes 15-minute checkpoint reserve)')
     parser.add_argument('--rpc-timeout-seconds',type=int,help='Individual actor call timeout; default 3600s')
-    parser.add_argument('--coordinate-init-inventory',type=Path,help='Opt-in 100k Hybrid coordinate continuation using pinned model inventory')
+    parser.add_argument('--coordinate-init-inventory',type=Path,nargs='?',const=ROOT/'coordinate_init_inventory.json',
+                        help='Opt-in 100k Hybrid coordinate continuation; defaults to bundled pinned inventory')
     parser.add_argument('--context-arms',help='Comma-separated cells; default hybrid_native. Matrix requires a new run ID.')
     parser.add_argument('--optimizer-updates',type=int,default=100000,
                         help='Hybrid optimizer steps from the fresh zero-update lineage')
@@ -79,6 +80,9 @@ def main():
         os.environ.setdefault('HYBRID_PAIR_MICROBATCH','4')
         os.environ.setdefault('HYBRID_GPU_PREFETCH','1')
         os.environ.setdefault('HYBRID_SUPPLIER_VERSION','v2')
+        os.environ.setdefault('HYBRID_ASYNC_ACK','1')
+        os.environ.setdefault('HYBRID_PINNED_REUSE','1')
+        os.environ.setdefault('HYBRID_PRUNE_CHECKPOINTS','1')
     if args.sweep:
         if args.mode!='qualified-original' or args.resume:
             parser.error('--sweep requires fresh qualified-original mode (no --resume)')
