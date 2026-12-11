@@ -1,0 +1,86 @@
+{
+  "status": "passed",
+  "model": "lg_pair6__unfrozen",
+  "mode": "cpu1",
+  "checkpoint": {
+    "id": "lg_pair6__unfrozen",
+    "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/g2l-v58-target100k-a3bc66ea93c9/matrix/gpu0/cell-lg_pair6__unfrozen-long-end100000.pt",
+    "bytes": 25046075,
+    "sha256": "f273a89c01297f9eb13cbef125f5247fe90320f5104fa2320ccc4e6f0e1ab272",
+    "updates": 100000
+  },
+  "method": "native LG ladder; fixed original detector; final assignment threshold .1",
+  "resolution": {
+    "external_input_hw": [
+      768,
+      1024
+    ]
+  },
+  "latency_boundary": "disk image decode + resize + transfer + feature/match + sample/decode + CPU native coordinates; excludes model load and pose solver",
+  "match_budget": 4096,
+  "latency_indices": [
+    0,
+    48,
+    96,
+    145,
+    193,
+    241,
+    290,
+    338,
+    386,
+    435,
+    483,
+    531,
+    580,
+    628,
+    676,
+    725,
+    773,
+    822,
+    870,
+    918,
+    967,
+    1015,
+    1063,
+    1112,
+    1160,
+    1208,
+    1257,
+    1305,
+    1353,
+    1402,
+    1450,
+    1499
+  ],
+  "latency_count": 32,
+  "warmup": 2,
+  "latency_mean_ms": 6237.939274673408,
+  "latency_p50_ms": 6305.527968448587,
+  "latency_p95_ms": 6344.538073812146,
+  "cpu_threads": 1,
+  "evaluated_pairs": 32,
+  "peak_gpu_allocated_bytes": null,
+  "peak_gpu_reserved_bytes": null,
+  "peak_process_rss_kib": 1141348,
+  "auxiliary": {
+    "legacy_checkpoint_load": {
+      "sha256": "f273a89c01297f9eb13cbef125f5247fe90320f5104fa2320ccc4e6f0e1ab272",
+      "weights_only": false,
+      "source": "original verified v58 inventory"
+    },
+    "legacy_checkpoint_envelope": {
+      "schema": "shared-window-training-state-v1",
+      "source_commit": "bdcb9cc5d802877d8c626614e3d79c63aadfd58e",
+      "recipe_sha256": "1cc3b95cca7beac2767a647a2ef81aefeb63f654024fada74666eefdb0460c19",
+      "owner": "lg_pair6__unfrozen",
+      "kind": "cell",
+      "progress": 100000,
+      "inner_schema": "shared-lg-method-checkpoint-v2",
+      "inner_recipe_sha256": "95d12c9c8b3b5b91f4dfaf689e31ec394aa68521bab26c7b09bfa2a0c900cc69",
+      "model_state_entries": 291,
+      "matcher_class": "MethodAlignedLGLadder"
+    }
+  },
+  "metadata_sha256": "6aa01108aa26b1d5f5f1aad58a35514a173febd525f71cdab312ef72edbcca19",
+  "environment_file": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/final-eval-25/lg_pair6__unfrozen/cpu1/environment.json"
+}

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-cv-final-eval25-repair-6d2b943e003c/evaluation/run_all.py", line 576, in <module>
+    try:run_child(a,inv,models,*a.child)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-cv-final-eval25-repair-6d2b943e003c/evaluation/run_all.py", line 315, in run_child
+    if ck['updates']!=meta['updates']:raise ValueError('Checkpoint step mismatch')
+       ~~^^^^^^^^^^^
+KeyError: 'updates'

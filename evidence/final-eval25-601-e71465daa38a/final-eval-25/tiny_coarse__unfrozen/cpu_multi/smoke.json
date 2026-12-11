@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "matches": 4096,
+  "latency_ms": 2785.4460650123656,
+  "auxiliary": {
+    "legacy_checkpoint_load": {
+      "sha256": "1e0c2b18cd49d9fdc285941b0624123d7d3bbb7e23784431f418e0bb200237fa",
+      "weights_only": false,
+      "source": "original verified v58 inventory"
+    },
+    "legacy_checkpoint_envelope": {
+      "schema": "shared-window-training-state-v1",
+      "source_commit": "bdcb9cc5d802877d8c626614e3d79c63aadfd58e",
+      "recipe_sha256": "1cc3b95cca7beac2767a647a2ef81aefeb63f654024fada74666eefdb0460c19",
+      "owner": "tiny_coarse__unfrozen",
+      "kind": "cell",
+      "progress": 100000,
+      "inner_schema": "shared-native-tiny-checkpoint-v2",
+      "inner_recipe_sha256": "9da05d25671642c6ad6aa187d4c19cde0bf06b9a7c2b5ee1fda084a0f2a9182c",
+      "model_state_entries": 94
+    }
+  }
+}

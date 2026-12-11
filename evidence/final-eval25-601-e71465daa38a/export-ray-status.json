@@ -1,0 +1,24 @@
+{
+  "path": "/projects/P26000191/ray/api/jobs/cv-eval601-export-8a073cda09c4",
+  "status": 200,
+  "body": {
+    "type": "SUBMISSION",
+    "job_id": null,
+    "submission_id": "cv-eval601-export-8a073cda09c4",
+    "driver_info": null,
+    "status": "SUCCEEDED",
+    "entrypoint": "python -B -c 'import pathlib,tarfile,io,base64,hashlib\np=pathlib.Path('\"'\"'/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/final-eval-25'\"'\"'); b=io.BytesIO()\nwith tarfile.open(fileobj=b,mode='\"'\"'w:gz'\"'\"') as t:\n for x in sorted(p.rglob('\"'\"'*'\"'\"')):\n  if x.is_file(): t.add(x,arcname=str(x.relative_to(p)),recursive=False)\nz=b.getvalue();print('\"'\"'ARCHIVE_SHA256'\"'\"',hashlib.sha256(z).hexdigest(),'\"'\"'SIZE'\"'\"',len(z));print('\"'\"'ARCHIVE_BASE64'\"'\"',base64.b64encode(z).decode())\n'",
+    "message": "Job finished successfully.",
+    "error_type": null,
+    "start_time": 1796961722168,
+    "end_time": 1796961723937,
+    "metadata": {
+      "purpose": "readonly-final-eval-export"
+    },
+    "runtime_env": null,
+    "driver_agent_http_address": "http://10.245.1.243:52365",
+    "driver_node_id": "b51413188189471cae0fc903a571a70caa1c51ca13bc84dc46444dbc",
+    "driver_exit_code": 0
+  },
+  "utc": "2026-12-11T04:02:09.402069+00:00"
+}

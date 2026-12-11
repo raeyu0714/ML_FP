@@ -1,0 +1,24 @@
+{
+  "path": "/projects/P26000191/ray/api/jobs/cv-eval601-final-inventory-26318e3f84b7",
+  "status": 200,
+  "body": {
+    "type": "SUBMISSION",
+    "job_id": null,
+    "submission_id": "cv-eval601-final-inventory-26318e3f84b7",
+    "driver_info": null,
+    "status": "SUCCEEDED",
+    "entrypoint": "python -B -c 'import pathlib,json,hashlib,collections\np=pathlib.Path('\"'\"'/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/final-eval-25'\"'\"')\nf=[]\nfor x in sorted(p.rglob('\"'\"'*'\"'\"')):\n if x.is_file():\n  b=x.read_bytes(); f.append({'\"'\"'path'\"'\"':str(x.relative_to(p)),'\"'\"'size'\"'\"':len(b),'\"'\"'sha256'\"'\"':hashlib.sha256(b).hexdigest()})\nr=json.loads((p/'\"'\"'results.json'\"'\"').read_text());print('\"'\"'COUNTS'\"'\"',len(r),dict(collections.Counter((x.get('\"'\"'status'\"'\"'),x.get('\"'\"'stage'\"'\"')) for x in r)));print('\"'\"'MANIFEST'\"'\"',json.dumps(f,separators=('\"'\"','\"'\"','\"'\"':'\"'\"')))\nfor x in p.rglob('\"'\"'*environment*.json'\"'\"'):\n print('\"'\"'ENV'\"'\"',str(x.relative_to(p)),x.read_text()[:10000])\n'",
+    "message": "Job finished successfully.",
+    "error_type": null,
+    "start_time": 1796961666000,
+    "end_time": 1796961667161,
+    "metadata": {
+      "purpose": "readonly-final-eval-inventory"
+    },
+    "runtime_env": null,
+    "driver_agent_http_address": "http://10.245.1.243:52365",
+    "driver_node_id": "b51413188189471cae0fc903a571a70caa1c51ca13bc84dc46444dbc",
+    "driver_exit_code": 0
+  },
+  "utc": "2026-12-11T04:01:12.640472+00:00"
+}

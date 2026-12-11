@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "matches": 1076,
+  "latency_ms": 2412.737071979791,
+  "auxiliary": {
+    "legacy_checkpoint_load": {
+      "sha256": "15e8f3b14eb9b4b31fc45108a4fa669f2a16d4d8efe5049306961e27bff7adcc",
+      "weights_only": false,
+      "source": "original verified v58 inventory"
+    },
+    "legacy_checkpoint_envelope": {
+      "schema": "shared-window-training-state-v1",
+      "source_commit": "bdcb9cc5d802877d8c626614e3d79c63aadfd58e",
+      "recipe_sha256": "1cc3b95cca7beac2767a647a2ef81aefeb63f654024fada74666eefdb0460c19",
+      "owner": "lg_pair1__unfrozen",
+      "kind": "cell",
+      "progress": 100000,
+      "inner_schema": "shared-lg-method-checkpoint-v2",
+      "inner_recipe_sha256": "e645cdbc015cf84831eee3885f0911561b032d46191565b6baf5977bdae18164",
+      "model_state_entries": 151,
+      "matcher_class": "MethodAlignedLGLadder"
+    }
+  }
+}

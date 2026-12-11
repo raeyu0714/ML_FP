@@ -1,0 +1,81 @@
+{
+  "status": "passed",
+  "model": "roma_outdoor",
+  "mode": "gpu",
+  "checkpoint": {
+    "id": "roma_outdoor",
+    "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hermes-cv-baseline-recovery-v1-20261030/checkpoints-v1/roma_outdoor.pth",
+    "bytes": 445647516,
+    "sha256": "c7a45c80d41ad788a63c641d1b686d7cb3f297f40097c6f4e75039889e5cc8ba",
+    "updates": null
+  },
+  "method": "official RoMa outdoor; common dense sampling; CPU fp32",
+  "resolution": {
+    "external_input_hw": [
+      768,
+      1024
+    ],
+    "coarse": 560,
+    "upsample": 864
+  },
+  "latency_boundary": "disk image decode + resize + transfer + feature/match + sample/decode + CPU native coordinates; excludes model load and pose solver",
+  "match_budget": 4096,
+  "latency_indices": [
+    0,
+    48,
+    96,
+    145,
+    193,
+    241,
+    290,
+    338,
+    386,
+    435,
+    483,
+    531,
+    580,
+    628,
+    676,
+    725,
+    773,
+    822,
+    870,
+    918,
+    967,
+    1015,
+    1063,
+    1112,
+    1160,
+    1208,
+    1257,
+    1305,
+    1353,
+    1402,
+    1450,
+    1499
+  ],
+  "latency_count": 32,
+  "warmup": 2,
+  "latency_mean_ms": 289.293955625908,
+  "latency_p50_ms": 288.2139028515667,
+  "latency_p95_ms": 299.53445938881487,
+  "cpu_threads": 1,
+  "evaluated_pairs": 1500,
+  "peak_gpu_allocated_bytes": 4568377856,
+  "peak_gpu_reserved_bytes": 7096762368,
+  "peak_process_rss_kib": 4338428,
+  "auxiliary": {
+    "/mnt/shared/shared-storage/VLLab_Rae/G2L/model_cache/torch/hub/checkpoints/dinov2_vitl14_pretrain.pth": {
+      "sha256": "d5383ea8f4877b2472eb973e0fd72d557c7da5d3611bd527ceeb1d7162cbf428",
+      "bytes": 1217586395,
+      "url": "https://dl.fbaipublicfiles.com/dinov2/dinov2_vitl14/dinov2_vitl14_pretrain.pth"
+    }
+  },
+  "metadata_sha256": "6aa01108aa26b1d5f5f1aad58a35514a173febd525f71cdab312ef72edbcca19",
+  "environment_file": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/final-eval-25/roma_outdoor/gpu/environment.json",
+  "auc5": 69.82653182515921,
+  "auc10": 81.36959681095081,
+  "auc20": 89.2049115185229,
+  "pose_failures": 0,
+  "mean_matches": 4096.0
+}
