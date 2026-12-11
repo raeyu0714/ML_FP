@@ -6,7 +6,7 @@ from torch import nn
 from torch.nn import functional as F
 from hybrid_context_variants import ARMS,make_context
 from hybrid_model import HybridTiny
-from hybrid_coordinate_matching import (native,casp,edm,eloftr,joint_read,forward,configure_step,JOINT)
+from hybrid_coordinate_matching import (native,casp,edm,eloftr,joint_read,forward,configure_step,JOINT,FULL_POLICY)
 
 OPS=dict(zip(ARMS,(native,casp,edm,eloftr)))
 
@@ -73,6 +73,31 @@ class CoordinateTests(unittest.TestCase):
                 loss.backward()
                 self.assertTrue(torch.isfinite(model.tiny.coarse_matcher.weight.grad).all())
                 self.assertTrue(torch.isfinite(model.tiny.fine_matcher.weight.grad).all())
+    def test_full_training_all_parameters_from_step_zero(self):
+        for arm in ARMS:
+            with self.subTest(arm=arm):
+                model=HybridTiny(Tiny(),make_context(arm))
+                model.requires_grad_(False)
+                opt=torch.optim.AdamW([{'params':model.tiny.parameters()},{'params':model.context.parameters()}])
+                runtime=types.SimpleNamespace(model=model,recipe={'context_cell':arm,'coordinate_policy':FULL_POLICY},optimizer=opt,updates=0)
+                self.assertFalse(configure_step(runtime))
+                self.assertTrue(all(p.requires_grad for p in model.parameters()))
+                self.assertFalse(model.tiny.xfeat[0].training)
+                self.assertTrue(model.tiny.coarse_matcher.training and model.tiny.fine_matcher.training)
+                a,b=torch.rand(2,3,64,96),torch.rand(2,3,64,96)
+                raw,stages=forward(model,a,b,arm)
+                loss=raw['flow'].square().mean()+sum(v['flow'].square().mean() for v in stages.values())
+                loss.backward()
+                for p in (model.tiny.xfeat[0].weight,model.tiny.coarse_matcher.weight,model.tiny.fine_matcher.weight):
+                    self.assertIsNotNone(p.grad)
+                    self.assertTrue(torch.isfinite(p.grad).all())
+                    self.assertGreater(float(p.grad.abs().sum()),0.)
+                for step in (1000,5000,99999):
+                    runtime.updates=step
+                    self.assertFalse(configure_step(runtime))
+                    self.assertAlmostEqual(opt.param_groups[0]['lr'],1e-5)
+                    self.assertAlmostEqual(opt.param_groups[1]['lr'],1e-4)
+
     def test_phases_and_resume_schedule(self):
         for cell in ('hybrid_native',JOINT):
             model=HybridTiny(Tiny(),make_context('hybrid_native'))
