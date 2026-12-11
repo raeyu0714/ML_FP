@@ -726,9 +726,26 @@ def _run(args):
             max_wall_seconds=long_policy.wall_seconds,generation='hybrid-'+uuid.uuid4().hex,expected_input_sha256={})
         if set(producer_config)!=config_keys:
             raise ValueError('Original NativeDataWorker configuration contract changed')
-        producer_actor=producer_cls.options(runtime_env=actor_env,
-            name=args.run_id+'-producer').remote(producer_config,
-            data_store_bytes=long_policy.data_store_bytes,run_wall_seconds=long_policy.wall_seconds)
+        from hybrid_parallel_decode import settings as decode_settings
+        decode_workers=decode_settings()
+        colocate=os.environ.get('HYBRID_DATA_COLOCATE','0')
+        if colocate not in ('0','1'):raise ValueError('HYBRID_DATA_COLOCATE must be 0 or 1')
+        producer_env=actor_env
+        producer_options={}
+        if decode_workers:
+            producer_env=dict(actor_env,env_vars=dict(actor_env['env_vars'],
+                OMP_NUM_THREADS='1',MKL_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1'))
+        if colocate=='1':
+            from ray.util.scheduling_strategies import NodeAffinitySchedulingStrategy
+            producer_options['scheduling_strategy']=NodeAffinitySchedulingStrategy(
+                node_id=ray.get_runtime_context().get_node_id(),soft=True)
+        producer_actor=producer_cls.options(runtime_env=producer_env,
+            name=args.run_id+'-producer',**producer_options).remote(producer_config,
+            data_store_bytes=long_policy.data_store_bytes,run_wall_seconds=long_policy.wall_seconds,
+            decode_workers=decode_workers)
+        print(json.dumps({'status':'decode_pipeline_policy','decode_workers':decode_workers,
+            'producer_reserved_cpus':2,'colocate_requested':colocate=='1',
+            'trainer_node_id':ray.get_runtime_context().get_node_id()}),flush=True)
         producer=RayDataProxy(producer_actor,deadline=allocation_deadline)
         if resuming:
             initial_data_ref_for_journal=None
