@@ -13,11 +13,13 @@ SEED=53
 H,W=768,1024
 BUDGET=4096
 PREVIOUS_EVAL='79e040a2893b39a4ae320de9cbc66a79c070523a'
+FIRST_REPAIR='590c43b14eb2439aa29088833a8bc0bf7e4a9900'
 ORIGINAL_INVENTORY_SHA='17f05e0009b72e6cb39179866453ec3bf3f7609d0d01636259046b851e190ae5'
 DINO2_URL='https://dl.fbaipublicfiles.com/dinov2/dinov2_vitl14/dinov2_vitl14_pretrain.pth'
 DINO3_COMMIT='adc254450203739c8149213a7a69d8d905b4fcfa'
 DINO3_REPO='facebookresearch/dinov3:'+DINO3_COMMIT
 REUSABLE={'xfeat_mnn','casp_context','edm_context','eloftr_context','hybrid_native'}
+FIRST_REPAIR_MODELS={'roma_outdoor','roma_v2','tiny_roma_official','xfeat_lighterglue'}
 
 def sha(path):
     with Path(path).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
@@ -55,6 +57,49 @@ def checked(entry):
     if not p.is_file() or p.stat().st_size!=entry['bytes'] or sha(p)!=entry['sha256']:
         raise ValueError('Missing or SHA/size mismatch: '+str(p))
     return p
+def canonical_sha(value):
+    return hashlib.sha256(json.dumps(value,sort_keys=True,ensure_ascii=False,
+        separators=(',',':'),allow_nan=False).encode()).hexdigest()
+
+def hex_id(value,length):
+    return isinstance(value,str) and len(value)==length and all(c in '0123456789abcdef' for c in value)
+
+def unpack_legacy_checkpoint(raw,mid,meta):
+    """Decode the exact training store envelope, not the optimizer journal.
+    
+    The outer recipe is the whole shared-run recipe; the inner recipe is
+    per-cell. They are distinct identities and must not be equated.
+    The entire envelope is already SHA-pinned by the original inventory.
+    """
+    required={'schema','source_commit','recipe_sha256','owner','kind','progress','state'}
+    if not isinstance(raw,dict) or set(raw)!=required or raw.get('schema')!='shared-window-training-state-v1':
+        raise ValueError('Unexpected legacy envelope keys: '+str(sorted(raw) if isinstance(raw,dict) else type(raw)))
+    if (raw['owner']!=mid or raw['kind']!='cell' or type(raw['progress']) is not int
+            or raw['progress']!=meta['updates'] or not hex_id(raw['source_commit'],40)
+            or not hex_id(raw['recipe_sha256'],64)):
+        raise ValueError('Legacy envelope owner/progress/source mismatch: '+mid)
+    ck=raw['state']
+    allowed={'shared-lg-checkpoint-v1','shared-lg-method-checkpoint-v2'} if mid.startswith('lg_') else {'shared-native-tiny-checkpoint-v2'}
+    if not isinstance(ck,dict) or ck.get('schema') not in allowed:
+        raise ValueError('Unknown legacy inner schema: '+str(ck.get('schema') if isinstance(ck,dict) else type(ck)))
+    if (ck.get('cell_id')!=mid or type(ck.get('updates')) is not int or ck['updates']!=meta['updates']
+            or ck.get('pair_exposures')!=8*meta['updates'] or not isinstance(ck.get('model'),dict)):
+        raise ValueError('Legacy inner identity/progress mismatch: '+mid)
+    arm,feature=mid.split('__')
+    recipe=ck.get('recipe')
+    if (not isinstance(recipe,dict) or recipe.get('arm')!=arm or recipe.get('feature_state')!=feature
+            or canonical_sha(recipe)!=ck.get('recipe_sha256')):
+        raise ValueError('Legacy per-cell recipe mismatch: '+mid)
+    # Frozen corr is a valid zero-update, empty-model-state control.
+    if not ck['model'] and mid!='tiny_corr__frozen':
+        raise ValueError('Unexpected empty model state: '+mid)
+    if mid.startswith('tiny_') and feature=='frozen' and not ck.get('reference_backbone'):
+        raise ValueError('Frozen Tiny reference state is missing: '+mid)
+    proof={k:raw[k] for k in ('schema','source_commit','recipe_sha256','owner','kind','progress')}
+    proof.update(inner_schema=ck['schema'],inner_recipe_sha256=ck['recipe_sha256'],
+                 model_state_entries=len(ck['model']))
+    return ck,proof
+
 def cpu_threads():
     n=len(os.sched_getaffinity(0)) if hasattr(os,'sched_getaffinity') else (os.cpu_count() or 1)
     try:
@@ -213,7 +258,10 @@ def run_child(a,inv,models,mid,mode):
         if sha(a.inventory)!=ORIGINAL_INVENTORY_SHA or not mid.startswith(('lg_','tiny_')) or '__' not in mid or p!=checked(meta):
             raise ValueError('Refusing full deserialization of unverified legacy checkpoint')
         auxiliary['legacy_checkpoint_load']={'sha256':meta['sha256'],'weights_only':False,'source':'original verified v58 inventory'}
-        return torch.load(p,map_location='cpu',weights_only=False)
+        raw=torch.load(p,map_location='cpu',weights_only=False)
+        ck,proof=unpack_legacy_checkpoint(raw,mid,meta)
+        auxiliary['legacy_checkpoint_envelope']=proof
+        return ck
     def xfeat_state():return state(checked(models['xfeat_mnn']))
     def backbone(trim):
         from modules.model import XFeatModel
@@ -294,8 +342,15 @@ def run_child(a,inv,models,mid,mode):
         arm,feature=mid.split('__')
         detector=ref(); ck=legacy_state(path)
         if ck['cell_id']!=mid or ck['updates']!=meta['updates']:raise ValueError('LG checkpoint identity mismatch')
-        model=LadderMatrixCell(arm,feature,LGLadder(lg_template(seed=53,flash=False),arm,detach_features=feature=='frozen'),
+        if ck['schema']=='shared-lg-method-checkpoint-v2':
+            from lg_training_method import MethodAlignedLGLadder
+            matcher_class=MethodAlignedLGLadder
+        elif ck['schema']=='shared-lg-checkpoint-v1':
+            matcher_class=LGLadder
+        else:raise ValueError('Unknown LG checkpoint model class')
+        model=LadderMatrixCell(arm,feature,matcher_class(lg_template(seed=53,flash=False),arm,detach_features=feature=='frozen'),
                                xfeat_net=detector.net if feature=='unfrozen' else None)
+        auxiliary['legacy_checkpoint_envelope']['matcher_class']=matcher_class.__name__
         model.load_state_dict(ck['model'],strict=True); model.to(device).eval(); del ck
         method='native LG ladder; fixed original detector; final assignment threshold .1'
         def match(a,b,i):
@@ -318,6 +373,9 @@ def run_child(a,inv,models,mid,mode):
             if ck['cell_id']!=mid:raise ValueError('Tiny cell identity mismatch')
             bb=backbone(trim=True)
             if feature=='frozen':
+                from shared_window_rng import rng_digest
+                if rng_digest(ck['reference_backbone'])!=ck['reference_backbone_sha256']:
+                    raise ValueError('Frozen Tiny reference digest mismatch')
                 bb.load_state_dict(ck['reference_backbone'],strict=True)
                 bb.to(device).eval()
             model=native_rung_class(author)(bb,arm,feature)
@@ -474,10 +532,10 @@ def parent(a,inv,models):
         if prior!=protocol:
             old_without_git={k:v for k,v in prior.items() if k!='git'}
             new_without_git={k:v for k,v in protocol.items() if k!='git'}
-            if not a.repair_resume or prior.get('git')!=PREVIOUS_EVAL or old_without_git!=new_without_git:
+            if not a.repair_resume or prior.get('git') not in (PREVIOUS_EVAL,FIRST_REPAIR) or old_without_git!=new_without_git:
                 raise ValueError('Resume protocol changed; cannot combine incomparable results')
             if protocol['inventory_sha256']!=ORIGINAL_INVENTORY_SHA:raise ValueError('Original inventory required')
-            # Verify provenance and hardware before reusing the five passed models.
+            # Preserve results from the original and first repair evaluators only.
             import importlib.metadata as md
             cpu_name=next((x.split(':',1)[1].strip() for x in shell('lscpu').splitlines() if x.startswith('Model name:')),None)
             gpu_info=shell('nvidia-smi','--query-gpu=name,driver_version','--format=csv,noheader')
@@ -487,11 +545,13 @@ def parent(a,inv,models):
                     if not p.is_file():continue
                     m=json.loads(p.read_text())
                     if m.get('status')!='passed':continue
-                    if mid not in REUSABLE or m.get('checkpoint')!=models[mid] or m.get('metadata_sha256')!=inv['metadata_sha256'] or not (d/'pairs.jsonl').is_file():
+                    allowed_models=REUSABLE | (FIRST_REPAIR_MODELS if prior['git']==FIRST_REPAIR else set())
+                    if mid not in allowed_models or m.get('checkpoint')!=models[mid] or m.get('metadata_sha256')!=inv['metadata_sha256'] or not (d/'pairs.jsonl').is_file():
                         raise ValueError('Unexpected reusable result: '+str(d))
                     e=json.loads((d/'environment.json').read_text())
                     previous_cpu=next((x.split(':',1)[1].strip() for x in e['lscpu'].splitlines() if x.startswith('Model name:')),None)
-                    if not cpu_name or cpu_name!=previous_cpu or e.get('git_ml_fp')!=PREVIOUS_EVAL or e.get('python')!=sys.version:
+                    expected_git=PREVIOUS_EVAL if mid in REUSABLE else FIRST_REPAIR
+                    if not cpu_name or cpu_name!=previous_cpu or e.get('git_ml_fp')!=expected_git or e.get('python')!=sys.version:
                         raise ValueError('Reusable CPU/Python/source environment differs: '+str(d))
                     for pkg,version in e['versions'].items():
                         try:actual=md.version(pkg)
@@ -504,7 +564,7 @@ def parent(a,inv,models):
                         raise ValueError('Reusable GPU/driver differs')
                     if m.get('cpu_threads')!=(protocol['cpu_threads'] if mode=='cpu_multi' else 1):
                         raise ValueError('Reusable thread count differs')
-            archive=a.output/'protocol.before_repair.json'
+            archive=a.output/('protocol.before_repair.json' if prior['git']==PREVIOUS_EVAL else 'protocol.before_repair2.json')
             if archive.exists() and json.loads(archive.read_text())!=prior:raise ValueError('Original protocol archive conflict')
             save(archive,prior)
     elif a.repair_resume:
