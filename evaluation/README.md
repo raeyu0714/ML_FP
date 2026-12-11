@@ -1,3 +1,29 @@
+# Zero-shot Hybrid warp ablation
+
+Run four arms with the original verified Hybrid Native 100k checkpoint, strict weight loading, no training, unchanged XFeat/context and both Tiny refinement CNNs. Never modify the completed 25-model benchmark.
+
+| Arm | Initial warp |
+|---|---|
+| hybrid_native | Original dense correlation + exact softmax, rerun contemporaneously |
+| hybrid_warp_identity | Pixel-center identity warp, no Tiny correlation |
+| hybrid_warp_attention | Trained pooled Hybrid Q/K, one extra A->B SDPA coordinate read averaged across heads, no Tiny correlation |
+| hybrid_warp_mnn | Original pretrained XFeat MNN seeds, nearest displacement interpolation; no Tiny correlation |
+
+The attention variant deliberately retains the original bidirectional descriptor context and adds a coordinate read rather than changing existing feature updates. The MNN variant includes a separate original XFeat detector pass and CPU nearest-seed interpolation in its measured end-to-end time; empty valid matches fall back to identity and are counted. These are inference ablations, not a claim that the trained CNN can recover from arbitrary initial warps.
+
+Run in the same RTX 5090 / 4 CPU Ray worker environment:
+
+```bash
+python -m unittest discover -s evaluation -p test_hybrid_warp_ablation.py && \
+python -u evaluation/run_all.py --warp-ablation \
+  --output /mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-warp-ablation \
+  --cpu-threads 4 --resume
+```
+
+Expected 12/12 model-mode records. Same MegaDepth1500 metadata, 768x1024, 4096-match cap, 32 latency samples, 2 warmup, GPU and CPU1/CPU4, shared dense output sampling, AUC@5/10/20, latency and peak memory. All arms run isolated single-pair smoke before full evaluation. No DINO download needed. Keep Git HEAD unchanged on interrupted resume. Save comparison.csv, results.json, protocol, pair records, environments and logs to the evidence branch. The original default invocation remains 25 models; the new aliases are opt-in only.
+
+---
+
 # Repair 2 — complete the remaining 16 models / 48 modes
 
 The first repair completed all four official references. Evidence commit `135ef1d` has 27/75 passed modes. The remaining 16 self-trained LG/Tiny models failed at the outer checkpoint keys, not deserialization. This revision validates and unwraps the original shared-window envelope, reconstructs the schema-specific LG matcher (including training-only heads for method-v2), and verifies the frozen Tiny reference digest. No checkpoint is rewritten.
