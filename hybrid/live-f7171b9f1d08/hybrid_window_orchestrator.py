@@ -86,6 +86,7 @@ class RaySwitchableNativeProducer:
         self.native_roots={initial_manifest_sha:str(initial_root)} if initial_manifest_sha and initial_root else {}
         self._data_store=data_store
         self.active_manifest=None
+        self.fetch_profile={'actor_get_seconds':0.,'object_get_seconds':0.,'fetch_calls':0}
     def _call(self,name,*args):
         return self.ray.get(getattr(self.actor,name).remote(*args),timeout=_bounded_timeout(self.timeout,self.deadline))
     def window_identity(self): return self.active_sha
@@ -133,11 +134,25 @@ class RaySwitchableNativeProducer:
         return result
     def ack_both(self,identity):
         return self._call('ack_both',identity)
+    def take_pipeline_profile(self):
+        # Only called at settled window boundaries; no concurrent fetch.
+        result=dict(self.fetch_profile)
+        self.fetch_profile={'actor_get_seconds':0.,'object_get_seconds':0.,'fetch_calls':0}
+        result['actor']=self._call('pipeline_profile')
+        return result
     def __getattr__(self,name):
         if name=='get':
             def fetch(*args):
+                import time
+                tick=time.monotonic()
                 identity,payload=self._call(name,*args)
-                return identity,self.ray.get(payload,timeout=_bounded_timeout(self.timeout,self.deadline))
+                actor_seconds=time.monotonic()-tick
+                tick=time.monotonic()
+                batch=self.ray.get(payload,timeout=_bounded_timeout(self.timeout,self.deadline))
+                self.fetch_profile['actor_get_seconds']+=actor_seconds
+                self.fetch_profile['object_get_seconds']+=time.monotonic()-tick
+                self.fetch_profile['fetch_calls']+=1
+                return identity,batch
             return fetch
         if name in {'plan','ack','data_state','checkpoint_endpoint','prefetch_capacity','restore_data_state'}:
             return lambda *args:self._call(name,*args)
@@ -491,6 +506,9 @@ class HybridWindowOrchestrator:
                 'since_previous_commit_seconds':None if previous_commit_finished is None else begin-previous_commit_finished}
             result=self.controller_factory(self.producer).run_window(plan)
             result['boundary_timing']=boundary
+            import os
+            if os.environ.get('HYBRID_DECODE_WORKERS','0')!='0' and hasattr(self.producer,'take_pipeline_profile'):
+                result['decode_pipeline_profile']=self.producer.take_pipeline_profile()
             if result.get('next_batch_index')!=self.cursor+count:
                 raise ValueError('Controller cursor differs from committed window length')
             self.cursor=result['next_batch_index']; completed+=count
