@@ -9,6 +9,8 @@ ROOT=HERE.parent
 DEFAULT_G2L=Path('/home/VLLab_Rae/G2L')
 CACHE=Path('/mnt/shared/shared-storage/VLLab_Rae/G2L/model_cache')
 MODES=('gpu','cpu1','cpu_multi')
+WARP_VARIANTS={'hybrid_warp_identity':'identity','hybrid_warp_attention':'attention','hybrid_warp_mnn':'mnn'}
+WARP_MODELS=('hybrid_native',*WARP_VARIANTS)
 SEED=53
 H,W=768,1024
 BUDGET=4096
@@ -43,6 +45,7 @@ def args():
     p.add_argument('--warmup',type=int,default=2)
     p.add_argument('--models',default='',help='optional comma-separated subset; default all 25')
     p.add_argument('--modes',default=','.join(MODES))
+    p.add_argument('--warp-ablation',action='store_true',help='opt-in four-arm zero-shot Hybrid warp comparison; separate output directory')
     p.add_argument('--resume',action='store_true')
     p.add_argument('--repair-resume',action='store_true',help='migrate the original failed evaluation and preserve its passed modes')
     p.add_argument('--prepare-deps',action='store_true',help='explicitly fetch missing DINOv2 weights and pinned DINOv3 source outside inference')
@@ -51,7 +54,11 @@ def args():
     return p.parse_args()
 def config(a):
     inv=json.loads(a.inventory.read_text())
-    return inv,{m['id']:m for m in inv['models']}
+    models={m['id']:m for m in inv['models']}
+    if a.warp_ablation:
+        if sha(a.inventory)!=ORIGINAL_INVENTORY_SHA:raise ValueError('Warp ablation requires original checkpoint inventory')
+        for mid in WARP_VARIANTS:models[mid]=models['hybrid_native']
+    return inv,models
 def checked(entry):
     p=Path(entry['path'])
     if not p.is_file() or p.stat().st_size!=entry['bytes'] or sha(p)!=entry['sha256']:
@@ -362,7 +369,7 @@ def run_child(a,inv,models,mid,mode):
                 d0['descriptors'][None],d1['descriptors'][None],xy0,xy1,(H,W),(H,W))
             ids=decode_lg(scores,.1)
             return arr(xy0[0,ids[:,0]]),arr(xy1[0,ids[:,1]])
-    elif mid.startswith('tiny_') and '__' in mid or mid in ('hybrid_native','casp_context','edm_context','eloftr_context'):
+    elif (mid.startswith('tiny_') and '__' in mid) or mid in ('hybrid_native','casp_context','edm_context','eloftr_context') or mid in WARP_VARIANTS:
         from tiny_official_model import training_model_class
         from shared_window_native_tiny import native_rung_class
         author=training_model_class(hy/'vendor/author/train_tiny_roma_v1_outdoor.py')
@@ -383,12 +390,34 @@ def run_child(a,inv,models,mid,mode):
             from hybrid_model import HybridTiny
             from hybrid_context_variants import make_context
             from vendor.xfeat.model import XFeatModel
-            if ck['recipe'].get('context_cell')!=mid or ck['next_batch']!=190523:raise ValueError('Context identity mismatch')
+            base_mid='hybrid_native' if mid in WARP_VARIANTS else mid
+            if ck['recipe'].get('context_cell')!=base_mid or ck['next_batch']!=190523:raise ValueError('Context identity mismatch')
             bb=XFeatModel(); bb.load_state_dict(xfeat_state(),strict=True)
-            model=HybridTiny(native_rung_class(author)(bb,'tiny_full','unfrozen'),make_context(mid))
+            model=HybridTiny(native_rung_class(author)(bb,'tiny_full','unfrozen'),make_context(base_mid))
         model.load_state_dict(ck['model'],strict=True); model.to(device).eval(); del ck
         method='native exact-softmax Tiny stages; finest available stage; common dense sampling'
-        def match(a,b,i):return dense_forward(model,a,b,i)
+        if mid in WARP_VARIANTS:
+            from hybrid_warp_ablation import warp_forward
+            variant=WARP_VARIANTS[mid]
+            model.requires_grad_(False)
+            mnn_detector=ref() if variant=='mnn' else None
+            if mnn_detector is not None:mnn_detector.requires_grad_(False)
+            stats={}
+            auxiliary['warp_ablation']={'variant':variant,'trained_checkpoint_id':meta['id'],
+                'zero_training':True,'dense_tiny_correlation':False,'original_context_retained':True,
+                'attention_read':'extra A->B trained Q/K SDPA with coordinate values' if variant=='attention' else None,
+                'mnn_seed_checkpoint':models['xfeat_mnn'] if variant=='mnn' else None,
+                'mnn_interpolation':'nearest displacement on stride-8 grid; empty seeds -> identity' if variant=='mnn' else None,
+                'counts_include_warmup':True,'counts':stats}
+            method='zero-shot Hybrid '+variant+' warp; unchanged coarse/fine CNNs and common dense sampling'
+            def match(a,b,i):
+                points=None
+                if mnn_detector is not None:
+                    p0,p1=mnn_detector.match_xfeat(a,b,top_k=BUDGET,min_cossim=-1)
+                    points=(arr(p0),arr(p1))
+                return dense_forward(lambda batch:warp_forward(model,batch,variant,mnn_points=points,stats=stats),a,b,i)
+        else:
+            def match(a,b,i):return dense_forward(model,a,b,i)
     elif mid=='tiny_roma_official':
         from romatch import tiny_roma_v1_outdoor
         # Official constructor removes the three XFeat heads itself.
@@ -513,7 +542,11 @@ def run_child(a,inv,models,mid,mode):
     print(json.dumps(result,allow_nan=False),flush=True)
 
 def parent(a,inv,models):
-    selected=a.models.split(',') if a.models else list(models)
+    selected=a.models.split(',') if a.models else (list(WARP_MODELS) if a.warp_ablation else list(models))
+    if a.warp_ablation and (a.repair_resume or not set(selected)<=set(WARP_MODELS)):
+        raise ValueError('Warp ablation requires separate output and only four Hybrid arms')
+    if a.warp_ablation and a.output.resolve().name=='final-eval-25':
+        raise ValueError('Do not write warp ablations into completed final-eval-25')
     modes=a.modes.split(',')
     if not set(selected)<=set(models) or not set(modes)<=set(MODES):raise ValueError('Unknown model/mode')
     if not 1<=a.latency_pairs<=1500 or not 1<=a.warmup<=a.latency_pairs or a.cpu_threads<0:raise ValueError('Invalid settings')
@@ -608,6 +641,7 @@ def parent(a,inv,models):
             cmd=[sys.executable,'-u',str(Path(__file__).resolve()),'--output',str(a.output),'--inventory',str(a.inventory),
                  '--g2l',str(a.g2l),'--latency-pairs',str(a.latency_pairs),'--warmup',str(a.warmup),
                  '--cpu-threads',str(protocol['cpu_threads']),'--child',mid,mode]
+            if a.warp_ablation:cmd+=['--warp-ablation']
             if a.dataset_root:cmd+=['--dataset-root',str(a.dataset_root)]
             if a.metadata:cmd+=['--metadata',str(a.metadata)]
             print('SMOKE',mid,mode,flush=True)
