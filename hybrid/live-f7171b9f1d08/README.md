@@ -1,3 +1,35 @@
+# Coordinate-read Hybrid short training (new independent lineage)
+
+Opt-in with `--coordinate-init-inventory` (no value needed: the original byte-identical, SHA-pinned model inventory is bundled). All four original 100k checkpoints are verified by SHA/size, identity, update count and strict state loading. The fifth cell `hybrid_native_joint` starts from Native's same checkpoint, and only unfreezes its backbone after the 1k warmup. All five keep the original Coarse and Fine CNN parameters. No Tiny stride-8 full dense correlation or exact softmax is called. CasP retains its original stride-16 regional top-k routing; Native and ELoFTR read at stride 16, EDM at stride 32. The A->B attention score computation jointly reads features and normalized target coordinates; B->A retains the original feature read. No new Q/K/V weights. This uses SDPA with padded head dimensions and explicit original scale; backend, memory and throughput must be measured, not assumed.
+
+## Launch from the previous qualified long-run invocation
+
+Use the same RTX 5090 Ray GPU resource, original qualified source snapshot, initial 8-update manifest, acquisition receipt, pinned initial data checkpoint and metadata/pool/weights paths, actor Python and supplier input/output parent. Stage this NEW content-addressed adapter bundle and update the script/adapter paths to it. Do not resume the old four-arm journal: use a unique new run ID and fresh output/journal/model paths. Replace the old managed flags with:
+
+```bash
+--coordinate-init-inventory \
+--context-arms hybrid_native,casp_context,edm_context,eloftr_context,hybrid_native_joint \
+--start 90523 --optimizer-updates 10000 --maximum-updates 100523 \
+--windows 0 --next-window-updates 32
+```
+
+Use these exact prior winner environment settings (only checkpoint retention changes to keep storage bounded):
+
+```bash
+export PYTHONHASHSEED=53 HYBRID_SUPPLIER_VERSION=v2
+export HYBRID_PAIR_MICROBATCH=4 HYBRID_GPU_PREFETCH=1 HYBRID_ASYNC_ACK=1 HYBRID_PINNED_REUSE=1
+export HYBRID_WINDOW_UPDATES=32 HYBRID_RUN_WALL_SECONDS=82800 HYBRID_DATA_STORE_BYTES=8589934592
+export HYBRID_PRUNE_CHECKPOINTS=1 HYBRID_RETRY_INCOMPLETE_SUPPLY=1
+```
+
+Effective batch 8, physical microbatch 4, original initial window 8, later windows 32 (last window truncated to exact target), one staged GPU batch shared by all five cells, next-window asynchronous supply, one-batch GPU prefetch, pinned buffer reuse, asynchronous ack and original joint model/data checkpoint resume. The five cells run serially on the same GPU with independent optimizer/RNG. Four source backbones differ, so features are not shared; only input batch is shared. Existing 100k weight files are never modified. The new short train replays the first 10k data batches from the previous qualified producer origin 90523 (not 10k unseen batches or old optimizer resume). Resume only this new run with identical recipe/paths and `--resume`, at its joint journal cursor; original checkpoints remain untouched.
+
+Training budget is 10,000 new updates / cell (80,000 pair exposures each). Fresh AdamW; updates 1–1,000 use direct raw stride-8 coordinate supervision and no refiner execution. Updates 1,001–10,000 use the original author RobustLosses with direct raw warp supervision (`gm_flow` at scale 8), coarse scale 8 and fine scale 4. Raw confidence is constant zero, not a learned raw confidence head. Context LR 1e-4, Tiny/refiner LR 3e-5; both x0.1 at 5k. Backbone frozen for the four main arms; native_joint backbone trainable after 1k with backbone BN eval. Coarse/fine existing state is retained and the author detach before fine stage is preserved. No extra full dense correlation objective. Keep checkpoint milestones at the first committed window boundary at/after 500 and 2k (520 and 2024 with these windows), exact 1000, 5000 and 10000, plus initial and last two rolling checkpoints. `output/coordinate-milestones.jsonl` indexes actual SHA-verified checkpoint references. Export `training.jsonl`, `windows.jsonl`, journal, run descriptor, receipt, milestones, and driver log. No claim that data wait is hidden until telemetry confirms it. If interrupted or approaching the allocation cutoff, resume from the exact new journal; do not change microbatch mid-run. If OOM, stop and report before considering a separate recipe.
+
+Synthetic regression tests are provided in `test_hybrid_coordinate_matching.py` (descriptor read parity, shared-coordinate read, gradients, no old dense path, phase/LR schedule). Run once before production launch with the same Python environment, e.g. `python test_hybrid_coordinate_matching.py` from the new bundle. The production Ray short train and tests have not been executed by the author of this patch. Final inference must use `hybrid_coordinate_matching.forward(model,a,b,cell)` (returns raw and scale8/4 stages), not the old `HybridTiny.forward`; the existing final-eval25 runner is intentionally unchanged. Independent dev metadata must be verified before checkpoint selection; do not use MegaDepth1500 as a tuning loop.
+
+---
+
 ## Production overlap: deferred fused ACK + reusable pinned staging
 
 Default `HYBRID_ASYNC_ACK=1` on the Hybrid Ray producer, with the original CPU lookahead enabled. After all four current-cell receipts are validated, defer that batch's acknowledgment. While the next batch computes, a dedicated producer task acknowledges BOTH previous consumer leases in one RPC before fetching the following batch. This retains the original two outstanding host leases and ordered decoder RNG, never prefetches beyond the active journal window, and drains all ACKs (including the final batch) before any model/data checkpoint. Any exception aborts the uncommitted window; explicit resume restores durable state. No new third host lease, no additional model concurrency. `HYBRID_ASYNC_ACK=0` restores old blocking two-RPC behavior.
