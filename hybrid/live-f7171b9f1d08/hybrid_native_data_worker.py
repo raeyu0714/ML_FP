@@ -42,7 +42,11 @@ class HybridNativeDataWorker(NativeDataWorker):
         from hybrid_parallel_decode import ParallelDecoder,make_timed_producer
         if self.parallel_decoder is not None:
             self.parallel_qualified=self.parallel_decoder.qualified
+            if self.parallel_decoder.disabled_reason is not None:
+                self.parallel_source_error=self.parallel_decoder.disabled_reason
+                self.scene_class=None
             self.parallel_decoder.close()
+            self.parallel_decoder=None
         decoder=self.decoder
         if self.scene_class is not None:
             self.parallel_decoder=ParallelDecoder(decoder,self.decode_workers,self.scene_class)
@@ -60,9 +64,9 @@ class HybridNativeDataWorker(NativeDataWorker):
         import resource
         return dict(node_id=ray.get_runtime_context().get_node_id(),
             requested_decode_workers=self.decode_workers,
-            parallel_decode_active=self.parallel_decoder is not None,
+            parallel_decode_active=self.parallel_decoder is not None and self.parallel_decoder.disabled_reason is None,
             parallel_qualified=self.parallel_decoder.qualified if self.parallel_decoder else False,
-            parallel_source_error=self.parallel_source_error,
+            parallel_source_error=(self.parallel_decoder.disabled_reason if self.parallel_decoder and self.parallel_decoder.disabled_reason else self.parallel_source_error),
             producer_profile=getattr(self.producer,'profile',None),
             host_peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024,
             host_peak_tensor_bytes=self.producer.peak_bytes,
