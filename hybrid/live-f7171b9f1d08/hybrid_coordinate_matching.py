@@ -164,7 +164,22 @@ def forward(model,a,b,cell,*,refine=True):
     final=up+tiny.fine_matcher(torch.cat((f0,warped,up[:,:2]),1))*scale
     return raw,{8:{'flow':m[:,:2],'certainty':m[:,2:]},4:{'flow':final[:,:2],'certainty':final[:,2:]}}
 
+FULL_POLICY={'init_updates':0,'target_updates':100000,'lr_context':1e-4,
+             'lr_tiny':1e-5,'weight_decay':1e-4,'warmup_updates':0,
+             'backbone_policy':'all trainable from first update; backbone BN eval as original',
+             'data_origin':90523,'optimizer':'fresh AdamW','version':'coordinate-full-v1',
+             'initialization':'original pretrained XFeat; fresh context and coarse/fine CNN',
+             'lr_schedule':'constant as original Hybrid runtime'}
+
 def configure_step(runtime):
+    if runtime.recipe.get('coordinate_policy')==FULL_POLICY:
+        runtime.model.requires_grad_(True)
+        runtime.model.tiny.xfeat[0].eval()
+        runtime.model.tiny.coarse_matcher.train(True)
+        runtime.model.tiny.fine_matcher.train(True)
+        runtime.optimizer.param_groups[0]['lr']=FULL_POLICY['lr_tiny']
+        runtime.optimizer.param_groups[1]['lr']=FULL_POLICY['lr_context']
+        return False
     cell=runtime.recipe['context_cell']
     u=runtime.updates
     warm=u<POLICY['warmup_updates']
