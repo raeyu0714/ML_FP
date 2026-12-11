@@ -56,6 +56,7 @@ def main():
     parser.add_argument('--data-store-bytes',type=int,help='Hybrid endpoint store cap; default 8 GiB')
     parser.add_argument('--run-wall-seconds',type=int,help='Allocation wall budget (maximum/default 23 hours, includes 15-minute checkpoint reserve)')
     parser.add_argument('--rpc-timeout-seconds',type=int,help='Individual actor call timeout; default 3600s')
+    parser.add_argument('--coordinate-full-train',action='store_true',help='Fresh four-context 100k coordinate matching; train every module from step one')
     parser.add_argument('--coordinate-init-inventory',type=Path,nargs='?',const=ROOT/'coordinate_init_inventory.json',
                         help='Opt-in 100k Hybrid coordinate continuation; defaults to bundled pinned inventory')
     parser.add_argument('--context-arms',help='Comma-separated cells; default hybrid_native. Matrix requires a new run ID.')
@@ -70,12 +71,17 @@ def main():
     parser.add_argument('--supplier-base-sha256')
     parser.add_argument('--sweep',action='store_true',help='Run all six fresh matrix configurations automatically in this allocation')
     args=parser.parse_args()
-    if args.coordinate_init_inventory is not None:
-        if args.mode!='qualified-original' or args.sweep or args.optimizer_updates!=10000:
-            parser.error('Coordinate continuation requires qualified-original mode, no sweep, and --optimizer-updates 10000')
-        if not args.coordinate_init_inventory.is_file():parser.error('Pinned coordinate initialization inventory missing')
+    if args.coordinate_full_train or args.coordinate_init_inventory is not None:
+        if args.coordinate_full_train and args.coordinate_init_inventory is not None:
+            parser.error('Choose fresh coordinate training OR checkpoint continuation')
+        target=100000 if args.coordinate_full_train else 10000
+        if args.mode!='qualified-original' or args.sweep or args.optimizer_updates!=target:
+            parser.error(f'Coordinate mode requires qualified-original, no sweep, --optimizer-updates {target}')
+        if args.coordinate_init_inventory is not None and not args.coordinate_init_inventory.is_file():
+            parser.error('Pinned coordinate initialization inventory missing')
         if args.context_arms is None:
-            args.context_arms='hybrid_native,casp_context,edm_context,eloftr_context,hybrid_native_joint'
+            args.context_arms='hybrid_native,casp_context,edm_context,eloftr_context'
+            if not args.coordinate_full_train:args.context_arms+=',hybrid_native_joint'
         if args.next_window_updates is None:args.next_window_updates=32
         os.environ.setdefault('HYBRID_PAIR_MICROBATCH','4')
         os.environ.setdefault('HYBRID_GPU_PREFETCH','1')
