@@ -11,6 +11,9 @@ CACHE=Path('/mnt/shared/shared-storage/VLLab_Rae/G2L/model_cache')
 MODES=('gpu','cpu1','cpu_multi')
 WARP_VARIANTS={'hybrid_warp_identity':'identity','hybrid_warp_attention':'attention','hybrid_warp_mnn':'mnn'}
 WARP_MODELS=('hybrid_native',*WARP_VARIANTS)
+COORDINATE_MODELS={'coordinate_native':'hybrid_native','coordinate_casp':'casp_context',
+                   'coordinate_edm':'edm_context','coordinate_eloftr':'eloftr_context'}
+COORDINATE_CONTROLS=('xfeat_mnn','hybrid_native','casp_context','edm_context','eloftr_context','tiny_full__unfrozen','tiny_roma_official')
 SEED=53
 H,W=768,1024
 BUDGET=4096
@@ -45,6 +48,7 @@ def args():
     p.add_argument('--warmup',type=int,default=2)
     p.add_argument('--models',default='',help='optional comma-separated subset; default all 25')
     p.add_argument('--modes',default=','.join(MODES))
+    p.add_argument('--coordinate-latency',action='store_true',help='Fresh training initialization, four coordinate Hybrid architectures, latency only')
     p.add_argument('--warp-ablation',action='store_true',help='opt-in four-arm zero-shot Hybrid warp comparison; separate output directory')
     p.add_argument('--resume',action='store_true')
     p.add_argument('--repair-resume',action='store_true',help='migrate the original failed evaluation and preserve its passed modes')
@@ -58,6 +62,9 @@ def config(a):
     if a.warp_ablation:
         if sha(a.inventory)!=ORIGINAL_INVENTORY_SHA:raise ValueError('Warp ablation requires original checkpoint inventory')
         for mid in WARP_VARIANTS:models[mid]=models['hybrid_native']
+    if a.coordinate_latency:
+        if sha(a.inventory)!=ORIGINAL_INVENTORY_SHA:raise ValueError('Pinned XFeat inventory required')
+        for mid,arm in COORDINATE_MODELS.items():models[mid]=dict(models['xfeat_mnn'],id=mid,updates=0,context_cell=arm,initialization='pretrained XFeat only; seed-53 fresh context and refiners')
     return inv,models
 def checked(entry):
     p=Path(entry['path'])
@@ -312,7 +319,7 @@ def run_child(a,inv,models,mid,mode):
         yy,xx=torch.meshgrid((torch.arange(H,device=device,dtype=flow.dtype)+.5)*2/H-1,
                              (torch.arange(W,device=device,dtype=flow.dtype)+.5)*2/W-1,indexing='ij')
         return sample_dense(torch.cat((torch.stack((xx,yy),-1),flow),-1),cert,i)
-    model=None; method=''; resolution={'external_input_hw':[H,W]}
+    model=None; model_forward=None; method=''; resolution={'external_input_hw':[H,W]}
     if mid=='xfeat_mnn':
         model=ref(); method='official XFeat MNN'
         def match(a,b,i):return model.match_xfeat(a,b,top_k=BUDGET,min_cossim=-1)
@@ -369,6 +376,26 @@ def run_child(a,inv,models,mid,mode):
                 d0['descriptors'][None],d1['descriptors'][None],xy0,xy1,(H,W),(H,W))
             ids=decode_lg(scores,.1)
             return arr(xy0[0,ids[:,0]]),arr(xy1[0,ids[:,1]])
+    elif mid in COORDINATE_MODELS:
+        from tiny_official_model import training_model_class
+        from shared_window_native_tiny import native_rung_class
+        from hybrid_model import HybridTiny
+        from hybrid_context_variants import make_context
+        from hybrid_coordinate_matching import forward as coordinate_forward,VERSION
+        from vendor.xfeat.model import XFeatModel
+        author=training_model_class(hy/'vendor/author/train_tiny_roma_v1_outdoor.py')
+        arm=COORDINATE_MODELS[mid]
+        # Reset exactly at construction, as production build_runtime does.
+        random.seed(SEED); np.random.seed(SEED); torch.manual_seed(SEED)
+        bb=XFeatModel(); bb.load_state_dict(xfeat_state(),strict=True)
+        tiny=native_rung_class(author)(bb,'tiny_full','unfrozen'); tiny.exact_softmax=True
+        model=HybridTiny(tiny,make_context(arm)).to(device).eval()
+        auxiliary['coordinate_initialization']={'seed':SEED,'updates':0,'arm':arm,'matching_version':VERSION,
+            'xfeat_checkpoint':models['xfeat_mnn'],'parameters':sum(p.numel() for p in model.parameters()),
+            'no_tiny_dense_correlation':True,'untrained_accuracy_not_evaluated':True}
+        method='fresh coordinate-read Hybrid; raw warp + coarse/fine CNN; common dense sampling'
+        def model_forward(a,b):return coordinate_forward(model,a,b,arm)[1]
+        def match(a,b,i):return dense_forward(lambda batch:model_forward(batch['im_A'],batch['im_B']),a,b,i)
     elif (mid.startswith('tiny_') and '__' in mid) or mid in ('hybrid_native','casp_context','edm_context','eloftr_context') or mid in WARP_VARIANTS:
         from tiny_official_model import training_model_class
         from shared_window_native_tiny import native_rung_class
@@ -497,7 +524,7 @@ def run_child(a,inv,models,mid,mode):
     if a.smoke:
         p0,p1,row,ms=pair_call(indices[0])
         result={'status':'passed','matches':len(p0),'latency_ms':ms,'auxiliary':auxiliary}
-        if mode=='gpu':
+        if mode=='gpu' and not a.coordinate_latency:
             err,n,failure=pose(p0,p1,row,indices[0])
             if failure not in (None,'insufficient_matches','no_pose'):raise RuntimeError('Smoke pose solver: '+str(failure))
             result.update(pose_error_deg=err,pose_failure=failure)
@@ -506,14 +533,14 @@ def run_child(a,inv,models,mid,mode):
     for i in indices[:a.warmup]:pair_call(i)
     if mode=='gpu':torch.cuda.reset_peak_memory_stats()
     # Time identical pair subset on every device. GPU accuracy uses all pairs.
-    measured=range(1500) if mode=='gpu' else indices
+    measured=range(1500) if mode=='gpu' and not a.coordinate_latency else indices
     rows=[]
     with (directory/'pairs.jsonl').open('w') as log:
         for i in measured:
             p0,p1,row,ms=pair_call(i)
             result={'index':i,'pair_names':row['pair_names'],'scene_id':row.get('scene_id'),
                     'matches':len(p0),'latency_ms':ms,'latency_subset':i in indices}
-            if mode=='gpu':
+            if mode=='gpu' and not a.coordinate_latency:
                 err,n,failure=pose(p0,p1,row,i);result.update(pose_error_deg=err,inliers=n,pose_failure=failure)
             rows.append(result); log.write(json.dumps(result,allow_nan=False)+'\n');log.flush()
             if len(rows)%50==0 or len(rows)==len(measured):
@@ -529,7 +556,26 @@ def run_child(a,inv,models,mid,mode):
         'peak_process_rss_kib':resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
         'auxiliary':auxiliary,'metadata_sha256':inv['metadata_sha256'],
         'environment_file':str(directory/'environment.json')}
-    if mode=='gpu':
+    if a.coordinate_latency:
+        result.update(latency_only=True,mean_matches=float(np.mean([r['matches'] for r in rows])))
+        if model_forward is not None:
+            # Separate second pass: input tensors already on device; no disk,
+            # transfer, output sampling or coordinate conversion. Sync each pair.
+            forward_times=[]
+            with torch.inference_mode():
+                for i in indices:
+                    (a0,b0),_=get_pair(i); a0,b0=tensor(a0),tensor(b0)
+                    sync(); tick=time.perf_counter()
+                    stages=model_forward(a0,b0); sync()
+                    forward_times.append((time.perf_counter()-tick)*1000)
+                    if not all(bool(torch.isfinite(v['flow']).all()) and bool(torch.isfinite(v['certainty']).all()) for v in stages.values()):
+                        raise ValueError('Nonfinite coordinate forward output')
+                    del stages,a0,b0
+            save(directory/'forward_latency.json',{'indices':indices,'milliseconds':forward_times,
+                'boundary':'device-resident RGB tensors to scale4/8 flow+certainty; excludes sampling and transfer'})
+            result.update(forward_mean_ms=float(np.mean(forward_times)),forward_p50_ms=float(np.median(forward_times)),
+                          forward_p95_ms=float(np.percentile(forward_times,95)))
+    if mode=='gpu' and not a.coordinate_latency:
         errors=[r['pose_error_deg'] for r in rows]
         result.update(auc5=auc(errors,5),auc10=auc(errors,10),auc20=auc(errors,20),
                       pose_failures=sum(e is None for e in errors),mean_matches=float(np.mean([r['matches'] for r in rows])))
@@ -542,7 +588,12 @@ def run_child(a,inv,models,mid,mode):
     print(json.dumps(result,allow_nan=False),flush=True)
 
 def parent(a,inv,models):
-    selected=a.models.split(',') if a.models else (list(WARP_MODELS) if a.warp_ablation else list(models))
+    selected=a.models.split(',') if a.models else (list(COORDINATE_MODELS) if a.coordinate_latency else list(WARP_MODELS) if a.warp_ablation else list(models))
+    if a.coordinate_latency:
+        if a.warp_ablation or a.repair_resume or a.prepare_deps or not set(selected)<=set(COORDINATE_MODELS)|set(COORDINATE_CONTROLS):
+            raise ValueError('Coordinate latency permits only coordinate models and listed controls')
+        if a.output.resolve().name in ('final-eval-25','hybrid-warp-ablation'):
+            raise ValueError('Use a separate coordinate latency output')
     if a.warp_ablation and (a.repair_resume or not set(selected)<=set(WARP_MODELS)):
         raise ValueError('Warp ablation requires separate output and only four Hybrid arms')
     if a.warp_ablation and a.output.resolve().name=='final-eval-25':
@@ -558,6 +609,7 @@ def parent(a,inv,models):
         'metadata_path':str((a.metadata or Path(inv['metadata'])).resolve()),'g2l':str(a.g2l.resolve()),
         'input_hw':[H,W],'latency_pairs':a.latency_pairs,'warmup':a.warmup,'cpu_threads':a.cpu_threads or cpu_threads(),
         'seed':SEED,'budget':BUDGET,'models':selected,'modes':modes,'git':shell('git','-C',str(ROOT),'rev-parse','HEAD')}
+    if a.coordinate_latency:protocol['coordinate_latency_only']=True
     protocol_path=a.output/'protocol.json'
     if a.repair_resume and not a.resume:raise ValueError('--repair-resume requires --resume')
     if protocol_path.exists():
@@ -614,6 +666,8 @@ def parent(a,inv,models):
         save(a.output/'results.json',data)
         fields=['model','status','auc5','auc10','auc20','pose_failures','gpu_mean_ms','gpu_p50_ms','gpu_p95_ms',
                 'cpu1_mean_ms','cpu1_p50_ms','cpu1_p95_ms','cpu_multi_mean_ms','cpu_multi_p50_ms','cpu_multi_p95_ms','cpu_multi_threads','gpu_peak_allocated_bytes','gpu_peak_reserved_bytes']
+        if a.coordinate_latency:
+            fields += [m+'_forward_'+k+'_ms' for m in modes for k in ('mean','p50','p95')]
         with (a.output/'comparison.csv').open('w',newline='') as f:
             writer=csv.DictWriter(f,fieldnames=fields);writer.writeheader()
             for mid in selected:
@@ -622,6 +676,8 @@ def parent(a,inv,models):
                 for m in modes:
                     v=by.get(m,{})
                     for k in ('mean','p50','p95'):row[m+'_'+k+'_ms']=v.get('latency_'+k+'_ms')
+                    if a.coordinate_latency:
+                        for k in ('mean','p50','p95'):row[m+'_forward_'+k+'_ms']=v.get('forward_'+k+'_ms')
                     if m=='gpu':
                         row.update({k:v.get(k) for k in ('auc5','auc10','auc20','pose_failures')})
                         row['gpu_peak_allocated_bytes']=v.get('peak_gpu_allocated_bytes')
@@ -642,6 +698,7 @@ def parent(a,inv,models):
                  '--g2l',str(a.g2l),'--latency-pairs',str(a.latency_pairs),'--warmup',str(a.warmup),
                  '--cpu-threads',str(protocol['cpu_threads']),'--child',mid,mode]
             if a.warp_ablation:cmd+=['--warp-ablation']
+            if a.coordinate_latency:cmd+=['--coordinate-latency']
             if a.dataset_root:cmd+=['--dataset-root',str(a.dataset_root)]
             if a.metadata:cmd+=['--metadata',str(a.metadata)]
             print('SMOKE',mid,mode,flush=True)
