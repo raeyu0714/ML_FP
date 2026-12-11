@@ -1,3 +1,25 @@
+# Data-wait optimization: resume-safe parallel producer (opt-in)
+
+The r3 live log at 1559 updates showed 1.563 s/step over the last 256 steps: ~1.001 s exposed data wait, ~0.504 s model worker, and only ~0.00024 s exposed H2D. The existing next-batch prefetch already works; the decoder/CPU/Ray supply rate is the problem. This patch changes engineering settings only, not model state, recipe, data protocol, original sampler, effective batch, microbatch, or window length.
+
+On the next normal allocation or controlled committed-boundary stop of the existing run, deploy a new immutable adapter bundle and resume the SAME run/journal, not a fresh run. Keep the original source and all qualified path arguments, all four cells, --coordinate-full-train, --optimizer-updates 100000, --maximum-updates 190523, --start 90523, --next-window-updates 32, microbatch 4, Supplier V2, GPU prefetch and async ACK. Set:
+
+```bash
+export HYBRID_DECODE_WORKERS=2 HYBRID_DATA_COLOCATE=1
+# Optional independent engineering comparison at a later committed boundary:
+# export HYBRID_DECODE_WORKERS=4
+```
+
+The producer still reserves 2 Ray CPU resources. Two pair threads are the first setting; four may hide IO stalls but may also oversubscribe that reservation. The original next-batch pipeline and 512 MiB host lease bound are unchanged. Soft Ray node affinity requests the same node as the GPU task, not a guaranteed placement; compare actor/trainer node IDs in logs. Do not request multiple GPU jobs for the same journal or terminate a live allocation just to benchmark.
+
+For the exact audited RoMa source (77f8d688...), deterministic image/depth IO, resize, geometry and augmentation for 8 pairs execute in parallel using isolated per-pair NumPy RandomState states derived in the original order. The first real batch is decoded once serially and once in an independent probe and compared by original input SHA-256, paths and data RNG checkpoint; the real batch remains the original serial one. Source mismatch or initial parity failure disables the parallel path and logs the reason; subsequent unexpected RNG/decode errors abort the uncommitted window rather than substituting data. Input hash uses the same canonical SHA without copying each contiguous tensor into a bytes object. The original per-batch leases and joint checkpoint transaction are preserved.
+
+At every committed window, decode_pipeline_profile records separate decode/freeze/hash timings, actor RPC and Ray object retrieval, source/qualification/fallback state, producer node, RSS, and original stage timings (the latter are cumulative for the actor). Use the 2nd/3rd steady windows for comparison against the prior ~1 s data wait; exclude the first parity window. Compare total committed updates/hour including window boundaries, not only GPU worker time. For a short evaluation use --resume --windows 3, then resume --windows 0 from the new committed cursor; on a single uninterrupted resume use --windows 0 directly. For a fallback run set HYBRID_DECODE_WORKERS=0 and HYBRID_DATA_COLOCATE=0; the recipe and journal identity are unchanged.
+
+CPU synthetic tests: from repository root, `PYTHONPATH="$PWD/hybrid/live-f7171b9f1d08:$PWD/lg-tiny/v58-original/scripts" python hybrid/live-f7171b9f1d08/test_hybrid_parallel_decode.py`. No real Ray/GPU or synthetic tests have been executed for this patch. The first actual parity comparison is an automatic runtime guard, not a claim of validated parallel throughput.
+
+---
+
 # Recommended experiment: fresh four-context 100k coordinate training
 
 This supersedes the optional warm-start short-training plan below. Start a new run (not the existing 100k journal and not the 10k continuation). All four original context arms train jointly with their own XFeat backbone and both Tiny CNN refiners from the first optimizer update. Initial backbone is the original pinned pretrained XFeat, exactly as in the old 100k training; Attention and CNN refiners use the original fresh seed-53 constructors. No 100k Hybrid checkpoint is loaded. Same original constant AdamW learning rates: Tiny/backbone/refiners 1e-5, context 1e-4, weight decay 1e-4, gradient clip 1. XFeat BN remains in eval mode as in original training but backbone parameters receive gradients. Preserve the author coarse-to-fine detach. Supervise raw attention coordinate output, coarse and fine at every step using the existing author RobustLosses.
