@@ -206,6 +206,10 @@ class HybridNativeRuntime:
         self.validate_batch(batch)
         self.model.train(True)
         self.model.tiny.xfeat[0].eval()
+        coordinate=self.recipe.get('matching_mode')=='coordinate-read-v1'
+        if coordinate:
+            from hybrid_coordinate_matching import configure_step,forward as coordinate_forward
+            warm=configure_step(self)
         self.optimizer.zero_grad(set_to_none=True)
         losses = []
         for index in range(0, 8, self.microbatch):
@@ -213,11 +217,21 @@ class HybridNativeRuntime:
             pair = {k: (v[index:stop] if torch.is_tensor(v) and v.ndim > 0 and v.shape[0] == 8
                         else v[index:stop] if isinstance(v, (list, tuple)) and len(v) == 8
                         else v) for k, v in batch.items()}
-            output, _ = forward(self.model.tiny,self.model.context,pair['im_A'],pair['im_B'])
+            if coordinate:
+                raw,stages=coordinate_forward(self.model,pair['im_A'],pair['im_B'],self.recipe['context_cell'],refine=not warm)
+                if warm:
+                    output={8:raw}
+                else:
+                    # Pinned author RobustLosses supports gm_flow supervision
+                    # at scale 8, using the SAME GT warp as coarse delta loss.
+                    output={8:dict(stages[8],gm_flow=raw['flow'],gm_certainty=raw['certainty']),4:stages[4]}
+            else:
+                output, _ = forward(self.model.tiny,self.model.context,pair['im_A'],pair['im_B'])
             loss = self.objective(output, pair) * (self.microbatch / 8)
             loss.backward()
             losses.append(loss.detach())
             del output, loss, pair
+            if coordinate:del raw,stages
         # Do not synchronize the host twice per pair. Reject nonfinite loss or
         # gradients before the single optimizer update for the effective batch.
         total_loss = torch.stack(losses).sum()
@@ -230,7 +244,10 @@ class HybridNativeRuntime:
         return dict(loss=float(total_loss), optimizer_updates=1,
                     grad_norm=float(grad), batch_index=identity['batch_index'],
                     next_batch=self.next_batch, physical_batch=self.microbatch,
-                    effective_batch=8, pair_microbatch=self.microbatch)
+                    effective_batch=8, pair_microbatch=self.microbatch,
+                    **({'matching_mode':'coordinate-read-v1','training_phase':'attention' if warm else 'joint',
+                        'lr_tiny':self.optimizer.param_groups[0]['lr'],'lr_context':self.optimizer.param_groups[1]['lr']}
+                       if coordinate else {}))
 
     def state_dict(self):
         if self.data_identity is None:
