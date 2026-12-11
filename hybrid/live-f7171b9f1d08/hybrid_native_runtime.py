@@ -228,6 +228,9 @@ class HybridNativeRuntime:
             else:
                 output, _ = forward(self.model.tiny,self.model.context,pair['im_A'],pair['im_B'])
             loss = self.objective(output, pair) * (self.microbatch / 8)
+            # A batch with no visible geometry can yield a constant author
+            # loss; keep a zero-gradient path for the raw matching head.
+            if coordinate:loss=loss+raw['flow'].sum()*0.
             loss.backward()
             losses.append(loss.detach())
             del output, loss, pair
