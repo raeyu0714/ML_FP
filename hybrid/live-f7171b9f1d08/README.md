@@ -1,3 +1,29 @@
+# Recommended experiment: fresh four-context 100k coordinate training
+
+This supersedes the optional warm-start short-training plan below. Start a new run (not the existing 100k journal and not the 10k continuation). All four original context arms train jointly with their own XFeat backbone and both Tiny CNN refiners from the first optimizer update. Initial backbone is the original pinned pretrained XFeat, exactly as in the old 100k training; Attention and CNN refiners use the original fresh seed-53 constructors. No 100k Hybrid checkpoint is loaded. Same original constant AdamW learning rates: Tiny/backbone/refiners 1e-5, context 1e-4, weight decay 1e-4, gradient clip 1. XFeat BN remains in eval mode as in original training but backbone parameters receive gradients. Preserve the author coarse-to-fine detach. Supervise raw attention coordinate output, coarse and fine at every step using the existing author RobustLosses.
+
+Use the same qualified production invocation and new content-addressed adapter bundle; replace old run/output/model/journal paths with a unique new run. Remove old --resume, --sweep and --coordinate-init-inventory flags for a fresh launch. Set:
+
+```bash
+--coordinate-full-train \
+--context-arms hybrid_native,casp_context,edm_context,eloftr_context \
+--start 90523 --optimizer-updates 100000 --maximum-updates 190523 \
+--windows 0 --next-window-updates 32
+```
+
+```bash
+export PYTHONHASHSEED=53 HYBRID_SUPPLIER_VERSION=v2
+export HYBRID_PAIR_MICROBATCH=4 HYBRID_GPU_PREFETCH=1 HYBRID_ASYNC_ACK=1 HYBRID_PINNED_REUSE=1
+export HYBRID_WINDOW_UPDATES=32 HYBRID_RUN_WALL_SECONDS=82800 HYBRID_DATA_STORE_BYTES=8589934592
+export HYBRID_PRUNE_CHECKPOINTS=1 HYBRID_RETRY_INCOMPLETE_SUPPLY=1
+```
+
+Effective batch 8 pairs/cell, microbatch 4, same initial 8-batch supply and subsequent 32-batch windows. Four models (the former fifth Native joint arm is now redundant because all backbones train). Reuse original producer origin and ordered pool/RNG, supplier V2, CPU decode/async ack, shared input batch, H2D pinned reuse, one-batch prefetch and next-window prefetch. 100k updates and 800k pair exposures per cell, 3.2M cumulative exposures across four cells on the shared schedule, not distinct pairs. Keep initial and milestone checkpoint references at 1k, 5k, 10024, 20008, 50024, 75016 and 100000 committed updates with rolling retention. Resume only this new run with identical flags and --resume after an allocation cutoff. Exact completion: all four cells 100000 updates, joint data cursor 190523, no active window. Export loss/time/memory and data wait telemetry; do not claim the old throughput or full hiding until measured. If OOM stop rather than silently changing the recipe. No separate sweep required.
+
+The full training flag uses the same coordinate-read implementation described below, but not its warm-start policy. Synthetic tests include a full-training gradient/constant-LR regression. Actual Ray launch, GPU memory and convergence remain unverified. The original evaluator does not yet support the new matching forward; use the coordinate implementation for subsequent evaluation rather than calling the old dense-correlation Hybrid forward.
+
+---
+
 # Coordinate-read Hybrid short training (new independent lineage)
 
 Opt-in with `--coordinate-init-inventory` (no value needed: the original byte-identical, SHA-pinned model inventory is bundled). All four original 100k checkpoints are verified by SHA/size, identity, update count and strict state loading. The fifth cell `hybrid_native_joint` starts from Native's same checkpoint, and only unfreezes its backbone after the 1k warmup. All five keep the original Coarse and Fine CNN parameters. No Tiny stride-8 full dense correlation or exact softmax is called. CasP retains its original stride-16 regional top-k routing; Native and ELoFTR read at stride 16, EDM at stride 32. The A->B attention score computation jointly reads features and normalized target coordinates; B->A retains the original feature read. No new Q/K/V weights. This uses SDPA with padded head dimensions and explicit original scale; backend, memory and throughput must be measured, not assumed.
