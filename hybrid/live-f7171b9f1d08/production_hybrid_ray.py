@@ -148,7 +148,8 @@ def _finalize_production_run(*,journal,args,descriptor,outcomes,initial_updates,
         'ray_address':args.ray_address,'elapsed_seconds':time.monotonic()-started,
         'fixture_only':False,'ray_actually_executed':True}
     if recipe.get('matching_mode')=='coordinate-read-v1':
-        receipt.update(matching_mode=recipe['matching_mode'],initialization_updates_per_cell=100000,
+        receipt.update(matching_mode=recipe['matching_mode'],
+            initialization_updates_per_cell=recipe['coordinate_policy']['init_updates'],
             initialization=recipe['initialization'],coordinate_policy=recipe['coordinate_policy'],
             new_optimizer_updates_per_cell=target,data_schedule_replayed=True)
     receipt_path.write_text(json.dumps(receipt,indent=2)+'\n')
@@ -312,13 +313,25 @@ def _run(args):
     from hybrid_context_variants import make_context,parse_arms,CONTEXT_VERSION
     from hybrid_context_matrix_worker import ContextMatrixWorker
     coordinate_inventory=getattr(args,'coordinate_init_inventory',None)
-    coordinate=coordinate_inventory is not None
+    coordinate_full=bool(getattr(args,'coordinate_full_train',False))
+    if coordinate_full and coordinate_inventory is not None:
+        raise ValueError('Fresh coordinate training and checkpoint continuation are mutually exclusive')
+    coordinate=coordinate_full or coordinate_inventory is not None
     selected=getattr(args,'context_arms',None) or os.environ.get('HYBRID_CONTEXT_ARMS')
     if coordinate:
-        from hybrid_coordinate_matching import parse_cells,load_inventory,base_arm,initialize,POLICY,VERSION
-        arms=parse_cells(selected)
-        init_rows=load_inventory(coordinate_inventory,arms)
-        if args.optimizer_updates!=10000:raise ValueError('Coordinate short train requires 10000 new updates')
+        from hybrid_coordinate_matching import parse_cells,load_inventory,base_arm,initialize,POLICY,FULL_POLICY,VERSION
+        if coordinate_full:
+            from hybrid_context_variants import ARMS
+            arms=sorted(ARMS) if selected is None else parse_arms(selected)
+            if set(arms)!=set(ARMS):raise ValueError('Fresh 100k coordinate run requires exactly the four original contexts')
+            if args.optimizer_updates!=100000:raise ValueError('Fresh coordinate training requires 100000 updates')
+            coordinate_policy=FULL_POLICY
+            init_rows={'kind':'pretrained_xfeat_only','sha256':_sha(args.xfeat),'seed':53}
+        else:
+            arms=parse_cells(selected)
+            init_rows=load_inventory(coordinate_inventory,arms)
+            coordinate_policy=POLICY
+            if args.optimizer_updates!=10000:raise ValueError('Coordinate short train requires 10000 new updates')
     else:
         arms=parse_arms(selected)
     matrix=coordinate or arms!=['hybrid_native']
@@ -575,7 +588,7 @@ def _run(args):
         if matrix:
             recipe.update(context_matrix_version=CONTEXT_VERSION,context_arms=arms)
         if coordinate:
-            recipe.update(matching_mode=VERSION,coordinate_policy=POLICY,
+            recipe.update(matching_mode=VERSION,coordinate_policy=coordinate_policy,
                 initialization=init_rows,model='HybridTiny/coordinate-read+coarse+fine',
                 loss='author RobustLosses raw stride8 gm_flow plus native scale8/4 refinements')
         if microbatch is None:
@@ -741,13 +754,13 @@ def _run(args):
             tiny=native_rung_class(training_model_class(Path(args.adapter_root)/'vendor/author/train_tiny_roma_v1_outdoor.py'))(backbone,'tiny_full','unfrozen')
             tiny.exact_softmax=True
             model=HybridTiny(tiny,make_context(base_arm(cell) if coordinate else cell))
-            if coordinate:initialize(model,init_rows[cell])
+            if coordinate and not coordinate_full:initialize(model,init_rows[cell])
             model=model.to(args.device)
             objective=RobustLosses(ce_weight=.01,local_dist={4:4},depth_interpolation_mode='bilinear',
                 alpha={4:.15,8:.15},c=1e-4,epe_mask_prob_th=.001)
             cell_recipe=dict(recipe,context_cell=cell) if matrix else recipe
             runtime=HybridNativeRuntime(model,objective,run_id=recipe['run_id'],recipe=cell_recipe,
-                **({'lr_tiny':POLICY['lr_tiny'],'lr_context':POLICY['lr_context']} if coordinate else {}))
+                **({'lr_tiny':coordinate_policy['lr_tiny'],'lr_context':coordinate_policy['lr_context']} if coordinate else {}))
             return runtime
         runtimes={cell:build_runtime(cell) for cell in arms}
         from hybrid_native_runtime import capture_rng,restore_rng
@@ -923,7 +936,8 @@ def _run(args):
             protected.add(model_root/'hybrid-initial.pt')
             removed=[]
             u=state['next_batch_index']-args.start
-            if coordinate and u in (520,1000,2024,5000,10000):
+            milestones=(1000,5000,10024,20008,50024,75016,100000) if coordinate_full else (520,1000,2024,5000,10000)
+            if coordinate and u in milestones:
                 receipt=out/'coordinate-milestones.jsonl'
                 with receipt.open('a',encoding='utf-8') as handle:
                     for cell,row in state['cells'].items():
