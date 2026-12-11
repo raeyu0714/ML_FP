@@ -1,3 +1,21 @@
+# Pre-training coordinate Hybrid latency benchmark
+
+Before the fresh 100k run, measure the four exact coordinate-read architectures (Native, CasP, EDM, ELoFTR) at update 0, initialized by the production seed-53 constructors and pinned original pretrained XFeat weights. No old Hybrid 100k checkpoint is loaded for these four models. No training, no pose solver, no AUC, no extra dependencies/downloads.
+
+Run on the same RTX 5090 / 4 CPU Ray worker used for the final-eval25 benchmark:
+
+```bash
+python -u evaluation/run_all.py --coordinate-latency \
+  --output /mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/coordinate-latency-init \
+  --cpu-threads 4 --latency-pairs 32 --warmup 2 --resume
+```
+
+Expected 12/12 model-mode records: four coordinate architectures × GPU, CPU1, CPU4. Same exact 32 evenly spaced real MegaDepth1500 image pairs, 768×1024, 4096 match cap, FP32 with TF32 disabled, same end-to-end latency boundary as the previous evaluation. The common dense output sampler is unchanged; untrained outputs may change the number of valid samples, so record mean matches and do not infer accuracy from timing. Each coordinate arm also measures a separate device-resident model-forward pass (RGB tensors to scale-8/4 flow and certainty, excluding IO/transfer/sampling), after the end-to-end pass. GPU synchronization brackets both timing boundaries; peak memory includes the whole measurement. Save mean, p50, p95, GPU peak allocated/reserved, process RSS, hardware/software environment, per-pair timings and separate forward_latency.json. No AUC is computed; blank accuracy columns are intentional.
+
+Optional same-run controls: append `--models coordinate_native,coordinate_casp,coordinate_edm,coordinate_eloftr,xfeat_mnn,hybrid_native` for 18 records instead of 12 (use a different new output directory). Controls use their original verified weights and only end-to-end timings. Use the same immutable git revision on resume; don't overwrite final-eval25 or warp-ablation. Export comparison.csv, results.json, protocol.json, per-mode logs and environment records. Timing is not an estimate of 100k training throughput or eventual accuracy. The implementation uses the exact coordinate forward selected for training, not the old HybridTiny.forward. Actual execution is not yet verified.
+
+---
+
 # Zero-shot Hybrid warp ablation
 
 Run four arms with the original verified Hybrid Native 100k checkpoint, strict weight loading, no training, unchanged XFeat/context and both Tiny refinement CNNs. Never modify the completed 25-model benchmark.
