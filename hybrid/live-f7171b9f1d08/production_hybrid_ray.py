@@ -307,8 +307,17 @@ def _run(args):
     from hybrid_model import HybridTiny,HybridContext
     from hybrid_context_variants import make_context,parse_arms,CONTEXT_VERSION
     from hybrid_context_matrix_worker import ContextMatrixWorker
-    arms=parse_arms(getattr(args,'context_arms',None) or os.environ.get('HYBRID_CONTEXT_ARMS'))
-    matrix=arms!=['hybrid_native']
+    coordinate_inventory=getattr(args,'coordinate_init_inventory',None)
+    coordinate=coordinate_inventory is not None
+    selected=getattr(args,'context_arms',None) or os.environ.get('HYBRID_CONTEXT_ARMS')
+    if coordinate:
+        from hybrid_coordinate_matching import parse_cells,load_inventory,base_arm,initialize,POLICY,VERSION
+        arms=parse_cells(selected)
+        init_rows=load_inventory(coordinate_inventory,arms)
+        if args.optimizer_updates!=10000:raise ValueError('Coordinate short train requires 10000 new updates')
+    else:
+        arms=parse_arms(selected)
+    matrix=coordinate or arms!=['hybrid_native']
     if matrix and args.run_id=='hybrid-f7171b9f1d08':
         raise ValueError('A context matrix requires a NEW run ID; never alter the existing Hybrid lineage')
     cell_specs=[{'cell_id':cell,'trainable':True} for cell in arms]
@@ -561,6 +570,10 @@ def _run(args):
             'loss':'native RobustLosses'}
         if matrix:
             recipe.update(context_matrix_version=CONTEXT_VERSION,context_arms=arms)
+        if coordinate:
+            recipe.update(matching_mode=VERSION,coordinate_policy=POLICY,
+                initialization=init_rows,model='HybridTiny/coordinate-read+coarse+fine',
+                loss='author RobustLosses raw stride8 gm_flow plus native scale8/4 refinements')
         if microbatch is None:
             if resuming:
                 matches=[n for n in (1,2,4,8)
@@ -723,11 +736,14 @@ def _run(args):
             backbone.load_state_dict(torch.load(args.xfeat,map_location='cpu',weights_only=True),strict=True)
             tiny=native_rung_class(training_model_class(Path(args.adapter_root)/'vendor/author/train_tiny_roma_v1_outdoor.py'))(backbone,'tiny_full','unfrozen')
             tiny.exact_softmax=True
-            model=HybridTiny(tiny,make_context(cell)).to(args.device)
+            model=HybridTiny(tiny,make_context(base_arm(cell) if coordinate else cell))
+            if coordinate:initialize(model,init_rows[cell])
+            model=model.to(args.device)
             objective=RobustLosses(ce_weight=.01,local_dist={4:4},depth_interpolation_mode='bilinear',
                 alpha={4:.15,8:.15},c=1e-4,epe_mask_prob_th=.001)
             cell_recipe=dict(recipe,context_cell=cell) if matrix else recipe
-            runtime=HybridNativeRuntime(model,objective,run_id=recipe['run_id'],recipe=cell_recipe)
+            runtime=HybridNativeRuntime(model,objective,run_id=recipe['run_id'],recipe=cell_recipe,
+                **({'lr_tiny':POLICY['lr_tiny'],'lr_context':POLICY['lr_context']} if coordinate else {}))
             return runtime
         runtimes={cell:build_runtime(cell) for cell in arms}
         from hybrid_native_runtime import capture_rng,restore_rng
@@ -909,6 +925,17 @@ def _run(args):
                     q=Path(reference['path'])
                     if q.parent!=root or q.is_symlink() or not q.is_file():
                         raise ValueError('Unexpected committed checkpoint retention path')
+                    # Keep selected model milestones, without changing the
+                    # original eight-update first window or 32-update supply.
+                    u=state['next_batch_index']-args.start
+                    milestones=(520,1000,2024,5000,10000)
+                    if coordinate and cell!='data_stream' and u in milestones:
+                        receipt=out/'coordinate-milestones.jsonl'
+                        with receipt.open('a',encoding='utf-8') as handle:
+                            handle.write(json.dumps({'cell':cell,'updates':u,'checkpoint':reference},allow_nan=False)+'\n')
+                        # Remove this from rolling deletion eligibility; the
+                        # checkpoint remains immutable in the original store.
+                        preexisting.add(str(q))
                     if str(q) not in preexisting and q not in recent[cell]:
                         recent[cell].append(q)
                     while len(recent[cell])>2:
