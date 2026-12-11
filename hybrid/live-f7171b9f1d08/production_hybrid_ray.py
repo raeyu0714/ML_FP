@@ -732,9 +732,8 @@ def _run(args):
         if colocate not in ('0','1'):raise ValueError('HYBRID_DATA_COLOCATE must be 0 or 1')
         producer_env=actor_env
         producer_options={}
-        if decode_workers:
-            producer_env=dict(actor_env,env_vars=dict(actor_env['env_vars'],
-                OMP_NUM_THREADS='1',MKL_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1'))
+        # Preserve the previous actor BLAS/OMP environment for the serial
+        # parity reference; the parallel worker initializer limits Torch threads.
         if colocate=='1':
             from ray.util.scheduling_strategies import NodeAffinitySchedulingStrategy
             producer_options['scheduling_strategy']=NodeAffinitySchedulingStrategy(
