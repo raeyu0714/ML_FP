@@ -1,0 +1,381 @@
+{
+  "root": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-warp-ablation",
+  "errors": [],
+  "files": [
+    {
+      "path": "comparison.csv",
+      "bytes": 1424,
+      "sha256": "481ca9211f33db1f38b708912df37d39e4dc6b87c7269c6f8392798bf62f7a1e"
+    },
+    {
+      "path": "hybrid_native/cpu1/driver.log",
+      "bytes": 1454,
+      "sha256": "cd8628e55aa37a7c266e5d7380b20040b4a1d5e14c66953de2b97e06c8ced6a7"
+    },
+    {
+      "path": "hybrid_native/cpu1/environment.json",
+      "bytes": 11921,
+      "sha256": "cdf4123fe7e1cac83ef46fefcb3dbe981f868062b1faf205b6044eaf89b1eefe"
+    },
+    {
+      "path": "hybrid_native/cpu1/metrics.json",
+      "bytes": 1655,
+      "sha256": "e2d90d1324f1c66c79a9965e85e7db896552c0b45045fb4a6f3bfc75778f9f75"
+    },
+    {
+      "path": "hybrid_native/cpu1/pairs.jsonl",
+      "bytes": 7818,
+      "sha256": "3366607d37e2b309d7daeb2c9d95fdc1d17881d80e837d8977476a7b42938bfc"
+    },
+    {
+      "path": "hybrid_native/cpu1/smoke.json",
+      "bytes": 98,
+      "sha256": "ce32a40d43ae9f9a44e459b4471097ee9234b50e2a6a473c2b279068a14d486e"
+    },
+    {
+      "path": "hybrid_native/cpu1/smoke.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "hybrid_native/cpu_multi/driver.log",
+      "bytes": 1472,
+      "sha256": "c341135289633cb07a232ead5fdeabef25ff635b8151a130de6bdc90d614bd5b"
+    },
+    {
+      "path": "hybrid_native/cpu_multi/environment.json",
+      "bytes": 11921,
+      "sha256": "a60e7c59258a6b0940162df797a455d901cf5e7024ad3de78c8222b952c56597"
+    },
+    {
+      "path": "hybrid_native/cpu_multi/metrics.json",
+      "bytes": 1668,
+      "sha256": "0fcafa7c3d4bd954c05f17dd886d9181041b5df39c3e1fc748999fd9d6553c3c"
+    },
+    {
+      "path": "hybrid_native/cpu_multi/pairs.jsonl",
+      "bytes": 7832,
+      "sha256": "668182e9bd295013493f452c3635125f921a12966b12000dab13dd6305d24358"
+    },
+    {
+      "path": "hybrid_native/cpu_multi/smoke.json",
+      "bytes": 99,
+      "sha256": "a22c60b00fbe8907905f96a9a0383d4ba435c6263b47f5d710aab8f232eb6d67"
+    },
+    {
+      "path": "hybrid_native/cpu_multi/smoke.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "hybrid_native/gpu/driver.log",
+      "bytes": 2448,
+      "sha256": "f59145d9fae29ccadf4c02fe27e22d91480a3a0562c33263d55e6cf1e975594d"
+    },
+    {
+      "path": "hybrid_native/gpu/environment.json",
+      "bytes": 12353,
+      "sha256": "65fd8180f2a09bbce3c0e6e29909fb3f579c99ee7c87cc2d2d75ecbb40ee3951"
+    },
+    {
+      "path": "hybrid_native/gpu/metrics.json",
+      "bytes": 1806,
+      "sha256": "01affbc5d02087e88893d9b69af4d38c60c2b88ccb10f727b7f3ce38f2434a71"
+    },
+    {
+      "path": "hybrid_native/gpu/pairs.jsonl",
+      "bytes": 483481,
+      "sha256": "cc90ab9346c3134497ad9285326bd8d9e1380511d26589b11c28a10c092baf25"
+    },
+    {
+      "path": "hybrid_native/gpu/smoke.json",
+      "bytes": 162,
+      "sha256": "543e2f4f2d6036ddafb5932be8fa7be309034397b0cb6a71d9f467b84c34916b"
+    },
+    {
+      "path": "hybrid_native/gpu/smoke.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "hybrid_warp_attention/cpu1/driver.log",
+      "bytes": 1832,
+      "sha256": "89e7708890f08f1de2f437ac01aa6e9870faac2c689da66ab9c1803592a81c2c"
+    },
+    {
+      "path": "hybrid_warp_attention/cpu1/environment.json",
+      "bytes": 11921,
+      "sha256": "17fc7035fa6e4a6e07685c7b5451f64b9f217938623195977f025a0e77f81bda"
+    },
+    {
+      "path": "hybrid_warp_attention/cpu1/metrics.json",
+      "bytes": 2099,
+      "sha256": "879eff15e208c3168fb3e49219c632906bada9ebe8c312e0cafcbfa2aeea5104"
+    },
+    {
+      "path": "hybrid_warp_attention/cpu1/pairs.jsonl",
+      "bytes": 7843,
+      "sha256": "be988d92acf8a7c6f06ffff90be0bae1785bd186f91317bd95b5f0d69cfb8972"
+    },
+    {
+      "path": "hybrid_warp_attention/cpu1/smoke.json",
+      "bytes": 520,
+      "sha256": "448bfa247628698b682df4082ddc09739d16e7edb5d9ae3286cb2a93f084785f"
+    },
+    {
+      "path": "hybrid_warp_attention/cpu1/smoke.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "hybrid_warp_attention/cpu_multi/driver.log",
+      "bytes": 1845,
+      "sha256": "78056a5f152ad795f7879a2620b31b46a995f42b5b7042ca30cf53411337179b"
+    },
+    {
+      "path": "hybrid_warp_attention/cpu_multi/environment.json",
+      "bytes": 11921,
+      "sha256": "2942748e4cf2f7ab94913d882f847c8943c5ad0ec6a933a1ecd221818cf271ac"
+    },
+    {
+      "path": "hybrid_warp_attention/cpu_multi/metrics.json",
+      "bytes": 2107,
+      "sha256": "f336119ee8e1737741d653b17f7bff14b36ad99de13afc37f9d729dbdcae320d"
+    },
+    {
+      "path": "hybrid_warp_attention/cpu_multi/pairs.jsonl",
+      "bytes": 7829,
+      "sha256": "513047ca5ecfddf9796d6bde29d202a4aad076f6829c05eb3d1082df8923689d"
+    },
+    {
+      "path": "hybrid_warp_attention/cpu_multi/smoke.json",
+      "bytes": 520,
+      "sha256": "9b1ac0a5a44f225814aafc4bb1a82aa029d5545b25a998115c933cc9e982913f"
+    },
+    {
+      "path": "hybrid_warp_attention/cpu_multi/smoke.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "hybrid_warp_attention/gpu/driver.log",
+      "bytes": 3026,
+      "sha256": "f45c899e1b04bddcdc8e878b9ceb439bd8269369e4bba9c530006471ef3ef61c"
+    },
+    {
+      "path": "hybrid_warp_attention/gpu/environment.json",
+      "bytes": 12353,
+      "sha256": "366c14d37fdabdedf72f74f4f3e4953c389fab8bc7d8556e76f074f67d97052a"
+    },
+    {
+      "path": "hybrid_warp_attention/gpu/metrics.json",
+      "bytes": 2218,
+      "sha256": "99e566aaa18dc59951184ba1f331f0256826d36cbd1e6485ed36ecb604655ac3"
+    },
+    {
+      "path": "hybrid_warp_attention/gpu/pairs.jsonl",
+      "bytes": 483144,
+      "sha256": "7d5b95dc175d497c05ea291e67f4dc9976182c1d410472130e39844dfbaf7da3"
+    },
+    {
+      "path": "hybrid_warp_attention/gpu/smoke.json",
+      "bytes": 583,
+      "sha256": "8442ff5ff94cb687468e6344f465a69fdcfcbff40a7878d5f3d618a3edbfbc9f"
+    },
+    {
+      "path": "hybrid_warp_attention/gpu/smoke.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "hybrid_warp_identity/cpu1/driver.log",
+      "bytes": 1779,
+      "sha256": "a48a9bffb559ff0290cf062af6a2916d041a07eab83848d08447fb162e3fa9a3"
+    },
+    {
+      "path": "hybrid_warp_identity/cpu1/environment.json",
+      "bytes": 11921,
+      "sha256": "a398af81485ee93382c126946da7b43ccada417685127995f729319638f3db07"
+    },
+    {
+      "path": "hybrid_warp_identity/cpu1/metrics.json",
+      "bytes": 2047,
+      "sha256": "cfb186967aa917985a97e1d02de33376464fbf0e51e9f1d5427f77d393471c99"
+    },
+    {
+      "path": "hybrid_warp_identity/cpu1/pairs.jsonl",
+      "bytes": 7845,
+      "sha256": "8682b096c05908e0d5f845845c16edc3b5847d19b79de9578ee1e00f7964e001"
+    },
+    {
+      "path": "hybrid_warp_identity/cpu1/smoke.json",
+      "bytes": 471,
+      "sha256": "d8cc3c5a800d6ad73c680cff02a025c5a8638a7abcba90763e34a06502dc5868"
+    },
+    {
+      "path": "hybrid_warp_identity/cpu1/smoke.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "hybrid_warp_identity/cpu_multi/driver.log",
+      "bytes": 1794,
+      "sha256": "433bb4a0caca11be40509863eb01b5176c79b671258660b70149893e81e8e5b5"
+    },
+    {
+      "path": "hybrid_warp_identity/cpu_multi/environment.json",
+      "bytes": 11921,
+      "sha256": "2fe71a97da132a4f23347d44aec257f51c3e02d89a0b972cce26416dcd1e0020"
+    },
+    {
+      "path": "hybrid_warp_identity/cpu_multi/metrics.json",
+      "bytes": 2057,
+      "sha256": "16e6a03e74aee6a1300cb27ed685d6d50e984395e2734801cb1f6cfaa78fe055"
+    },
+    {
+      "path": "hybrid_warp_identity/cpu_multi/pairs.jsonl",
+      "bytes": 7831,
+      "sha256": "e4c34067e8858873e5c220d08f0c553e506ff231ba3a6256c5a4e1a2bd69c556"
+    },
+    {
+      "path": "hybrid_warp_identity/cpu_multi/smoke.json",
+      "bytes": 470,
+      "sha256": "7b3fa71cc1c88f4cbf7b069659d38df1e59f9892378ae0acdea3140bafcab43c"
+    },
+    {
+      "path": "hybrid_warp_identity/cpu_multi/smoke.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "hybrid_warp_identity/gpu/driver.log",
+      "bytes": 2975,
+      "sha256": "d6054822a4ea0edca802bbbd327434529584529ae1490140945069825f26467f"
+    },
+    {
+      "path": "hybrid_warp_identity/gpu/environment.json",
+      "bytes": 12353,
+      "sha256": "327fc548683098d94b97fe7b95de58dba9177f65ea6939daf0729b715c4769e2"
+    },
+    {
+      "path": "hybrid_warp_identity/gpu/metrics.json",
+      "bytes": 2197,
+      "sha256": "bdb2925acbc1ed1345b9f28f95d4ddcd9879dbcf5e4a7758dd260ad0745fdda1"
+    },
+    {
+      "path": "hybrid_warp_identity/gpu/pairs.jsonl",
+      "bytes": 483041,
+      "sha256": "8886130e70deacffdede63c7242bcab4cf40cd5db4db3de058727df303b00e7a"
+    },
+    {
+      "path": "hybrid_warp_identity/gpu/smoke.json",
+      "bytes": 534,
+      "sha256": "8b10b10c9cd3beeba4c01b812f0507dbf5e2df304a23cea3dd66c429fa1f7ee2"
+    },
+    {
+      "path": "hybrid_warp_identity/gpu/smoke.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "hybrid_warp_mnn/cpu1/driver.log",
+      "bytes": 2376,
+      "sha256": "c0419b7aa5ad7bb8018fba107f10df8bfd8ad5c86156b0e6ee95a84a0ecc06af"
+    },
+    {
+      "path": "hybrid_warp_mnn/cpu1/environment.json",
+      "bytes": 11921,
+      "sha256": "87f38872dd658525d2a4e3ce6284d597cee914cdc9568d972f7271fc66ef2d9f"
+    },
+    {
+      "path": "hybrid_warp_mnn/cpu1/metrics.json",
+      "bytes": 2409,
+      "sha256": "a21f3747327acf89068572cec7ea52485a3c822dac211203686c60cb046e3538"
+    },
+    {
+      "path": "hybrid_warp_mnn/cpu1/pairs.jsonl",
+      "bytes": 7838,
+      "sha256": "21b3a0dda829b65e24dd60f4c43bc9521e2dccd9a2434374549d832d7407ebe7"
+    },
+    {
+      "path": "hybrid_warp_mnn/cpu1/smoke.json",
+      "bytes": 846,
+      "sha256": "312f60d0778ebf19ebcabd1695e105ed60ee75f55cc967b38d6f3e86144d087c"
+    },
+    {
+      "path": "hybrid_warp_mnn/cpu1/smoke.log",
+      "bytes": 312,
+      "sha256": "afa244a8abb9930898ecca5023dcb49aba996bd9e70d2ae25786fd97c47d5348"
+    },
+    {
+      "path": "hybrid_warp_mnn/cpu_multi/driver.log",
+      "bytes": 2389,
+      "sha256": "96a846f9ee447d03199babf1fb470db47387a4f740ebe80213bf7dddb739f368"
+    },
+    {
+      "path": "hybrid_warp_mnn/cpu_multi/environment.json",
+      "bytes": 11921,
+      "sha256": "62bb2ccba4fe342ce77a938d1258761c3527a99d61c6c7556428bb954ce057e8"
+    },
+    {
+      "path": "hybrid_warp_mnn/cpu_multi/metrics.json",
+      "bytes": 2417,
+      "sha256": "6ed7fe6182aef801a1c05d408994ddf5375e94f5eeaca17d69e3b228cd0c7bcf"
+    },
+    {
+      "path": "hybrid_warp_mnn/cpu_multi/pairs.jsonl",
+      "bytes": 7817,
+      "sha256": "8a2781169d01762a072edd2ae2bd19f24189d5bda83657dea23104bed994f534"
+    },
+    {
+      "path": "hybrid_warp_mnn/cpu_multi/smoke.json",
+      "bytes": 846,
+      "sha256": "d70048289e7d74f6564bdc5ff2bb29538d14e68fbf91a4ed359a8a204ce40923"
+    },
+    {
+      "path": "hybrid_warp_mnn/cpu_multi/smoke.log",
+      "bytes": 312,
+      "sha256": "afa244a8abb9930898ecca5023dcb49aba996bd9e70d2ae25786fd97c47d5348"
+    },
+    {
+      "path": "hybrid_warp_mnn/gpu/driver.log",
+      "bytes": 3427,
+      "sha256": "32ab653d9b50c2b56af24f128d3ae01bfd96416b2910bc6119c5b73fe18408d2"
+    },
+    {
+      "path": "hybrid_warp_mnn/gpu/environment.json",
+      "bytes": 12353,
+      "sha256": "d89e6f3a236a5f7c60a3d956df8b46c20320d736826dd94a5e8eb821d5a1c80c"
+    },
+    {
+      "path": "hybrid_warp_mnn/gpu/metrics.json",
+      "bytes": 2559,
+      "sha256": "34ad70f7f19f858d3689e7e86189acfcc8e26ab376778172a36157a3571122c3"
+    },
+    {
+      "path": "hybrid_warp_mnn/gpu/pairs.jsonl",
+      "bytes": 483436,
+      "sha256": "a9adb444cab4250b44303f7f229eaab72e3436cb5a01f9688ec232dc1cbd6ca7"
+    },
+    {
+      "path": "hybrid_warp_mnn/gpu/smoke.json",
+      "bytes": 909,
+      "sha256": "5b1746e2ea76d56f08a8eec25adf633303e63f6cae475d09c69197c7f6f22d06"
+    },
+    {
+      "path": "hybrid_warp_mnn/gpu/smoke.log",
+      "bytes": 312,
+      "sha256": "afa244a8abb9930898ecca5023dcb49aba996bd9e70d2ae25786fd97c47d5348"
+    },
+    {
+      "path": "protocol.json",
+      "bytes": 837,
+      "sha256": "485dc7f9f84aee846c920769abb0662f2c1f4fa863148f800e99ad7f20225d85"
+    },
+    {
+      "path": "results.json",
+      "bytes": 27214,
+      "sha256": "e958e7b21777b959ff21fc9618d349e4cc4daef7e144e8620977826019043c4a"
+    }
+  ]
+}

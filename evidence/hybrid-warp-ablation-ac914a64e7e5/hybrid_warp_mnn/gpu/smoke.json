@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "matches": 4096,
+  "latency_ms": 982.6056170277297,
+  "auxiliary": {
+    "warp_ablation": {
+      "variant": "mnn",
+      "trained_checkpoint_id": "hybrid_native",
+      "zero_training": true,
+      "dense_tiny_correlation": false,
+      "original_context_retained": true,
+      "attention_read": null,
+      "mnn_seed_checkpoint": {
+        "id": "xfeat_mnn",
+        "path": "/home/VLLab_Rae/G2L/third_party/accelerated_features/weights/xfeat.pt",
+        "bytes": 6247949,
+        "sha256": "0f5187fd7bedd26c7fe6acc9685444493a165a35ecc087b33c2db3627f3ea10b",
+        "updates": null
+      },
+      "mnn_interpolation": "nearest displacement on stride-8 grid; empty seeds -> identity",
+      "counts_include_warmup": true,
+      "counts": {
+        "mnn_pairs": 1,
+        "mnn_valid_seeds": 1317
+      }
+    }
+  },
+  "pose_error_deg": 5.1706350364400935,
+  "pose_failure": null
+}

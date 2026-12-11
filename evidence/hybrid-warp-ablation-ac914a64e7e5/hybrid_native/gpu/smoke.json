@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "matches": 4096,
+  "latency_ms": 1837.0190500281751,
+  "auxiliary": {},
+  "pose_error_deg": 5.195345594780213,
+  "pose_failure": null
+}

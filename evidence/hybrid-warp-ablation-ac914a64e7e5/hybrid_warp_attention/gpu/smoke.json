@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "matches": 4096,
+  "latency_ms": 698.5524068586528,
+  "auxiliary": {
+    "warp_ablation": {
+      "variant": "attention",
+      "trained_checkpoint_id": "hybrid_native",
+      "zero_training": true,
+      "dense_tiny_correlation": false,
+      "original_context_retained": true,
+      "attention_read": "extra A->B trained Q/K SDPA with coordinate values",
+      "mnn_seed_checkpoint": null,
+      "mnn_interpolation": null,
+      "counts_include_warmup": true,
+      "counts": {}
+    }
+  },
+  "pose_error_deg": 147.26895365494389,
+  "pose_failure": null
+}

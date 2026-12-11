@@ -1,0 +1,45 @@
+2026-12-10 20:31:03,660	INFO job_manager.py:583 -- Runtime env is setting up.
+Running entrypoint for job cv-warp-ablation-ac914a64e7e5: python -B -c 'import base64,zlib;exec(zlib.decompress(base64.b64decode('"'"'eNqtVW1vozgQ/p5fwX1ykHgJNGm3jZAum7DXSGlTJWz3VlWFHOME3wFm/ZKWf39jSLNJtatb6e4D2Awzz8w84xmzsuZCWQI3jmxkD1aPVUz1cZYJKmWEsFYc2b3fzR9BS65ov9Jluqu1jALHbInZDu1eRreW0FXfvulZrIOVelMLTgDI4dKpscoLtnH+krzqWVyr6CDxHmDtI7+slC9zLGh2WFypuMA76j8uFniTrjD1/wgXsDYpRKcLJf282QiWuS9Y1C7eFFgxXiF7nNG64M3/4YDuceF2cCWtlEv2585cTK6DIb4c0is6AqYstrU6dY++MqkkECIwk9T6xAoat6JYCC76aEW3GuSCmvd3FwcQIOhfEZZa1VpZndoYkFpAXe2pYFtGM8tkUVKLC4uD7EUwRQ3898J4pmRPaMcUchApeEVhdV3Jql1B3Y3AFclbyXFLX2tAN4Ee2Se8UvRVuSVWgr2CTq5ULW98H2BzvfEIL32BaaMHV8HQv1uknx681qNUot8lbj87JKfk7ygRmv48Qnd6ZgQhGyOgqo0xowq3MYbZAOMwHFwPghAH4eji6sPlh8Hggoab0SgbBtklfAdkiN55xURpXEQnztvfKW95/nkUgu7dGgtpyLuNJzPANYR0sB6osrrfVbXz8Fv06yEear/SlQLWD4WXXAtCrfXtxCqZBN4hbXBQC1apPlovP6+mMXI6Zw6afp5N0sf5ev5xEaez+HE+jdcIWtKj1Z4JXnk7ClY/1LKdbaFl/kYQGEQndoTXTd8ew+cTevia3C7vZ8v75MtqnsQfvybxdDmL0XOEAnSq8jBJbo30v/Q7MC/dkoodGAVX4fX1dhSEWTBAwEED0DkvT1GgaYnOsFs3F0Ho7gN/wyq/blQOw2KsqFTRU91AXUuon4b5Z0SwzZgkpm9MyaU5+jALdDdiQFLDyyimXUypGQvp21jw6gY9HwuSxOsknS7v7ib3M+QYo1Nax9+id8e91SAvWdSdMMfQDo89PsWL/5wnyPkGY1lpURGe0fNawWk7/XnTbc9kPYuU2SF3fZagD2GkuChMHqa1zgeskXQ90TUC7G0jg7vAVbmgODN0DVu9bgSdkHHkAXyf0XAI8B0XRusHVJxmISJzPZlDDAZv15R9ZCt+nCwObIkzh3DlmRELZnbvHz+tZZQ='"'"')))'
+2026-12-10 20:31:04,980	INFO worker.py:1683 -- Using address 10.245.1.243:6379 set in the environment variable RAY_ADDRESS
+2026-12-10 20:31:04,990	INFO worker.py:1833 -- Connecting to existing Ray cluster at address: 10.245.1.243:6379...
+2026-12-10 20:31:05,004	INFO worker.py:2015 -- Connected to Ray cluster. View the dashboard at [1m[32mhttp://10.245.1.243:8265 [39m[22m
+[36m(autoscaler +4s)[0m Tip: use `ray status` to view detailed cluster status. To disable these messages, set RAY_SCHEDULER_EVENTS=0.
+[36m(autoscaler +4s)[0m Adding 1 node(s) of type gpu-workers.
+[36m(autoscaler +4s)[0m Resized to 4 CPUs, 1 GPUs.
+[36m(run pid=1070, ip=10.245.0.175)[0m Cloning into '/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-cv-warp-ablation-ac914a64e7e5'...
+[36m(run pid=1070, ip=10.245.0.175)[0m SOURCE 2d0aa2209012a12537868003e2b55d41d68681c4 CUDA_VISIBLE_DEVICES 0
+[36m(run pid=1070, ip=10.245.0.175)[0m TEST_COMMAND ['/home/VLLab_Rae/cv-cuda-py312-v1/bin/python', '-m', 'unittest', 'discover', '-s', 'evaluation', '-p', 'test_hybrid_warp_ablation.py']
+[36m(run pid=1070, ip=10.245.0.175)[0m HEAD is now at 2d0aa22 Document one-command four-arm zero-training Hybrid warp ablation
+[36m(run pid=1070, ip=10.245.0.175)[0m .....
+[36m(run pid=1070, ip=10.245.0.175)[0m ----------------------------------------------------------------------
+[36m(run pid=1070, ip=10.245.0.175)[0m Ran 5 tests in 0.414s
+[36m(run pid=1070, ip=10.245.0.175)[0m 
+[36m(run pid=1070, ip=10.245.0.175)[0m OK
+[36m(run pid=1070, ip=10.245.0.175)[0m TEST_EXIT 0
+[36m(run pid=1070, ip=10.245.0.175)[0m COMMAND ['/home/VLLab_Rae/cv-cuda-py312-v1/bin/python', '-u', 'evaluation/run_all.py', '--warp-ablation', '--output', '/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-warp-ablation', '--cpu-threads', '4', '--resume']
+[36m(run pid=1070, ip=10.245.0.175)[0m SMOKE hybrid_native gpu
+[36m(run pid=1070, ip=10.245.0.175)[0m START hybrid_native gpu
+[36m(run pid=1070, ip=10.245.0.175)[0m SMOKE hybrid_native cpu1
+[36m(run pid=1070, ip=10.245.0.175)[0m START hybrid_native cpu1
+[36m(run pid=1070, ip=10.245.0.175)[0m SMOKE hybrid_native cpu_multi
+[36m(run pid=1070, ip=10.245.0.175)[0m START hybrid_native cpu_multi
+[36m(run pid=1070, ip=10.245.0.175)[0m SMOKE hybrid_warp_identity gpu
+[36m(run pid=1070, ip=10.245.0.175)[0m START hybrid_warp_identity gpu
+[36m(run pid=1070, ip=10.245.0.175)[0m SMOKE hybrid_warp_identity cpu1
+[36m(run pid=1070, ip=10.245.0.175)[0m START hybrid_warp_identity cpu1
+[36m(run pid=1070, ip=10.245.0.175)[0m SMOKE hybrid_warp_identity cpu_multi
+[36m(run pid=1070, ip=10.245.0.175)[0m START hybrid_warp_identity cpu_multi
+[36m(run pid=1070, ip=10.245.0.175)[0m SMOKE hybrid_warp_attention gpu
+[36m(run pid=1070, ip=10.245.0.175)[0m START hybrid_warp_attention gpu
+[36m(run pid=1070, ip=10.245.0.175)[0m SMOKE hybrid_warp_attention cpu1
+[36m(run pid=1070, ip=10.245.0.175)[0m START hybrid_warp_attention cpu1
+[36m(run pid=1070, ip=10.245.0.175)[0m SMOKE hybrid_warp_attention cpu_multi
+[36m(run pid=1070, ip=10.245.0.175)[0m START hybrid_warp_attention cpu_multi
+[36m(run pid=1070, ip=10.245.0.175)[0m SMOKE hybrid_warp_mnn gpu
+[36m(run pid=1070, ip=10.245.0.175)[0m START hybrid_warp_mnn gpu
+[36m(run pid=1070, ip=10.245.0.175)[0m SMOKE hybrid_warp_mnn cpu1
+[36m(run pid=1070, ip=10.245.0.175)[0m START hybrid_warp_mnn cpu1
+[36m(run pid=1070, ip=10.245.0.175)[0m SMOKE hybrid_warp_mnn cpu_multi
+[36m(run pid=1070, ip=10.245.0.175)[0m START hybrid_warp_mnn cpu_multi
+[36m(run pid=1070, ip=10.245.0.175)[0m FINISHED /mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-warp-ablation/comparison.csv
+EVAL_EXIT 0

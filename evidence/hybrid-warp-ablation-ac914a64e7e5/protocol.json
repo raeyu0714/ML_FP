@@ -1,0 +1,29 @@
+{
+  "inventory_sha256": "17f05e0009b72e6cb39179866453ec3bf3f7609d0d01636259046b851e190ae5",
+  "source_commit": "c871d54a4ad5c350101e3501c23f0c7ec11b8492",
+  "metadata_sha256": "6aa01108aa26b1d5f5f1aad58a35514a173febd525f71cdab312ef72edbcca19",
+  "dataset_root": "/mnt/shared/shared-storage/VLLab_Rae/G2L/datasets/Mega1500/megadepth_test_1500",
+  "metadata_path": "/home/VLLab_Rae/G2L/third_party/accelerated_features/assets/megadepth_1500.json",
+  "g2l": "/home/VLLab_Rae/G2L",
+  "input_hw": [
+    768,
+    1024
+  ],
+  "latency_pairs": 32,
+  "warmup": 2,
+  "cpu_threads": 4,
+  "seed": 53,
+  "budget": 4096,
+  "models": [
+    "hybrid_native",
+    "hybrid_warp_identity",
+    "hybrid_warp_attention",
+    "hybrid_warp_mnn"
+  ],
+  "modes": [
+    "gpu",
+    "cpu1",
+    "cpu_multi"
+  ],
+  "git": "2d0aa2209012a12537868003e2b55d41d68681c4"
+}

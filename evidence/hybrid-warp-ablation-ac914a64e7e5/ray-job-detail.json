@@ -1,0 +1,37 @@
+{
+  "path": "/projects/P26000191/ray/api/jobs/cv-warp-ablation-ac914a64e7e5",
+  "status": 200,
+  "body": {
+    "type": "SUBMISSION",
+    "job_id": "03000000",
+    "submission_id": "cv-warp-ablation-ac914a64e7e5",
+    "driver_info": {
+      "id": "03000000",
+      "node_ip_address": "10.245.1.243",
+      "pid": "12957"
+    },
+    "status": "SUCCEEDED",
+    "entrypoint": "python -B -c 'import base64,zlib;exec(zlib.decompress(base64.b64decode('\"'\"'eNqtVW1vozgQ/p5fwX1ykHgJNGm3jZAum7DXSGlTJWz3VlWFHOME3wFm/ZKWf39jSLNJtatb6e4D2Awzz8w84xmzsuZCWQI3jmxkD1aPVUz1cZYJKmWEsFYc2b3fzR9BS65ov9Jluqu1jALHbInZDu1eRreW0FXfvulZrIOVelMLTgDI4dKpscoLtnH+krzqWVyr6CDxHmDtI7+slC9zLGh2WFypuMA76j8uFniTrjD1/wgXsDYpRKcLJf282QiWuS9Y1C7eFFgxXiF7nNG64M3/4YDuceF2cCWtlEv2585cTK6DIb4c0is6AqYstrU6dY++MqkkECIwk9T6xAoat6JYCC76aEW3GuSCmvd3FwcQIOhfEZZa1VpZndoYkFpAXe2pYFtGM8tkUVKLC4uD7EUwRQ3898J4pmRPaMcUchApeEVhdV3Jql1B3Y3AFclbyXFLX2tAN4Ee2Se8UvRVuSVWgr2CTq5ULW98H2BzvfEIL32BaaMHV8HQv1uknx681qNUot8lbj87JKfk7ygRmv48Qnd6ZgQhGyOgqo0xowq3MYbZAOMwHFwPghAH4eji6sPlh8Hggoab0SgbBtklfAdkiN55xURpXEQnztvfKW95/nkUgu7dGgtpyLuNJzPANYR0sB6osrrfVbXz8Fv06yEear/SlQLWD4WXXAtCrfXtxCqZBN4hbXBQC1apPlovP6+mMXI6Zw6afp5N0sf5ev5xEaez+HE+jdcIWtKj1Z4JXnk7ClY/1LKdbaFl/kYQGEQndoTXTd8ew+cTevia3C7vZ8v75MtqnsQfvybxdDmL0XOEAnSq8jBJbo30v/Q7MC/dkoodGAVX4fX1dhSEWTBAwEED0DkvT1GgaYnOsFs3F0Ho7gN/wyq/blQOw2KsqFTRU91AXUuon4b5Z0SwzZgkpm9MyaU5+jALdDdiQFLDyyimXUypGQvp21jw6gY9HwuSxOsknS7v7ib3M+QYo1Nax9+id8e91SAvWdSdMMfQDo89PsWL/5wnyPkGY1lpURGe0fNawWk7/XnTbc9kPYuU2SF3fZagD2GkuChMHqa1zgeskXQ90TUC7G0jg7vAVbmgODN0DVu9bgSdkHHkAXyf0XAI8B0XRusHVJxmISJzPZlDDAZv15R9ZCt+nCwObIkzh3DlmRELZnbvHz+tZZQ='\"'\"')))'",
+    "message": "Job finished successfully.",
+    "error_type": null,
+    "start_time": 1796963463657,
+    "end_time": 1796964837111,
+    "metadata": {
+      "purpose": "hybrid-warp-ablation",
+      "source_commit": "2d0aa2209012a12537868003e2b55d41d68681c4",
+      "output": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-warp-ablation",
+      "cpu_threads": "4",
+      "gpu_count": "1",
+      "deployment": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-cv-warp-ablation-ac914a64e7e5"
+    },
+    "runtime_env": {
+      "env_vars": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      }
+    },
+    "driver_agent_http_address": "http://10.245.1.243:52365",
+    "driver_node_id": "b51413188189471cae0fc903a571a70caa1c51ca13bc84dc46444dbc",
+    "driver_exit_code": 0
+  },
+  "utc": "2026-12-11T04:54:26.621974+00:00"
+}
