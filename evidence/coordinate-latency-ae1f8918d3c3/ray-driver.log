@@ -1,0 +1,38 @@
+2026-12-10 21:22:31,469	INFO job_manager.py:583 -- Runtime env is setting up.
+Running entrypoint for job cv-coordinate-latency-ae1f8918d3c3: python -B -c 'import base64,zlib;exec(zlib.decompress(base64.b64decode('"'"'eNqtVW1v2zYQ/u5foX2iBeglkuM0riFgrq0uBpw4cNxsRRAIFEVZxCRS4IsT/fsdJad1uxYbhn2wSJ3unuf43B3NmlZI7UjceapTI1gDxpke46KQVKkEYaMFcke/2i+SNkLTMTdNdmiNSiLPbondXrqjgpaONHzsvh85bIBVJm+lIADkCeW1WFc1y0eOMDo5vQT3sI5R2HAdqgpLWpwWX2kh8YGGj5sNzrMdpuFv8QbWLoPETK1VSISQBeNYU7+GByedb3NH7rygbS26/4ODHnHtD3AN5donR/8HtJhG5fUsui4mZAJiOax0hpiAvjKlFWgiMVPU+chqmvamVEohx2hHSwN2Se3zK88JBIT6R4St0a3RzuA2B6Qe0PAjlaxktHDsURrqCOkIsL1IpqmF/1qbwFbtCR1AOg+RWnAKq+8rxg819XOJOal6y5ctfW0B3SaqwqrLJStAFa7pq/YbrCV7BZ9K61a9D0OArUweENGEEtPOXLyLLsPbTfbxPugZlZbj4eDus0cqSv5M9tLQn2foL78JgpRtEEjV51hQjfscZ3kezSYlnhEyvb4qSHxVXJEyIhdkGkcxLq/j6Syn0yn6jhUTbXCdnJH3nzPR6/zzLCQ9+i2Wyop3ky5WgGsFGWADcGXteKjqwPBL8u9TPNV+Z7gG1U+FV8JIQp2Hm4XTMAW6w7GBoJWM6zF62H7aLVPkDWQeWn5aLbLH9cP6wybNVunjepk+IJjKgPIjk4IHBwpRP/RyvbI2qnoTCAKSszgi2m7szuH1Cd1/3t9s71bbu/3vu/U+/fB5ny63qxQ9JyhC5y73i/2Ntf6nmTx1HCiv/IbKAwRF7+LZrJxGcRFdoJFDmiJ5QmElmnMcO7umwH7bTaLYP0ZhznjYdroS3BbU2MaGcTdYM8FDaLkM13XQdn1f/X3qe/PQFUMrwN7tXVvj60pSXCjwuez93m6KFjNprZO4N79g2ZgWtsPrMKro+UsVl9vb28XdCnlwovMqzCXVRvLvR8R6kZciGZrSs5WCnxsM3kQUdCQTe5PbYkPA243uuvMTYfq42GTpH+s98uQ3hPDvYK8iCHNHfwEZxRwc'"'"')))'
+2026-12-10 21:22:32,722	INFO worker.py:1683 -- Using address 10.245.1.243:6379 set in the environment variable RAY_ADDRESS
+2026-12-10 21:22:32,732	INFO worker.py:1833 -- Connecting to existing Ray cluster at address: 10.245.1.243:6379...
+2026-12-10 21:22:32,748	INFO worker.py:2015 -- Connected to Ray cluster. View the dashboard at [1m[32mhttp://10.245.1.243:8265 [39m[22m
+[36m(autoscaler +2s)[0m Tip: use `ray status` to view detailed cluster status. To disable these messages, set RAY_SCHEDULER_EVENTS=0.
+[36m(autoscaler +2s)[0m Adding 1 node(s) of type gpu-workers.
+[36m(autoscaler +2s)[0m Resized to 4 CPUs, 1 GPUs.
+[36m(run pid=1074, ip=10.245.1.196)[0m Cloning into '/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-cv-coordinate-latency-ae1f8918d3c3'...
+[36m(run pid=1074, ip=10.245.1.196)[0m SOURCE 9bb193fa9cc586dc26d6cf1c0c5212af8259be55 CUDA_VISIBLE_DEVICES 0
+[36m(run pid=1074, ip=10.245.1.196)[0m COMMAND ['/home/VLLab_Rae/cv-cuda-py312-v1/bin/python', '-u', 'evaluation/run_all.py', '--coordinate-latency', '--output', '/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/coordinate-latency-init', '--cpu-threads', '4', '--latency-pairs', '32', '--warmup', '2', '--resume']
+[36m(run pid=1074, ip=10.245.1.196)[0m HEAD is now at 9bb193f Document one-command pretraining coordinate latency test and optional same-run controls
+[36m(run pid=1074, ip=10.245.1.196)[0m SMOKE coordinate_native gpu
+[36m(run pid=1074, ip=10.245.1.196)[0m START coordinate_native gpu
+[36m(run pid=1074, ip=10.245.1.196)[0m SMOKE coordinate_native cpu1
+[36m(run pid=1074, ip=10.245.1.196)[0m START coordinate_native cpu1
+[36m(run pid=1074, ip=10.245.1.196)[0m SMOKE coordinate_native cpu_multi
+[36m(run pid=1074, ip=10.245.1.196)[0m START coordinate_native cpu_multi
+[36m(run pid=1074, ip=10.245.1.196)[0m SMOKE coordinate_casp gpu
+[36m(run pid=1074, ip=10.245.1.196)[0m START coordinate_casp gpu
+[36m(run pid=1074, ip=10.245.1.196)[0m SMOKE coordinate_casp cpu1
+[36m(run pid=1074, ip=10.245.1.196)[0m START coordinate_casp cpu1
+[36m(run pid=1074, ip=10.245.1.196)[0m SMOKE coordinate_casp cpu_multi
+[36m(run pid=1074, ip=10.245.1.196)[0m START coordinate_casp cpu_multi
+[36m(run pid=1074, ip=10.245.1.196)[0m SMOKE coordinate_edm gpu
+[36m(run pid=1074, ip=10.245.1.196)[0m START coordinate_edm gpu
+[36m(run pid=1074, ip=10.245.1.196)[0m SMOKE coordinate_edm cpu1
+[36m(run pid=1074, ip=10.245.1.196)[0m START coordinate_edm cpu1
+[36m(run pid=1074, ip=10.245.1.196)[0m SMOKE coordinate_edm cpu_multi
+[36m(run pid=1074, ip=10.245.1.196)[0m START coordinate_edm cpu_multi
+[36m(run pid=1074, ip=10.245.1.196)[0m SMOKE coordinate_eloftr gpu
+[36m(run pid=1074, ip=10.245.1.196)[0m START coordinate_eloftr gpu
+[36m(run pid=1074, ip=10.245.1.196)[0m SMOKE coordinate_eloftr cpu1
+[36m(run pid=1074, ip=10.245.1.196)[0m START coordinate_eloftr cpu1
+[36m(run pid=1074, ip=10.245.1.196)[0m SMOKE coordinate_eloftr cpu_multi
+[36m(run pid=1074, ip=10.245.1.196)[0m START coordinate_eloftr cpu_multi
+[36m(run pid=1074, ip=10.245.1.196)[0m FINISHED /mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/coordinate-latency-init/comparison.csv
+EVAL_EXIT 0

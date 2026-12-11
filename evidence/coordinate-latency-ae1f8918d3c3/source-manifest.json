@@ -1,0 +1,437 @@
+[
+  {
+    "path": "comparison.csv",
+    "size": 2092,
+    "sha256": "5ecd1609d70668538db0c8564d7cacf1a9339d577a53d30b604c954c6e762986"
+  },
+  {
+    "path": "coordinate_casp/cpu1/driver.log",
+    "size": 2091,
+    "sha256": "888052997b16755a76c160c8b21a1fc99fb6c24574f73374e8594b6b3777f6de"
+  },
+  {
+    "path": "coordinate_casp/cpu1/environment.json",
+    "size": 11923,
+    "sha256": "fd69c9d1740a852179756067023c1ef9f2d18dfd0d9846171680c9f25e9b4304"
+  },
+  {
+    "path": "coordinate_casp/cpu1/forward_latency.json",
+    "size": 1204,
+    "sha256": "5ffbdf53d1a82e45435734615aff5dfa77a223e41905f2faaf95814634000b1b"
+  },
+  {
+    "path": "coordinate_casp/cpu1/metrics.json",
+    "size": 2418,
+    "sha256": "b23bfee4e97c09ff341ccb0ce5ebbe11e7c1d6171485d2f9f04ddfbbb7806fa5"
+  },
+  {
+    "path": "coordinate_casp/cpu1/pairs.jsonl",
+    "size": 7840,
+    "sha256": "1209ccd4b74fcf6e4898a5458afae970ead7d222747cb3f53aeb4bab4c018d00"
+  },
+  {
+    "path": "coordinate_casp/cpu1/smoke.json",
+    "size": 664,
+    "sha256": "b4eaacb439bd7dcdffc170d0318b7e9fb3bc1d81000c66337e8baa44da981f89"
+  },
+  {
+    "path": "coordinate_casp/cpu1/smoke.log",
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "coordinate_casp/cpu_multi/driver.log",
+    "size": 2102,
+    "sha256": "fce5f04627f22a23703e281a6fec051303c5f4b3a010608c52e105ee22d4878c"
+  },
+  {
+    "path": "coordinate_casp/cpu_multi/environment.json",
+    "size": 11923,
+    "sha256": "71ffb21f40a6497bb16a6809d0fc01a91cc5168a234a5f12822dfcb5355e786c"
+  },
+  {
+    "path": "coordinate_casp/cpu_multi/forward_latency.json",
+    "size": 1193,
+    "sha256": "38407205ef85a46b43dc887c9b85a4fa91946754fa1dadf97f3409d88f6050a1"
+  },
+  {
+    "path": "coordinate_casp/cpu_multi/metrics.json",
+    "size": 2424,
+    "sha256": "350b3e9dc3980697a3e44a34cb884ac0c84566814050c56df62bdb15519f8819"
+  },
+  {
+    "path": "coordinate_casp/cpu_multi/pairs.jsonl",
+    "size": 7815,
+    "sha256": "6a25703af8b4ce12c00c993ae70c57bb653945593f9c69ab7af306284506d10e"
+  },
+  {
+    "path": "coordinate_casp/cpu_multi/smoke.json",
+    "size": 663,
+    "sha256": "b368a4b3c38d811e1fa792226f34a62f74e108a180bc11e4b6df6d11c09f4e1f"
+  },
+  {
+    "path": "coordinate_casp/cpu_multi/smoke.log",
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "coordinate_casp/gpu/driver.log",
+    "size": 2098,
+    "sha256": "126f5b8b49f1310061cd184d95b5f39b7fbd0646d60d0baa76c42e2175f00308"
+  },
+  {
+    "path": "coordinate_casp/gpu/environment.json",
+    "size": 12355,
+    "sha256": "86f57d043bc7f3d6e58c7181bdf68f79610cdcdd35c7210c56121983806d915f"
+  },
+  {
+    "path": "coordinate_casp/gpu/forward_latency.json",
+    "size": 1207,
+    "sha256": "f15ff6de25b69272ff8fd53a44c7f6e71f431bc03b7175be7f4c90909875339f"
+  },
+  {
+    "path": "coordinate_casp/gpu/metrics.json",
+    "size": 2426,
+    "sha256": "b14086c2fc920346dab353cce1b383f7f0b24cf86463d5f7ad1a9af46170a321"
+  },
+  {
+    "path": "coordinate_casp/gpu/pairs.jsonl",
+    "size": 7827,
+    "sha256": "552820534688dced4007f2a0b0dd27804979a39ada255cd3be067e126d9f35d9"
+  },
+  {
+    "path": "coordinate_casp/gpu/smoke.json",
+    "size": 663,
+    "sha256": "24c9c004b04a7f2d0f9f9df42deaaa8d23b58faa51fa3fc235e912a1fd10e60b"
+  },
+  {
+    "path": "coordinate_casp/gpu/smoke.log",
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "coordinate_edm/cpu1/driver.log",
+    "size": 2083,
+    "sha256": "ca8cd6038f1bb540c7ce3df7e840edfb647e037febc0861b42e056b53680e043"
+  },
+  {
+    "path": "coordinate_edm/cpu1/environment.json",
+    "size": 11923,
+    "sha256": "b29c2eb7c6068681a96c1a031b9d4e1a85e0e2551648ff33b594b1d5d0c5c103"
+  },
+  {
+    "path": "coordinate_edm/cpu1/forward_latency.json",
+    "size": 1176,
+    "sha256": "724a19e60680c1d5c5ab47ad74a405ce8979e735786fa9df161d5148e8e713e2"
+  },
+  {
+    "path": "coordinate_edm/cpu1/metrics.json",
+    "size": 2411,
+    "sha256": "6e641b96f70986e2c87f50a5021c48650ed244130ac4c6c52de546f447bc57e8"
+  },
+  {
+    "path": "coordinate_edm/cpu1/pairs.jsonl",
+    "size": 7842,
+    "sha256": "91f5ecfa0ae42d65229ce4c5a1364b9e3d1074d8592bb6a4eea8d019a8c99125"
+  },
+  {
+    "path": "coordinate_edm/cpu1/smoke.json",
+    "size": 663,
+    "sha256": "5fe2ae7fcf95b9c273e4f3ecc6855437d1cc162a1366bd1da4682cc56afebc0f"
+  },
+  {
+    "path": "coordinate_edm/cpu1/smoke.log",
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "coordinate_edm/cpu_multi/driver.log",
+    "size": 2097,
+    "sha256": "59d19a7c33324cd999f1a183c70e133c9382ab2b2147a2cb8ca8af0661e4b777"
+  },
+  {
+    "path": "coordinate_edm/cpu_multi/environment.json",
+    "size": 11923,
+    "sha256": "4d2fe81a25918a89ebc6ae17efb7a451443d744bccdfb635f48cc710a054ca9f"
+  },
+  {
+    "path": "coordinate_edm/cpu_multi/forward_latency.json",
+    "size": 1193,
+    "sha256": "7d10a6c885196893b23174ddab155d11cfe4564342db6328f0a4865c65618ceb"
+  },
+  {
+    "path": "coordinate_edm/cpu_multi/metrics.json",
+    "size": 2420,
+    "sha256": "774e6ad42aef975789b8da757638e99d96397bb037d3beb19fceaa554762a100"
+  },
+  {
+    "path": "coordinate_edm/cpu_multi/pairs.jsonl",
+    "size": 7827,
+    "sha256": "f07a3e7054c5a1141950b4775a690f111c280bd0d27302fc03f8fba92806aa8b"
+  },
+  {
+    "path": "coordinate_edm/cpu_multi/smoke.json",
+    "size": 663,
+    "sha256": "77f39af3968341d091977434fb06027e7686b18378184e9fdb0a49f8a080c3c3"
+  },
+  {
+    "path": "coordinate_edm/cpu_multi/smoke.log",
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "coordinate_edm/gpu/driver.log",
+    "size": 2087,
+    "sha256": "4c9b8a63e3c32f2d145c0843f64000aa3e1afa40b8aea42ae3de0d4d7b54d1bc"
+  },
+  {
+    "path": "coordinate_edm/gpu/environment.json",
+    "size": 12355,
+    "sha256": "f51441a397a5d1b685797d713b76ea3a23e203ba68ef7dec4183b3072b5a2ecd"
+  },
+  {
+    "path": "coordinate_edm/gpu/forward_latency.json",
+    "size": 1187,
+    "sha256": "707ff21b3b390249526c631d711aea1b17c751d37f365c3382a21139316fb77f"
+  },
+  {
+    "path": "coordinate_edm/gpu/metrics.json",
+    "size": 2416,
+    "sha256": "38db05cf798ec448c6a951076ac7b1bcf71ca957ae5ee045eb3f923ffb0640d9"
+  },
+  {
+    "path": "coordinate_edm/gpu/pairs.jsonl",
+    "size": 7829,
+    "sha256": "4a9a02d0a5e8615003e203d6093a85613c9c4ed5b140808b3b5f83d54eae316f"
+  },
+  {
+    "path": "coordinate_edm/gpu/smoke.json",
+    "size": 662,
+    "sha256": "2a41802c0a60c8d407d5a4ad4cfda919732504753bc3d8d86f0722d2c94fe65c"
+  },
+  {
+    "path": "coordinate_edm/gpu/smoke.log",
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "coordinate_eloftr/cpu1/driver.log",
+    "size": 2103,
+    "sha256": "93bc57842e9836b475e6fe5fab71185adf065a46a6e2e935d527d6041cbb76ed"
+  },
+  {
+    "path": "coordinate_eloftr/cpu1/environment.json",
+    "size": 11923,
+    "sha256": "15fcbb3d3383c675d4f54cd259c8f667cc74ba696b187ca875892d2c87adbd29"
+  },
+  {
+    "path": "coordinate_eloftr/cpu1/forward_latency.json",
+    "size": 1202,
+    "sha256": "230e8c91e65305b9a37394dc0e4def0432a19c9879b22d3d402343bd23fdcabc"
+  },
+  {
+    "path": "coordinate_eloftr/cpu1/metrics.json",
+    "size": 2428,
+    "sha256": "b3f9f2111e57dcab942a70009f3de30ee46f19b70883d070df7b2bb1de300a61"
+  },
+  {
+    "path": "coordinate_eloftr/cpu1/pairs.jsonl",
+    "size": 7839,
+    "sha256": "786dcab897397153e9bc8b92c81cca0419290db706cfbd4253374e803f62a833"
+  },
+  {
+    "path": "coordinate_eloftr/cpu1/smoke.json",
+    "size": 666,
+    "sha256": "d32ecdbba96c7935874cf7dce7be8f57e179e16a37136aa50fa7aa644dccee61"
+  },
+  {
+    "path": "coordinate_eloftr/cpu1/smoke.log",
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "coordinate_eloftr/cpu_multi/driver.log",
+    "size": 2114,
+    "sha256": "4e8bc6be0d46cf5b77db1bc62ee8b0085be861eb92e2449eae97c49526922e3d"
+  },
+  {
+    "path": "coordinate_eloftr/cpu_multi/environment.json",
+    "size": 11923,
+    "sha256": "5b0c6f0ee7e7fd51d5ad45f864bb5b26a5f83f48ce21cf036184844185e89359"
+  },
+  {
+    "path": "coordinate_eloftr/cpu_multi/forward_latency.json",
+    "size": 1194,
+    "sha256": "da19c6d819358485cfef16fac380ea1357db1a14f5f69bbe55fdb7044ed69388"
+  },
+  {
+    "path": "coordinate_eloftr/cpu_multi/metrics.json",
+    "size": 2434,
+    "sha256": "fd5b69db63f873b0489a87b627ec1b5fb8e7f87edc38b4aaca77858178a4634e"
+  },
+  {
+    "path": "coordinate_eloftr/cpu_multi/pairs.jsonl",
+    "size": 7816,
+    "sha256": "145a4544ac6e194e498de4d420da55e069b3c63391f42681969eee64e3a40670"
+  },
+  {
+    "path": "coordinate_eloftr/cpu_multi/smoke.json",
+    "size": 665,
+    "sha256": "681604ad9f1c2167136101025be6541d018a81edd20de0bf99fae2f2e398dec1"
+  },
+  {
+    "path": "coordinate_eloftr/cpu_multi/smoke.log",
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "coordinate_eloftr/gpu/driver.log",
+    "size": 2108,
+    "sha256": "cfbe12011a6acfa1a70813d17b1ef96210380787e75883fc90568bc90a064b0a"
+  },
+  {
+    "path": "coordinate_eloftr/gpu/environment.json",
+    "size": 12355,
+    "sha256": "3d22ca84e7005cfdec9f4da7181f0a100bc5114b3473e82d8cd8087b824d05cb"
+  },
+  {
+    "path": "coordinate_eloftr/gpu/forward_latency.json",
+    "size": 1183,
+    "sha256": "3340a8e0b531a917a54d16d569f6ddaaeec0368494a0a7c4bf6b13fe0a164f4e"
+  },
+  {
+    "path": "coordinate_eloftr/gpu/metrics.json",
+    "size": 2434,
+    "sha256": "fc90f0762a014e02ead8c91bb1ea24e47a70fa3e11b1eefeec8deca9d92ab79e"
+  },
+  {
+    "path": "coordinate_eloftr/gpu/pairs.jsonl",
+    "size": 7831,
+    "sha256": "351cea3558e52b289c72af78a7dc0b08991eac559e0eac68d2bcf9ea3ad806ef"
+  },
+  {
+    "path": "coordinate_eloftr/gpu/smoke.json",
+    "size": 665,
+    "sha256": "e40c907d03921dcb582d3b20fa12700ded49a98226f46c703259c382a1118c19"
+  },
+  {
+    "path": "coordinate_eloftr/gpu/smoke.log",
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "coordinate_native/cpu1/driver.log",
+    "size": 2101,
+    "sha256": "36b0cca3628db791396e563488d30cb5bff8d3585d441f726d20f5744e389068"
+  },
+  {
+    "path": "coordinate_native/cpu1/environment.json",
+    "size": 11923,
+    "sha256": "4164e063287904ae346708297f33f8cc93cd1798cb50a412df4ba2aa14da8d0d"
+  },
+  {
+    "path": "coordinate_native/cpu1/forward_latency.json",
+    "size": 1204,
+    "sha256": "d7f4b8c3fa06b156140d228e79fa822976db84636b0a7f12eb031e93355e8f71"
+  },
+  {
+    "path": "coordinate_native/cpu1/metrics.json",
+    "size": 2426,
+    "sha256": "a821ada602a4bfc361b2473e4ca322051ceda784ea82b99d623f7c8ccbff427a"
+  },
+  {
+    "path": "coordinate_native/cpu1/pairs.jsonl",
+    "size": 7844,
+    "sha256": "34cb9cb5d94709a62b529edee6c8405639e917f584f7b272316e722ef5a0cca3"
+  },
+  {
+    "path": "coordinate_native/cpu1/smoke.json",
+    "size": 665,
+    "sha256": "6bbb03b5be0abba72ee3dd82889ef9abd66d2ebda2b1fe892064db37d2d3adca"
+  },
+  {
+    "path": "coordinate_native/cpu1/smoke.log",
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "coordinate_native/cpu_multi/driver.log",
+    "size": 2115,
+    "sha256": "4e6237c3bc57d4d666482b571a7ad5e77ff7dbb8ad4f4e6129e496cae6d29575"
+  },
+  {
+    "path": "coordinate_native/cpu_multi/environment.json",
+    "size": 11923,
+    "sha256": "2aeed69251cc1caf27a8f28df3becd2f67037cf2732f27c03eb88e6a60df0f0c"
+  },
+  {
+    "path": "coordinate_native/cpu_multi/forward_latency.json",
+    "size": 1195,
+    "sha256": "bfe37ec4a2d646336aba8bc5be327355352cea6e0b047987c33962fe50be8b6b"
+  },
+  {
+    "path": "coordinate_native/cpu_multi/metrics.json",
+    "size": 2435,
+    "sha256": "ab319848006c5551bfbb59a72fd42c93d40217dc262ca8d5f046f60428f7cb5c"
+  },
+  {
+    "path": "coordinate_native/cpu_multi/pairs.jsonl",
+    "size": 7828,
+    "sha256": "0a9eb815d4d2c38138fe61878ad5f500eba370e7a6fbcc0d3ef316315cc029fe"
+  },
+  {
+    "path": "coordinate_native/cpu_multi/smoke.json",
+    "size": 664,
+    "sha256": "58b0a3992ff697e5ff36aaa9c15b3832f29b0ab7e065ff9e0adb9c2901ddecf6"
+  },
+  {
+    "path": "coordinate_native/cpu_multi/smoke.log",
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "coordinate_native/gpu/driver.log",
+    "size": 2104,
+    "sha256": "1eb6c58b858f10518957d7056655f18001f50437987a38d5dd32820a2a148c84"
+  },
+  {
+    "path": "coordinate_native/gpu/environment.json",
+    "size": 12355,
+    "sha256": "7643898f77d2b330e893ed0ad269c9f263bd4aee7ce59a369526a6755f464465"
+  },
+  {
+    "path": "coordinate_native/gpu/forward_latency.json",
+    "size": 1182,
+    "sha256": "2322fc07b392f9d60614546568f081bffd723b809ea1614c4f2f886e7aa3bf06"
+  },
+  {
+    "path": "coordinate_native/gpu/metrics.json",
+    "size": 2430,
+    "sha256": "d5fa90714ac3bf3878001ab7a77e7bad1490970363ec30f0934d7231f5a24129"
+  },
+  {
+    "path": "coordinate_native/gpu/pairs.jsonl",
+    "size": 7827,
+    "sha256": "54dc8976a0ca0ebe5f56d2ce3d31296f054ceafa94b0c5664e5d49d5ec3f2624"
+  },
+  {
+    "path": "coordinate_native/gpu/smoke.json",
+    "size": 665,
+    "sha256": "689d945ac92bceb09840ab7c983a24529aa5df9d51ab3c3bb2936af5372de122"
+  },
+  {
+    "path": "coordinate_native/gpu/smoke.log",
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "protocol.json",
+    "size": 866,
+    "sha256": "61dd13cbb1ddf233813855a9666a49d54844bb32015cabb9b56681205dea2b50"
+  },
+  {
+    "path": "results.json",
+    "size": 31325,
+    "sha256": "6da43be878a1bd8cd7abd229f0a0dd2bc0087733e1e6fbdcec08140bf7c6b21e"
+  }
+]

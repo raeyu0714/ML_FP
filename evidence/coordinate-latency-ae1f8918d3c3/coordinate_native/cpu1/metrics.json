@@ -1,0 +1,92 @@
+{
+  "status": "passed",
+  "model": "coordinate_native",
+  "mode": "cpu1",
+  "checkpoint": {
+    "id": "coordinate_native",
+    "path": "/home/VLLab_Rae/G2L/third_party/accelerated_features/weights/xfeat.pt",
+    "bytes": 6247949,
+    "sha256": "0f5187fd7bedd26c7fe6acc9685444493a165a35ecc087b33c2db3627f3ea10b",
+    "updates": 0,
+    "context_cell": "hybrid_native",
+    "initialization": "pretrained XFeat only; seed-53 fresh context and refiners"
+  },
+  "method": "fresh coordinate-read Hybrid; raw warp + coarse/fine CNN; common dense sampling",
+  "resolution": {
+    "external_input_hw": [
+      768,
+      1024
+    ]
+  },
+  "latency_boundary": "disk image decode + resize + transfer + feature/match + sample/decode + CPU native coordinates; excludes model load and pose solver",
+  "match_budget": 4096,
+  "latency_indices": [
+    0,
+    48,
+    96,
+    145,
+    193,
+    241,
+    290,
+    338,
+    386,
+    435,
+    483,
+    531,
+    580,
+    628,
+    676,
+    725,
+    773,
+    822,
+    870,
+    918,
+    967,
+    1015,
+    1063,
+    1112,
+    1160,
+    1208,
+    1257,
+    1305,
+    1353,
+    1402,
+    1450,
+    1499
+  ],
+  "latency_count": 32,
+  "warmup": 2,
+  "latency_mean_ms": 1155.5467086582212,
+  "latency_p50_ms": 1154.6832704916596,
+  "latency_p95_ms": 1181.353033380583,
+  "cpu_threads": 1,
+  "evaluated_pairs": 32,
+  "peak_gpu_allocated_bytes": null,
+  "peak_gpu_reserved_bytes": null,
+  "peak_process_rss_kib": 853056,
+  "auxiliary": {
+    "coordinate_initialization": {
+      "seed": 53,
+      "updates": 0,
+      "arm": "hybrid_native",
+      "matching_version": "coordinate-read-v1",
+      "xfeat_checkpoint": {
+        "id": "xfeat_mnn",
+        "path": "/home/VLLab_Rae/G2L/third_party/accelerated_features/weights/xfeat.pt",
+        "bytes": 6247949,
+        "sha256": "0f5187fd7bedd26c7fe6acc9685444493a165a35ecc087b33c2db3627f3ea10b",
+        "updates": null
+      },
+      "parameters": 3775036,
+      "no_tiny_dense_correlation": true,
+      "untrained_accuracy_not_evaluated": true
+    }
+  },
+  "metadata_sha256": "6aa01108aa26b1d5f5f1aad58a35514a173febd525f71cdab312ef72edbcca19",
+  "environment_file": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/coordinate-latency-init/coordinate_native/cpu1/environment.json",
+  "latency_only": true,
+  "mean_matches": 4096.0,
+  "forward_mean_ms": 1062.6738220016705,
+  "forward_p50_ms": 1062.7342270454392,
+  "forward_p95_ms": 1081.1230001156218
+}

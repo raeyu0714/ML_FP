@@ -1,0 +1,31 @@
+{
+  "type": "SUBMISSION",
+  "job_id": "05000000",
+  "submission_id": "cv-coordinate-latency-ae1f8918d3c3",
+  "driver_info": {
+    "id": "05000000",
+    "node_ip_address": "10.245.1.243",
+    "pid": "17736"
+  },
+  "status": "SUCCEEDED",
+  "message": "Job finished successfully.",
+  "error_type": null,
+  "start_time": 1796966551466,
+  "end_time": 1796967153584,
+  "metadata": {
+    "purpose": "coordinate-latency-init",
+    "source_commit": "9bb193fa9cc586dc26d6cf1c0c5212af8259be55",
+    "output": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/coordinate-latency-init",
+    "cpu_threads": "4",
+    "gpu_count": "1",
+    "deployment": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-cv-coordinate-latency-ae1f8918d3c3"
+  },
+  "runtime_env": {
+    "env_vars": {
+      "PYTHONDONTWRITEBYTECODE": "1"
+    }
+  },
+  "driver_agent_http_address": "http://10.245.1.243:52365",
+  "driver_node_id": "b51413188189471cae0fc903a571a70caa1c51ca13bc84dc46444dbc",
+  "driver_exit_code": 0
+}
