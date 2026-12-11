@@ -7,7 +7,7 @@ from shared_window_cache import SharedBatchProducer
 
 class HybridNativeDataWorker(NativeDataWorker):
     """Retain the original two-consumer producer contract for Hybrid."""
-    def __init__(self,config,*,data_store_bytes=None,run_wall_seconds=None):
+    def __init__(self,config,*,data_store_bytes=None,run_wall_seconds=None,decode_workers=0):
         # Preserve the original LG allocation bound and widen only the
         # Hybrid-owned endpoint store budget.
         from hybrid_long_run_policy import (LongRunPolicy, DEFAULT_DATA_STORE_BYTES,
@@ -23,6 +23,50 @@ class HybridNativeDataWorker(NativeDataWorker):
             max_total_bytes=policy.data_store_bytes,
             max_checkpoint_bytes=DATA_CHECKPOINT_BYTES,
             min_free_bytes=self.config['min_shared_free_bytes'])
+        self.decode_workers=decode_workers
+        self.parallel_decoder=None
+        self.parallel_qualified=False
+        self.parallel_source_error=None
+        self.scene_class=None
+        if decode_workers not in (0,2,4):raise ValueError('Invalid parallel decode worker count')
+        if decode_workers:
+            from hybrid_parallel_decode import source_guard
+            import torch
+            try:self.scene_class=source_guard()
+            except ValueError as exc:self.parallel_source_error=str(exc)
+            if self.scene_class is not None:torch.set_num_threads(1)
+            self._install_decode_pipeline()
+
+    def _install_decode_pipeline(self):
+        if not self.decode_workers:return
+        from hybrid_parallel_decode import ParallelDecoder,make_timed_producer
+        if self.parallel_decoder is not None:
+            self.parallel_qualified=self.parallel_decoder.qualified
+            self.parallel_decoder.close()
+        decoder=self.decoder
+        if self.scene_class is not None:
+            self.parallel_decoder=ParallelDecoder(decoder,self.decode_workers,self.scene_class)
+            self.parallel_decoder.qualified=self.parallel_qualified
+            decoder=self.parallel_decoder
+        self.producer=make_timed_producer(decoder,self.config)
+
+    def switch_window(self,manifest,manifest_sha256,data_root):
+        result=super().switch_window(manifest,manifest_sha256,data_root)
+        self._install_decode_pipeline()
+        return result
+
+    def pipeline_profile(self):
+        import ray
+        import resource
+        return dict(node_id=ray.get_runtime_context().get_node_id(),
+            requested_decode_workers=self.decode_workers,
+            parallel_decode_active=self.parallel_decoder is not None,
+            parallel_qualified=self.parallel_decoder.qualified if self.parallel_decoder else False,
+            parallel_source_error=self.parallel_source_error,
+            producer_profile=getattr(self.producer,'profile',None),
+            host_peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024,
+            host_peak_tensor_bytes=self.producer.peak_bytes,
+            workflow_stage_timings=self.timings.snapshot())
 
     def ack_both(self,identity):
         """Single RPC, same two-consumer lease, only after all cells validated."""
@@ -74,6 +118,7 @@ class HybridNativeDataWorker(NativeDataWorker):
             max_host_tensor_bytes=self.config['max_host_tensor_bytes'],
             max_batch_tensor_bytes=self.config['max_batch_tensor_bytes'])
         self.references.clear()
+        self._install_decode_pipeline()
         return self.data_state()
 
 
