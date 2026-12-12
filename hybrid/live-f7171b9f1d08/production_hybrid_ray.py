@@ -200,7 +200,11 @@ def _run(args):
     long_policy=resolve_long_run_policy(args)
     allocation_deadline=allocation_started+long_policy.wall_seconds
     stop_admission_at=training_cutoff(allocation_started,long_policy)
-    def stop_admission(): return time.monotonic()>=stop_admission_at
+    from hybrid_memory_monitor import (settings as memory_settings,cgroup_snapshot,
+        process_snapshot,process_inventory,trim_process_heap,should_pause)
+    memory_every,memory_pause_bytes,memory_trim_every=memory_settings()
+    memory_pause=[False]
+    def stop_admission(): return memory_pause[0] or time.monotonic()>=stop_admission_at
     # The initial descriptor records the original launch policy. Scheduling
     # future windows is not a model/data recipe change. A legacy launcher that
     # still passes 1 is upgraded to the original LG supply width (8).
@@ -947,6 +951,7 @@ def _run(args):
         preexisting={str(q) for root in (model_root,data_root) for q in root.iterdir()}
         recent={cell:[] for cell in arms}
         recent['data_stream']=[]
+        committed_window_count=[0]
         def on_commit(result):
             state=journal.load()
             if state.get('active_window') is not None:
@@ -1009,10 +1014,40 @@ def _run(args):
             summary['journal_input_binding_seconds']=sum(r['pipeline_cpu_wall_seconds']['input_binding'] for r in rows)
             summary['receipt_and_ack_seconds']=sum(r['pipeline_cpu_wall_seconds']['receipt_and_ack'] for r in rows)
             summary['h2d_timing']['reused_pinned_bytes']=sum(v.get('shared_h2d_reused_pinned_bytes') or 0 for v in stages)
+            committed_window_count[0]+=1
+            number=committed_window_count[0]
+            before=cgroup_snapshot()
+            pressure=should_pause(before,memory_pause_bytes)
+            trimmed=trim_process_heap() if pressure or (memory_trim_every and number%memory_trim_every==0) else None
+            after=cgroup_snapshot()
+            memory_pause[0]=should_pause(after,memory_pause_bytes)
+            # Record local process/cgroup memory without assuming RSS totals or
+            # Ray logical resources equal actual physical consumption.
+            pinned=getattr(worker,'prefetch',None)
+            memory_row=dict(status='committed_window_memory',invocation=invocation,
+                next_batch_index=state['next_batch_index'],committed_optimizer_updates=u,
+                cgroup_before=before,cgroup_after=after,trainer=process_snapshot(),
+                heap_trim=trimmed,pause_requested=memory_pause[0],pause_headroom_bytes=memory_pause_bytes,
+                journal_caches=journal.memory_cache_profile(),
+                manifest_entries=result.get('retained_window_manifest_count'),
+                pinned_free_cache_bytes=getattr(pinned,'_free_bytes',None))
+            if pressure or number%memory_every==0 or number==1:
+                memory_row['process_inventory']=process_inventory()
+                host_stats=getattr(torch.cuda.memory,'host_memory_stats',None)
+                if callable(host_stats):
+                    try:memory_row['torch_pinned_allocator_stats']=host_stats()
+                    except Exception:pass
+            actor_memory=result.get('decode_pipeline_profile',{}).get('actor',{}).get('memory_profile')
+            if actor_memory is not None:memory_row['producer']=actor_memory
+            with (out/'memory.jsonl').open('a',encoding='utf-8') as handle:
+                handle.write(json.dumps(memory_row,allow_nan=False)+'\n')
+            print(json.dumps(memory_row,allow_nan=False),flush=True)
             with (out/'windows.jsonl').open('a',encoding='utf-8') as handle:
                 handle.write(json.dumps(summary,allow_nan=False)+'\n')
             print(json.dumps(summary,allow_nan=False),flush=True)
-            return summary
+            # Full summaries are durable in windows.jsonl; the caller needs
+            # only len(outcomes). Keep compact per-window cursor receipts in RAM.
+            return {'next_batch_index':summary['next_batch_index']}
 
         # Instantiate the original NativeDataWorker for the active manifest. Its
         # actor's switch_window method updates only the run's native marker links.
@@ -1041,7 +1076,7 @@ def _run(args):
         if final_state['next_batch_index']<cursor_cap and (args.windows>0 or stop_admission()):
             active=final_state.get('active_window') is not None
             print(json.dumps({'status':'paused_with_active_window' if active else 'paused_at_committed_boundary',
-                'reason':'allocation_time_budget' if stop_admission() else 'window_cap',
+                'reason':'memory_headroom' if memory_pause[0] else ('allocation_time_budget' if stop_admission() else 'window_cap'),
                 'next_batch_index':final_state['next_batch_index'],
                 'committed_optimizer_updates':final_state['next_batch_index']-args.start,
                 'target_optimizer_updates':args.optimizer_updates,
