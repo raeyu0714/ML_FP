@@ -9,7 +9,7 @@ from torch.utils.data import ConcatDataset
 from torch.utils.data._utils.collate import default_collate
 from shared_window_rng import IndependentRNG,RNGBackend,rng_digest
 from shared_window_cache import input_fingerprint
-from hybrid_parallel_decode import ParallelDecoder,fast_fingerprint,plan_pair_rng,decode_pair
+from hybrid_parallel_decode import ParallelDecoder,fast_fingerprint,plan_pair_rng,decode_pair,integer_translate,owned_cpu_batch
 
 class TupleResize:pass
 class TupleToTensorScaled:pass
@@ -89,6 +89,27 @@ class ParallelTests(unittest.TestCase):
                 self.assertEqual(rng_digest(reference.checkpoint()),rng_digest(restored.checkpoint()))
         finally:
             p.close();torch.set_num_threads(before)
+    def test_integer_translation_matches_author_affine_bytes(self):
+        from torchvision.transforms.functional import affine
+        g=torch.Generator().manual_seed(53)
+        for shape in ((3,768,1024),(1,1,768,1024),(3,19,31)):
+            value=torch.rand(shape,generator=g)
+            for dx,dy in ((0,0),(32,-32),(-32,32),(1,-1),(-1,1),(17,23),(0,32),(-15,-24)):
+                with self.subTest(shape=shape,dx=dx,dy=dy):
+                    expected=affine(value,angle=0.,translate=[dx,dy],scale=1.,shear=[0.,0.])
+                    actual=integer_translate(value,dx,dy)
+                    self.assertEqual(expected.contiguous().numpy().tobytes(),actual.numpy().tobytes())
+    def test_owned_view_preserves_input_and_readonly_storage(self):
+        from shared_window_cache import immutable_cpu_batch
+        batch=Decoder()(0)
+        expected=immutable_cpu_batch(batch)
+        actual=owned_cpu_batch(batch)
+        self.assertEqual(input_fingerprint(expected),fast_fingerprint(actual))
+        self.assertFalse(actual['im_A'].flags.writeable)
+        self.assertTrue(np.shares_memory(actual['im_A'],batch['im_A'].numpy()))
+        with self.assertRaises(ValueError):actual['im_A'][0,0,0,0]=0.
+        with self.assertRaises(TypeError):actual['other']=None
+
     def test_fingerprint_matches_original(self):
         d=Decoder()(0)
         self.assertEqual(input_fingerprint(d),fast_fingerprint(d))
