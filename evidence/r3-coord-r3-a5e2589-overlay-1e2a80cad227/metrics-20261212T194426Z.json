@@ -1,0 +1,9 @@
+{
+  "job_id": "coord-r3-a5e2589-overlay-1e2a80cad227",
+  "snapshot_utc": "2026-12-12T19:44:28.957101+00:00",
+  "status": "RUNNING",
+  "completed_adapter_window_events": 0,
+  "actual_R3_CGROUP_MEMORY_MAX_lines": [],
+  "actual_R3_RESUME_AUDIT_lines": [],
+  "note": "Do not count matching strings in the echoed entrypoint as runtime output."
+}

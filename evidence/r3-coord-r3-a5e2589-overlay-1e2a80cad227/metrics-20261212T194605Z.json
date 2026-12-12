@@ -1,0 +1,13 @@
+{
+  "job_id": "coord-r3-a5e2589-overlay-1e2a80cad227",
+  "snapshot_utc": "2026-12-12T19:46:07.134429+00:00",
+  "job_status": "RUNNING",
+  "actual_completed_adapter_window_events": 0,
+  "event_lines": [],
+  "actual_R3_CGROUP_MEMORY_MAX_lines": [],
+  "actual_R3_RESUME_AUDIT_count": 0,
+  "actual_R3_RESUME_AUDIT": null,
+  "raw_log_line_count": 108,
+  "raw_log_bytes": 182026,
+  "confirmed_three_windows": false
+}
