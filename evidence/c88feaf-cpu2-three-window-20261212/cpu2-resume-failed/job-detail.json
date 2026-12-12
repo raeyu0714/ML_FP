@@ -1,0 +1,27 @@
+{
+  "path": "/projects/P26000191/ray/api/jobs/coord-c88-cpu2-resume-2fda202d1f93",
+  "status": 200,
+  "utc": "2026-12-12T04:03:03.235628+00:00",
+  "body": {
+    "type": "SUBMISSION",
+    "job_id": "0c000000",
+    "submission_id": "coord-c88-cpu2-resume-2fda202d1f93",
+    "status": "FAILED",
+    "message": "Job entrypoint command failed with exit code 1, last available logs (truncated to 20,000 chars):\n\u001b[36m(run pid=1073, ip=10.245.0.24)\u001b[0m     return coordinator.run(windows, total_updates=total_updates)\n\u001b[36m(run pid=1073, ip=10.245.0.24)\u001b[0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\u001b[36m(run pid=1073, ip=10.245.0.24)\u001b[0m   File \"/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-deployments/bundle-5bd679efee8200be6606e67682299829cfa55bbaa3215d251def461dfc05cc9a/hybrid/live-f7171b9f1d08/hybrid_window_orchestrator.py\", line 433, in run\n\u001b[36m(run pid=1073, ip=10.245.0.24)\u001b[0m     return self._run_windows(windows,total_updates=total_updates)\n\u001b[36m(run pid=1073, ip=10.245.0.24)\u001b[0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\u001b[36m(run pid=1073, ip=10.245.0.24)\u001b[0m   File \"/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-deployments/bundle-5bd679efee8200be6606e67682299829cfa55bbaa3215d251def461dfc05cc9a/hybrid/live-f7171b9f1d08/hybrid_window_orchestrator.py\", line 520, in _run_windows\n\u001b[36m(run pid=1073, ip=10.245.0.24)\u001b[0m     raise ValueError('Persisted active plan cursor/window/count mismatch')\n\u001b[36m(run pid=1073, ip=10.245.0.24)\u001b[0m ValueError: Persisted active plan cursor/window/count mismatch\n\u001b[36m(run pid=1073, ip=10.245.0.24)\u001b[0m FULLFLOW_EXIT 1\nGPU_TASK_EXIT 1\n",
+    "error_type": "JOB_ENTRYPOINT_COMMAND_ERROR",
+    "start_time": 1797048049418,
+    "end_time": 1797048168519,
+    "driver_exit_code": 1,
+    "driver_info": {
+      "id": "0c000000",
+      "node_ip_address": "10.245.1.186",
+      "pid": "67325"
+    },
+    "metadata": {
+      "purpose": "coordinate-c88-cpu2-three-window-resume",
+      "source_commit": "c88feaf43aa1d94c074a87bef0d0e9b360e66aec",
+      "run_id": "hybrid-coordinate-full-2cd6250fc351",
+      "predecessor": "coord-fulltrain-workers4-long-44038e248833"
+    }
+  }
+}

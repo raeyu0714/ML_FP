@@ -1,0 +1,69 @@
+{
+  "tested_source_commit": "c88feaf43aa1d94c074a87bef0d0e9b360e66aec",
+  "previous_evidence_commit": "016c2e3720fdd684eaa4fe34bf31f778ca7fd5cf",
+  "captures": [
+    {
+      "id": "coord-c88-cpu2-cleanboundary-abd7cad9a94f",
+      "status": "SUCCEEDED",
+      "log_path": "/projects/P26000191/ray/api/jobs/coord-c88-cpu2-cleanboundary-abd7cad9a94f/logs",
+      "captured_utc": "2026-12-12T04:07:35.584147+00:00",
+      "driver_log": {
+        "path": "cpu2-cleanboundary-final/driver.log",
+        "bytes": 172921,
+        "sha256": "073d45ef4459e151be9785ed68b1d6242825d0ffeb1ce2679e90b71a80dd8ce7"
+      },
+      "ray_log_response": {
+        "path": "cpu2-cleanboundary-final/ray-log-response.json",
+        "bytes": 184620,
+        "sha256": "ee65909c004bc25baf92b19e3c9a7d742a3c618087f87b744aa5d59c043fc890"
+      },
+      "detail": {
+        "path": "cpu2-cleanboundary-final/job-detail.json",
+        "bytes": 903,
+        "sha256": "b26bb460f749d82e1b35f2f0b9dd43ce51cd34261d5873ee1a787158a7867a99"
+      }
+    },
+    {
+      "id": "coord-c88-cpu2-resume-2fda202d1f93",
+      "status": "FAILED",
+      "log_path": "/projects/P26000191/ray/api/jobs/coord-c88-cpu2-resume-2fda202d1f93/logs",
+      "captured_utc": "2026-12-12T04:03:05.142742+00:00",
+      "driver_log": {
+        "path": "cpu2-resume-failed/driver.log",
+        "bytes": 65768,
+        "sha256": "09505f83940e0eb032d510acf15b39feae3f9e68ed9d8dfc808cc357bde15e90"
+      },
+      "ray_log_response": {
+        "path": "cpu2-resume-failed/ray-log-response.json",
+        "bytes": 70459,
+        "sha256": "9c17f5cdb2435916bc0cd388e22ebccc4d20f52b57518f4dfa1034974853f680"
+      },
+      "detail": {
+        "path": "cpu2-resume-failed/job-detail.json",
+        "bytes": 2299,
+        "sha256": "4e76cff845d1d11836e0a6ca8598b595c17713b79ab5c3251e8e7c96a4842bdb"
+      }
+    },
+    {
+      "id": "coord-c88-ray-capacity-78ae39941e70",
+      "status": "SUCCEEDED",
+      "log_path": "/projects/P26000191/ray/api/jobs/coord-c88-ray-capacity-78ae39941e70/logs",
+      "captured_utc": "2026-12-12T04:07:54.992479+00:00",
+      "driver_log": {
+        "path": "ray-capacity/driver.log",
+        "bytes": 2426,
+        "sha256": "1386137e733874bbd71bc4c3e40474fa5fb49969fafb237a70e4e10053a4d370"
+      },
+      "ray_log_response": {
+        "path": "ray-capacity/ray-log-response.json",
+        "bytes": 2784,
+        "sha256": "7550db9955f24a499a9d92619bd5ae41aad8af148c7bab57c684e73f2893a09c"
+      },
+      "detail": {
+        "path": "ray-capacity/job-detail.json",
+        "bytes": 650,
+        "sha256": "57f96d4cc3e9a51602575f7735f8d48e3518383dab502ede16dc7e9c696c0a8b"
+      }
+    }
+  ]
+}

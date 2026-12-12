@@ -1,0 +1,24 @@
+{
+  "path": "/projects/P26000191/ray/api/jobs/coord-c88-ray-capacity-78ae39941e70",
+  "status": 200,
+  "utc": "2026-12-12T04:07:53.780652+00:00",
+  "body": {
+    "type": "SUBMISSION",
+    "job_id": "11000000",
+    "submission_id": "coord-c88-ray-capacity-78ae39941e70",
+    "status": "SUCCEEDED",
+    "message": "Job finished successfully.",
+    "error_type": null,
+    "start_time": 1797048469394,
+    "end_time": 1797048471288,
+    "driver_exit_code": 0,
+    "driver_info": {
+      "id": "11000000",
+      "node_ip_address": "10.245.1.186",
+      "pid": "68195"
+    },
+    "metadata": {
+      "purpose": "readonly-c88-ray-cpu-capacity"
+    }
+  }
+}

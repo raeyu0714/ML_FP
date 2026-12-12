@@ -1,0 +1,28 @@
+{
+  "path": "/projects/P26000191/ray/api/jobs/coord-c88-cpu2-cleanboundary-abd7cad9a94f",
+  "status": 200,
+  "utc": "2026-12-12T04:07:33.347392+00:00",
+  "body": {
+    "type": "SUBMISSION",
+    "job_id": "0f000000",
+    "submission_id": "coord-c88-cpu2-cleanboundary-abd7cad9a94f",
+    "status": "SUCCEEDED",
+    "message": "Job finished successfully.",
+    "error_type": null,
+    "start_time": 1797048284350,
+    "end_time": 1797048439500,
+    "driver_exit_code": 0,
+    "driver_info": {
+      "id": "0f000000",
+      "node_ip_address": "10.245.1.186",
+      "pid": "67758"
+    },
+    "metadata": {
+      "purpose": "coordinate-c88-cpu2-three-window-resume",
+      "source_commit": "c88feaf43aa1d94c074a87bef0d0e9b360e66aec",
+      "run_id": "hybrid-coordinate-full-2cd6250fc351",
+      "predecessor": "coord-c88-cpu2-resume-2fda202d1f93",
+      "recovery": "verified-clean-cursor-108547"
+    }
+  }
+}
