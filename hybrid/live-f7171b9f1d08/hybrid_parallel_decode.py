@@ -26,6 +26,39 @@ def settings(env=None):
     if n not in (0,2,4):raise ValueError('HYBRID_DECODE_WORKERS must be 0, 2 or 4')
     return n
 
+def optimization_settings(env=None):
+    env=os.environ if env is None else env
+    flags={}
+    for key in ('HYBRID_FAST_SHAKE','HYBRID_OWNED_BATCH_VIEW'):
+        value=env.get(key,'0')
+        if value not in ('0','1'):raise ValueError(key+' must be 0 or 1')
+        flags[key]=value=='1'
+    return flags
+
+def integer_translate(tensor,dx,dy):
+    """Exact integer nearest-neighbor translation, zero fill; no coordinate grid.
+
+    Only used for finite CPU float32 author tensors after the unchanged resize.
+    Unusual inputs use the original torchvision affine at the caller.
+    """
+    import torch
+    if (not torch.is_tensor(tensor) or tensor.device.type!='cpu'
+            or tensor.dtype!=torch.float32 or tensor.ndim not in (3,4)):
+        from torchvision.transforms.functional import affine
+        return affine(tensor,angle=0.0,translate=[dx,dy],scale=1.0,shear=[0.0,0.0])
+    h,w=tensor.shape[-2:]
+    out=torch.zeros_like(tensor,memory_format=torch.contiguous_format)
+    if abs(dx)>=w or abs(dy)>=h:return out
+    sx=max(0,-dx); sy=max(0,-dy)
+    tx=max(0,dx); ty=max(0,dy)
+    width=w-abs(dx); height=h-abs(dy)
+    out[...,ty:ty+height,tx:tx+width].copy_(tensor[...,sy:sy+height,sx:sx+width])
+    return out
+
+def fast_shake(scene,rng,*things):
+    t=rng.choice(range(-scene.shake_t,scene.shake_t+1),size=2)
+    return [integer_translate(x,int(t[0]),int(t[1])) for x in things],t
+
 def git_blob(path):
     raw=Path(path).read_bytes()
     return hashlib.sha1(('blob '+str(len(raw))+'\0').encode()+raw).hexdigest()
@@ -77,12 +110,15 @@ def plan_pair_rng(state,scenes):
         jobs.append((scene,local,before,rng.get_state()))
     return jobs,rng.get_state()
 
-def decode_pair(job):
+def decode_pair(job,fast=False):
     from shared_window_rng import rng_digest
     scene,index,before,after=job
     rng=np.random.RandomState(0); rng.set_state(before)
     isolated=copy.copy(scene)
-    isolated.rand_shake=types.MethodType(clone_function(type(scene).rand_shake,rng),isolated)
+    if fast:
+        isolated.rand_shake=lambda *things:fast_shake(isolated,rng,*things)
+    else:
+        isolated.rand_shake=types.MethodType(clone_function(type(scene).rand_shake,rng),isolated)
     getitem=clone_function(type(scene).__getitem__,rng)
     value=getitem(isolated,index)
     if rng_digest(rng.get_state())!=rng_digest(after):
@@ -95,8 +131,9 @@ def single_torch_thread():
 
 class ParallelDecoder:
     """Keep the original decoder as sole owner of cursor/RNG and source plan."""
-    def __init__(self,decoder,workers,scene_class):
+    def __init__(self,decoder,workers,scene_class,*,fast=False):
         self.decoder=decoder; self.workers=workers; self.scene_class=scene_class
+        self.fast=fast
         self.pool=ThreadPoolExecutor(max_workers=workers,thread_name_prefix='hybrid-decode',
                                      initializer=single_torch_thread)
         self.qualified=False
@@ -116,7 +153,7 @@ class ParallelDecoder:
             with decoder.stream.scope():
                 before=decoder.stream.backend.capture()
                 jobs,end=plan_pair_rng(before['numpy'],scenes)
-                futures=[self.pool.submit(decode_pair,j) for j in jobs]
+                futures=[self.pool.submit(decode_pair,j,self.fast) for j in jobs]
                 try:
                     values=[f.result() for f in futures]
                 finally:
@@ -191,7 +228,33 @@ def fast_fingerprint(batch):
         digest.update(memoryview(np.ascontiguousarray(value)).cast('B'))
     return digest.hexdigest()
 
-def make_timed_producer(decoder,config):
+def owned_cpu_batch(batch):
+    """Transfer ownership of freshly collated tensors to read-only NumPy views.
+
+    default_collate allocates independent storage. No mutation or retained
+    writable alias is allowed after transfer; Ray serialization remains unchanged.
+    Non-tensor arrays follow the original defensive copy.
+    """
+    import torch
+    from collections.abc import Mapping
+    from types import MappingProxyType
+    def freeze(v):
+        if torch.is_tensor(v):
+            if v.device.type!='cpu' or v.requires_grad:
+                raise ValueError('Detached CPU producer inputs required')
+            result=v.detach().contiguous().numpy()
+            result.flags.writeable=False
+            return result
+        if isinstance(v,np.ndarray):
+            result=np.array(v,copy=True,order='C');result.flags.writeable=False
+            return result
+        if isinstance(v,Mapping):return MappingProxyType({k:freeze(x) for k,x in v.items()})
+        if isinstance(v,(list,tuple)):return tuple(freeze(x) for x in v)
+        if v is None or type(v) in (str,int,float,bool):return v
+        raise ValueError('Unsupported mutable producer metadata type')
+    return freeze(batch)
+
+def make_timed_producer(decoder,config,*,owned_view=False):
     """Original admission/ACK contract, separate decode/freeze/hash timings."""
     from shared_window_cache import SharedBatchProducer,immutable_cpu_batch,tensor_bytes,input_fingerprint
     from shared_window_plan import validate_batch_identity
@@ -219,8 +282,15 @@ def make_timed_producer(decoder,config):
                 try:
                     tick=time.monotonic(); raw=self.decoder(batch_index)
                     decode=time.monotonic()-tick
-                    tick=time.monotonic(); batch=immutable_cpu_batch(raw); del raw
+                    tick=time.monotonic()
+                    if owned_view:
+                        batch=owned_cpu_batch(raw)
+                    else:batch=immutable_cpu_batch(raw)
                     freeze=time.monotonic()-tick
+                    if owned_view and self.decode_calls==1:
+                        if input_fingerprint(batch)!=input_fingerprint(immutable_cpu_batch(raw)):
+                            raise ValueError('Owned-view input differs from defensive copy')
+                    del raw
                     tick=time.monotonic(); fingerprint=fast_fingerprint(batch)
                     if self.decode_calls==1 and fingerprint!=input_fingerprint(batch):
                         raise ValueError('Optimized input SHA differs from original')
