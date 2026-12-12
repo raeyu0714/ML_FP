@@ -324,7 +324,7 @@ class HybridWindowOrchestrator:
         self.native_roots[supply['manifest_sha256']]=str(native_root)
         return manifest,native_root
 
-    def reclaim_previous_bodies(self):
+    def _reclaim_candidate(self):
         # Original LG policy: release only the just-consumed generated window
         # AFTER switching the producer, never active/initial/source cache data.
         # Older legacy windows are intentionally not swept automatically.
@@ -359,7 +359,37 @@ class HybridWindowOrchestrator:
             if active and active['root']==str(root):
                 raise ValueError('Refusing cleanup of active journal supply')
         # Only hardlinked window bodies; manifests/acquisition/receipts remain.
+        return native
+
+    @staticmethod
+    def _remove_reclaim_candidate(native):
+        import shutil,time
+        tick=time.monotonic()
+        if native.is_symlink() or native.resolve(strict=True)!=native:
+            raise ValueError('Consumed window path changed after reclaim admission')
         shutil.rmtree(native)
+        return time.monotonic()-tick
+
+    def _drain_reclaim(self):
+        import time
+        if getattr(self,'_reclaim_future',None) is None:return (0.,0.)
+        tick=time.monotonic()
+        elapsed=self._reclaim_future.result()
+        self._reclaim_future=None
+        return (elapsed,time.monotonic()-tick)
+
+    def reclaim_previous_bodies(self):
+        # Main thread admits a fully committed and no-longer-bound window;
+        # background task never reads mutable journal state or touches current supply.
+        duration,wait=self._drain_reclaim()
+        native=self._reclaim_candidate()
+        if native is None:return duration,wait,False
+        pool=getattr(self,'_reclaim_pool',None)
+        if pool is None:
+            elapsed=self._remove_reclaim_candidate(native)
+            return duration+elapsed,wait+elapsed,False
+        self._reclaim_future=pool.submit(self._remove_reclaim_candidate,native)
+        return duration,wait,True
 
     def recover_active_supply(self,record):
         required={'root','manifest_path','manifest_sha256','acquisition_path','acquisition_sha256','native_data_root'}
@@ -392,6 +422,22 @@ class HybridWindowOrchestrator:
         self.active_supply=str(root)
 
     def run(self, windows=None, *, total_updates=None):
+        import os
+        from concurrent.futures import ThreadPoolExecutor
+        mode=os.environ.get('HYBRID_ASYNC_RECLAIM','0')
+        if mode not in ('0','1'):raise ValueError('HYBRID_ASYNC_RECLAIM must be 0 or 1')
+        self._reclaim_pool=None;self._reclaim_future=None
+        if mode=='1' and self.supplier_owned_root is not None:
+            self._reclaim_pool=ThreadPoolExecutor(max_workers=1,thread_name_prefix='hybrid-reclaim')
+        try:
+            return self._run_windows(windows,total_updates=total_updates)
+        finally:
+            try:self._drain_reclaim()
+            finally:
+                if self._reclaim_pool is not None:self._reclaim_pool.shutdown(wait=True)
+                self._reclaim_pool=None
+
+    def _run_windows(self, windows=None, *, total_updates=None):
         if windows is not None and (type(windows) is not int or windows<1):
             raise ValueError('Positive finite window count required')
         if total_updates is not None and (type(total_updates) is not int or total_updates<1):
@@ -453,13 +499,16 @@ class HybridWindowOrchestrator:
             if active is not None and active['identity']['window_sha256']!=self.current['manifest_sha256']:
                 raise ValueError('Active joint plan belongs to another manifest')
             switch_seconds=0.; reclaim_seconds=0.
+            reclaim_background_seconds=0.; reclaim_prior_wait_seconds=0.; reclaim_submitted=False
             if self.producer.window_identity()!=self.current['manifest_sha256']:
                 if self.supplier_owned_root is not None or Path(native_root).exists():
                     tick=time.monotonic()
                     self.producer.switch_window(manifest,self.current['manifest_sha256'],str(native_root))
                     switch_seconds=time.monotonic()-tick
                     tick=time.monotonic()
-                    self.reclaim_previous_bodies()
+                    reclaim_result=self.reclaim_previous_bodies()
+                    if reclaim_result is not None:
+                        reclaim_background_seconds,reclaim_prior_wait_seconds,reclaim_submitted=reclaim_result
                     reclaim_seconds=time.monotonic()-tick
                 else:
                     self.producer.active_sha=self.current['manifest_sha256']
@@ -501,6 +550,9 @@ class HybridWindowOrchestrator:
             boundary={'supplier_wait_seconds':supplier_wait_seconds,
                 'supply_verify_seconds':supply_verify_seconds,'switch_seconds':switch_seconds,
                 'reclaim_seconds':reclaim_seconds,'plan_seconds':plan_seconds,
+                'reclaim_previous_task_seconds':reclaim_background_seconds,
+                'reclaim_previous_wait_seconds':reclaim_prior_wait_seconds,
+                'reclaim_async_submitted':reclaim_submitted,
                 'boundary_journal_seconds':boundary_journal_seconds,
                 'boundary_prepare_seconds':begin-boundary_started,
                 'since_previous_commit_seconds':None if previous_commit_finished is None else begin-previous_commit_finished}
