@@ -1,0 +1,406 @@
+{
+  "jobs": [
+    {
+      "configuration": "workers-2",
+      "driver_log": {
+        "bytes": 172151,
+        "path": "workers-2/driver.log",
+        "sha256": "18fb59860b777a2ab7d6e79774b3ea4b1756f320e230851a4a809b8187028fbd"
+      },
+      "job_terminal_log_line": "\"status\": \"paused_at_committed_boundary\", \"reason\": \"window_cap\", \"next_batch_index\": 107523, \"committed_optimizer_updates\": 17000, \"target_optimizer_updates\": 100000, \"journal\": \"/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-coordinate-full-2cd6250fc351/journal/journal.json\", \"windows\": 3}",
+      "ray_api_status": 200,
+      "ray_job_id": "coord-fulltrain-workers2-resume-window32-20261212",
+      "ray_log_path": "/projects/P26000191/ray/api/jobs/coord-fulltrain-workers2-resume-window32-20261212/logs",
+      "ray_log_response_utc": "2026-12-12T03:24:50.346478+00:00",
+      "source_api_response": {
+        "bytes": 183820,
+        "path": "workers-2/ray-log-response.json",
+        "sha256": "193b9699fb76c1056103f429e6fce79bb65d8a8d4410e6465f359ea84aa863a4"
+      },
+      "windows_in_captured_log": 3,
+      "windows_reported": [
+        {
+          "batch_count": 32,
+          "boundary_inclusive_updates_per_hour": 2827.999706174837,
+          "boundary_prepare_seconds": 5.644952811009716,
+          "boundary_timing": {
+            "boundary_journal_seconds": 0.09849110301001929,
+            "boundary_prepare_seconds": 5.644952811009716,
+            "plan_seconds": 0.022437047999119386,
+            "reclaim_seconds": 3.913645535998512,
+            "since_previous_commit_seconds": 5.645350891005364,
+            "supplier_wait_seconds": 0.0003929419908672571,
+            "supply_verify_seconds": 1.5333500289998483,
+            "switch_seconds": 0.07199271100398619
+          },
+          "cell_step_timing": {
+            "casp_context": {
+              "computed_updates": 32,
+              "mean_seconds": 0.18109559846971024,
+              "total_seconds": 5.795059151030728
+            },
+            "edm_context": {
+              "computed_updates": 32,
+              "mean_seconds": 0.09028059718775694,
+              "total_seconds": 2.888979110008222
+            },
+            "eloftr_context": {
+              "computed_updates": 32,
+              "mean_seconds": 0.12604034690684784,
+              "total_seconds": 4.033291101019131
+            },
+            "hybrid_native": {
+              "computed_updates": 32,
+              "mean_seconds": 0.10403080859305192,
+              "total_seconds": 3.3289858749776613
+            }
+          },
+          "checkpoint_and_commit_wall_seconds": 1.1603584440017585,
+          "committed_optimizer_updates_at_end": 16968,
+          "data_wait_seconds": 15.33305586600909,
+          "decoder": {
+            "actor_get_seconds": 30.181676806038013,
+            "decode_stage": {
+              "calls": 64,
+              "failed_calls": 0,
+              "max_wall_seconds": 2.9825271220033756,
+              "process_cpu_seconds": 96.23509016099999,
+              "wall_seconds": 62.094089775011525
+            },
+            "fetch_calls": 32,
+            "freeze_seconds": 1.1290908950468292,
+            "hash_seconds": 4.189467811025679,
+            "object_get_seconds": 0.014032183942617849,
+            "parallel_decode_active": true,
+            "parallel_qualified": true,
+            "producer_decode_seconds": 24.47238436205953,
+            "requested_workers": 2
+          },
+          "h2d_timing": {
+            "ready_before_consume_count": 32,
+            "reused_pinned_bytes": 6442485760,
+            "shared_h2d_cuda_seconds": {
+              "count": 32,
+              "mean": 0.0036817630007863044,
+              "total": 0.11781641602516174
+            },
+            "shared_h2d_exposed_wait_seconds": {
+              "count": 32,
+              "mean": 8.086303205345757e-05,
+              "total": 0.0025876170257106423
+            },
+            "shared_h2d_prefetch_lead_seconds": {
+              "count": 32,
+              "mean": 0.06829253656042056,
+              "total": 2.185361169933458
+            },
+            "shared_h2d_wall_seconds": {
+              "count": 32,
+              "mean": 0.01947711831280685,
+              "total": 0.6232677860098192
+            }
+          },
+          "host_peak_rss_bytes": 2931580928,
+          "host_peak_tensor_bytes": 402655360,
+          "window_number": 2,
+          "window_updates_per_hour_excluding_boundary": 3282.934817738344,
+          "window_wall_seconds": 35.090553542991984,
+          "worker_wait_seconds": 16.13225562898151
+        },
+        {
+          "batch_count": 32,
+          "boundary_inclusive_updates_per_hour": 2821.791845921915,
+          "boundary_prepare_seconds": 5.642662914993707,
+          "boundary_timing": {
+            "boundary_journal_seconds": 0.09842204699816648,
+            "boundary_prepare_seconds": 5.642662914993707,
+            "plan_seconds": 0.022341682997648604,
+            "reclaim_seconds": 3.7950460470019607,
+            "since_previous_commit_seconds": 5.643598615992232,
+            "supplier_wait_seconds": 0.0008942790009314194,
+            "supply_verify_seconds": 1.6394584859954193,
+            "switch_seconds": 0.0741009389894316
+          },
+          "cell_step_timing": {
+            "casp_context": {
+              "computed_updates": 32,
+              "mean_seconds": 0.17908056146734452,
+              "total_seconds": 5.730577966955025
+            },
+            "edm_context": {
+              "computed_updates": 32,
+              "mean_seconds": 0.090290460344022,
+              "total_seconds": 2.889294731008704
+            },
+            "eloftr_context": {
+              "computed_updates": 32,
+              "mean_seconds": 0.12602666865632273,
+              "total_seconds": 4.032853397002327
+            },
+            "hybrid_native": {
+              "computed_updates": 32,
+              "mean_seconds": 0.10410611762426925,
+              "total_seconds": 3.331395763976616
+            }
+          },
+          "checkpoint_and_commit_wall_seconds": 1.3378485629946226,
+          "committed_optimizer_updates_at_end": 17000,
+          "data_wait_seconds": 15.330412150957272,
+          "decoder": {
+            "actor_get_seconds": 30.035256182047306,
+            "decode_stage": {
+              "calls": 96,
+              "failed_calls": 0,
+              "max_wall_seconds": 2.9825271220033756,
+              "process_cpu_seconds": 142.81831306700008,
+              "wall_seconds": 91.74586132008699
+            },
+            "fetch_calls": 32,
+            "freeze_seconds": 1.1348203340021428,
+            "hash_seconds": 4.184215000001132,
+            "object_get_seconds": 0.015101863973541185,
+            "parallel_decode_active": true,
+            "parallel_qualified": true,
+            "producer_decode_seconds": 24.326923501008423,
+            "requested_workers": 2
+          },
+          "h2d_timing": {
+            "ready_before_consume_count": 32,
+            "reused_pinned_bytes": 6442485760,
+            "shared_h2d_cuda_seconds": {
+              "count": 32,
+              "mean": 0.003670176990330219,
+              "total": 0.11744566369056701
+            },
+            "shared_h2d_exposed_wait_seconds": {
+              "count": 32,
+              "mean": 0.00022048234450267046,
+              "total": 0.007055435024085455
+            },
+            "shared_h2d_prefetch_lead_seconds": {
+              "count": 32,
+              "mean": 0.06703290253017258,
+              "total": 2.1450528809655225
+            },
+            "shared_h2d_wall_seconds": {
+              "count": 32,
+              "mean": 0.021820550749907852,
+              "total": 0.6982576239970513
+            }
+          },
+          "host_peak_rss_bytes": 2931580928,
+          "host_peak_tensor_bytes": 402655360,
+          "window_number": 3,
+          "window_updates_per_hour_excluding_boundary": 3274.3588362477653,
+          "window_wall_seconds": 35.182460372001515,
+          "worker_wait_seconds": 16.071203725005034
+        }
+      ]
+    },
+    {
+      "configuration": "workers-4",
+      "driver_log": {
+        "bytes": 171891,
+        "path": "workers-4/driver.log",
+        "sha256": "0d0e76b2f51e371ef1c9f204b9d1c51cbfdd02132df69428dfeaace44d72e583"
+      },
+      "job_terminal_log_line": "\"status\": \"paused_at_committed_boundary\", \"reason\": \"window_cap\", \"next_batch_index\": 107619, \"committed_optimizer_updates\": 17096, \"target_optimizer_updates\": 100000, \"journal\": \"/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-coordinate-full-2cd6250fc351/journal/journal.json\", \"windows\": 3}",
+      "ray_api_status": 200,
+      "ray_job_id": "coord-fulltrain-workers4-resume-a4a6f86a9de4",
+      "ray_log_path": "/projects/P26000191/ray/api/jobs/coord-fulltrain-workers4-resume-a4a6f86a9de4/logs",
+      "ray_log_response_utc": "2026-12-12T03:29:26.774289+00:00",
+      "source_api_response": {
+        "bytes": 183522,
+        "path": "workers-4/ray-log-response.json",
+        "sha256": "e4b5e9389d99ccb7c755b3366811a07b3bf035177c3517e2d8710969b64fc4e8"
+      },
+      "windows_in_captured_log": 3,
+      "windows_reported": [
+        {
+          "batch_count": 32,
+          "boundary_inclusive_updates_per_hour": 2859.4561155093133,
+          "boundary_prepare_seconds": 5.609718657011399,
+          "boundary_timing": {
+            "boundary_journal_seconds": 0.09422762900067028,
+            "boundary_prepare_seconds": 5.609718657011399,
+            "plan_seconds": 0.02241356100421399,
+            "reclaim_seconds": 3.8940269200102193,
+            "since_previous_commit_seconds": 5.6105008060112596,
+            "supplier_wait_seconds": 0.0007657240057596937,
+            "supply_verify_seconds": 1.5100095269881422,
+            "switch_seconds": 0.08534890398732387
+          },
+          "cell_step_timing": {
+            "casp_context": {
+              "computed_updates": 32,
+              "mean_seconds": 0.18228114890553115,
+              "total_seconds": 5.832996764976997
+            },
+            "edm_context": {
+              "computed_updates": 32,
+              "mean_seconds": 0.09027563606105105,
+              "total_seconds": 2.8888203539536335
+            },
+            "eloftr_context": {
+              "computed_updates": 32,
+              "mean_seconds": 0.12590948784281863,
+              "total_seconds": 4.029103610970196
+            },
+            "hybrid_native": {
+              "computed_updates": 32,
+              "mean_seconds": 0.10590593524830183,
+              "total_seconds": 3.3889899279456586
+            }
+          },
+          "checkpoint_and_commit_wall_seconds": 1.159089615000994,
+          "committed_optimizer_updates_at_end": 17064,
+          "data_wait_seconds": 15.046476194009301,
+          "decoder": {
+            "actor_get_seconds": 29.906186304055154,
+            "decode_stage": {
+              "calls": 64,
+              "failed_calls": 0,
+              "max_wall_seconds": 2.9189158019871684,
+              "process_cpu_seconds": 110.05840139499993,
+              "wall_seconds": 61.79035844700411
+            },
+            "fetch_calls": 32,
+            "freeze_seconds": 1.2691270399955101,
+            "hash_seconds": 4.201686426982633,
+            "object_get_seconds": 0.01300684199668467,
+            "parallel_decode_active": true,
+            "parallel_qualified": true,
+            "producer_decode_seconds": 23.990826499080868,
+            "requested_workers": 4
+          },
+          "h2d_timing": {
+            "ready_before_consume_count": 32,
+            "reused_pinned_bytes": 6442485760,
+            "shared_h2d_cuda_seconds": {
+              "count": 32,
+              "mean": 0.003682512991130352,
+              "total": 0.11784041571617127
+            },
+            "shared_h2d_exposed_wait_seconds": {
+              "count": 32,
+              "mean": 6.41758119854785e-05,
+              "total": 0.002053625983535312
+            },
+            "shared_h2d_prefetch_lead_seconds": {
+              "count": 32,
+              "mean": 0.061651866156807955,
+              "total": 1.9728597170178546
+            },
+            "shared_h2d_wall_seconds": {
+              "count": 32,
+              "mean": 0.021516030686598242,
+              "total": 0.6885129819711437
+            }
+          },
+          "host_peak_rss_bytes": 3190595584,
+          "host_peak_tensor_bytes": 402655360,
+          "window_number": 2,
+          "window_updates_per_hour_excluding_boundary": 3322.0231661477897,
+          "window_wall_seconds": 34.67766305000987,
+          "worker_wait_seconds": 16.22517936702934
+        },
+        {
+          "batch_count": 32,
+          "boundary_inclusive_updates_per_hour": 2885.837567536302,
+          "boundary_prepare_seconds": 5.631066916001146,
+          "boundary_timing": {
+            "boundary_journal_seconds": 0.10228773999551777,
+            "boundary_prepare_seconds": 5.631066916001146,
+            "plan_seconds": 0.022402793998480774,
+            "reclaim_seconds": 3.892034614997101,
+            "since_previous_commit_seconds": 5.631828083991422,
+            "supplier_wait_seconds": 0.0007534460019087419,
+            "supply_verify_seconds": 1.5272176880098414,
+            "switch_seconds": 0.08350973000051454
+          },
+          "cell_step_timing": {
+            "casp_context": {
+              "computed_updates": 32,
+              "mean_seconds": 0.18238948500038532,
+              "total_seconds": 5.83646352001233
+            },
+            "edm_context": {
+              "computed_updates": 32,
+              "mean_seconds": 0.0903966762480195,
+              "total_seconds": 2.892693639936624
+            },
+            "eloftr_context": {
+              "computed_updates": 32,
+              "mean_seconds": 0.12668218346698268,
+              "total_seconds": 4.053829870943446
+            },
+            "hybrid_native": {
+              "computed_updates": 32,
+              "mean_seconds": 0.10489380121725844,
+              "total_seconds": 3.35660163895227
+            }
+          },
+          "checkpoint_and_commit_wall_seconds": 1.1491721940110438,
+          "committed_optimizer_updates_at_end": 17096,
+          "data_wait_seconds": 14.670728058932582,
+          "decoder": {
+            "actor_get_seconds": 29.523312974066357,
+            "decode_stage": {
+              "calls": 96,
+              "failed_calls": 0,
+              "max_wall_seconds": 2.9189158019871684,
+              "process_cpu_seconds": 162.9402088109999,
+              "wall_seconds": 90.93076851400838
+            },
+            "fetch_calls": 32,
+            "freeze_seconds": 1.1481870750285452,
+            "hash_seconds": 4.195931434005615,
+            "object_get_seconds": 0.014397569990251213,
+            "parallel_decode_active": true,
+            "parallel_qualified": true,
+            "producer_decode_seconds": 23.790719734010054,
+            "requested_workers": 4
+          },
+          "h2d_timing": {
+            "ready_before_consume_count": 32,
+            "reused_pinned_bytes": 6442485760,
+            "shared_h2d_cuda_seconds": {
+              "count": 32,
+              "mean": 0.0036858360320329666,
+              "total": 0.11794675302505493
+            },
+            "shared_h2d_exposed_wait_seconds": {
+              "count": 32,
+              "mean": 0.00017147531389127835,
+              "total": 0.005487210044520907
+            },
+            "shared_h2d_prefetch_lead_seconds": {
+              "count": 32,
+              "mean": 0.06056218790627099,
+              "total": 1.9379900130006718
+            },
+            "shared_h2d_wall_seconds": {
+              "count": 32,
+              "mean": 0.020950123376678675,
+              "total": 0.6704039480537176
+            }
+          },
+          "host_peak_rss_bytes": 3227901952,
+          "host_peak_tensor_bytes": 402655360,
+          "window_number": 3,
+          "window_updates_per_hour_excluding_boundary": 3359.774078417646,
+          "window_wall_seconds": 34.28801976300019,
+          "worker_wait_seconds": 16.225992001913255
+        }
+      ]
+    }
+  ],
+  "scope": {
+    "benchmark_kind": "Completed resumed training run windows; not a controlled statistical benchmark.",
+    "gpu_timing": "CUDA event timing for shared H2D is reported where present; per-cell step times are host-observed step timings with asynchronous GPU launches, not CUDA kernel time.",
+    "included_windows": "Windows 2 and 3 of 3 for each job; first window intentionally excluded.",
+    "source_limitation": "Only the captured Ray Jobs driver log response is included. No node/system logs, independently collected telemetry, or uncaptured prior window are represented.",
+    "window_size_batches": 32
+  },
+  "title": "Ray full-train decode-worker comparison: available driver-log evidence"
+}
