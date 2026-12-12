@@ -66,9 +66,34 @@ class HybridNativeDataWorker(NativeDataWorker):
         self._install_decode_pipeline()
         return result
 
-    def pipeline_profile(self):
+    def check(self):
+        try:return super().check()
+        except MemoryError as exc:
+            # Keep original admission failure. Capture memory breakdown on the
+            # actor's own shared output before propagating, including mid-window.
+            import json,os,time
+            from pathlib import Path
+            from hybrid_memory_monitor import cgroup_snapshot,process_snapshot
+            try:
+                row=dict(status='producer_memory_guard_failure',time_unix=time.time(),
+                         error=str(exc),cgroup=cgroup_snapshot(),process=process_snapshot(),
+                         pending_leases=len(self.producer.pending) if hasattr(self,'producer') else None,
+                         object_refs=len(getattr(self,'references',{})))
+                path=Path(self.config['checkpoint_root']).parent/f'memory-guard-{os.getpid()}.jsonl'
+                with path.open('a',encoding='utf-8') as handle:
+                    handle.write(json.dumps(row,allow_nan=False)+'\\n')
+                print(json.dumps(row,allow_nan=False),flush=True)
+            except Exception:pass  # Diagnostic failure must not mask the guard.
+            raise
+
+    def pipeline_profile(self,trim=False):
         import ray
         import resource
+        from hybrid_memory_monitor import cgroup_snapshot,process_snapshot,trim_process_heap
+        if self.producer.pending or self.references:
+            raise ValueError('Memory profile requires fully acknowledged window')
+        before=cgroup_snapshot()
+        trimmed=trim_process_heap() if trim else None
         return dict(node_id=ray.get_runtime_context().get_node_id(),
             requested_decode_workers=self.decode_workers,
             fast_shake_requested=self.fast_shake,
@@ -82,7 +107,11 @@ class HybridNativeDataWorker(NativeDataWorker):
             producer_profile=getattr(self.producer,'profile',None),
             host_peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024,
             host_peak_tensor_bytes=self.producer.peak_bytes,
-            workflow_stage_timings=self.timings.snapshot())
+            workflow_stage_timings=self.timings.snapshot(),
+            memory_profile=dict(cgroup_before=before,cgroup_after=cgroup_snapshot(),
+                process=process_snapshot(),heap_trim=trimmed,
+                pending_leases=len(self.producer.pending),pending_host_bytes=self.producer.bytes,
+                live_object_refs=len(self.references)))
 
     def ack_both(self,identity):
         """Single RPC, same two-consumer lease, only after all cells validated."""
