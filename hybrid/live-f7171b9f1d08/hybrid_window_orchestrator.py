@@ -87,6 +87,7 @@ class RaySwitchableNativeProducer:
         self._data_store=data_store
         self.active_manifest=None
         self.fetch_profile={'actor_get_seconds':0.,'object_get_seconds':0.,'fetch_calls':0}
+        self.profile_windows=0
     def _call(self,name,*args):
         return self.ray.get(getattr(self.actor,name).remote(*args),timeout=_bounded_timeout(self.timeout,self.deadline))
     def window_identity(self): return self.active_sha
@@ -139,7 +140,10 @@ class RaySwitchableNativeProducer:
         # Only called at settled window boundaries; no concurrent fetch.
         result=dict(self.fetch_profile)
         self.fetch_profile={'actor_get_seconds':0.,'object_get_seconds':0.,'fetch_calls':0}
-        result['actor']=self._call('pipeline_profile')
+        from hybrid_memory_monitor import settings
+        _,_,trim_every=settings()
+        self.profile_windows+=1
+        result['actor']=self._call('pipeline_profile',bool(trim_every and self.profile_windows%trim_every==0))
         return result
     def __getattr__(self,name):
         if name=='get':
