@@ -149,6 +149,11 @@ class SharedWindowController:
                     prefetched=pool.submit(fetch_and_stage,next_request)
                 receipts=[f.result() for f in futures]
                 workers_wait=time.monotonic()-tick; tick=time.monotonic()
+                # All consumers have returned. Release driver references to
+                # current host/Ray/CUDA payload before binding the next batch.
+                # Receipts contain metadata only; ACK still follows validation.
+                futures.clear()
+                del batch,payload
                 for side,(cells,receipt) in enumerate(zip(pending,receipts)):
                     if (not isinstance(receipt,dict) or set(receipt)!=set(cells)):
                         raise ValueError('Worker receipt omitted/substituted cells')
@@ -180,7 +185,6 @@ class SharedWindowController:
                                      async_ack_enabled=async_ack,prior_ack_rpc_seconds=prior_ack_seconds)))
                 self.last_batch_timing.update(completed=True,workers_wait_seconds=workers_wait)
                 self.after_batch(copy.deepcopy(rows[-1]))
-                if remote: del payload  # Bounded driver reference, not a full-window object cache.
             # Save once per checkpoint window, not per batch. Generations are
             # durable before publishing progress. Partial commits can be resumed.
             # A model/data checkpoint may never pass a deferred or failed ACK.
