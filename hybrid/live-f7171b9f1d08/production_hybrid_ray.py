@@ -726,12 +726,15 @@ def _run(args):
             max_wall_seconds=long_policy.wall_seconds,generation='hybrid-'+uuid.uuid4().hex,expected_input_sha256={})
         if set(producer_config)!=config_keys:
             raise ValueError('Original NativeDataWorker configuration contract changed')
-        from hybrid_parallel_decode import settings as decode_settings
+        from hybrid_parallel_decode import settings as decode_settings,optimization_settings
         decode_workers=decode_settings()
+        decode_optimizations=optimization_settings()
+        producer_cpus=int(os.environ.get('HYBRID_DECODE_CPUS','2'))
+        if producer_cpus not in (2,4):raise ValueError('HYBRID_DECODE_CPUS must be 2 or 4')
         colocate=os.environ.get('HYBRID_DATA_COLOCATE','0')
         if colocate not in ('0','1'):raise ValueError('HYBRID_DATA_COLOCATE must be 0 or 1')
         producer_env=actor_env
-        producer_options={}
+        producer_options={'num_cpus':producer_cpus}
         # Preserve the previous actor BLAS/OMP environment for the serial
         # parity reference; the parallel worker initializer limits Torch threads.
         if colocate=='1':
@@ -741,9 +744,10 @@ def _run(args):
         producer_actor=producer_cls.options(runtime_env=producer_env,
             name=args.run_id+'-producer',**producer_options).remote(producer_config,
             data_store_bytes=long_policy.data_store_bytes,run_wall_seconds=long_policy.wall_seconds,
-            decode_workers=decode_workers)
+            decode_workers=decode_workers,fast_shake=decode_optimizations['HYBRID_FAST_SHAKE'],
+            owned_batch_view=decode_optimizations['HYBRID_OWNED_BATCH_VIEW'])
         print(json.dumps({'status':'decode_pipeline_policy','decode_workers':decode_workers,
-            'producer_reserved_cpus':2,'colocate_requested':colocate=='1',
+            'producer_reserved_cpus':producer_cpus,'optimizations':decode_optimizations,'colocate_requested':colocate=='1',
             'trainer_node_id':ray.get_runtime_context().get_node_id()}),flush=True)
         producer=RayDataProxy(producer_actor,deadline=allocation_deadline)
         if resuming:
