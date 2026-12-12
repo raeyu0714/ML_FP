@@ -7,7 +7,7 @@ from shared_window_cache import SharedBatchProducer
 
 class HybridNativeDataWorker(NativeDataWorker):
     """Retain the original two-consumer producer contract for Hybrid."""
-    def __init__(self,config,*,data_store_bytes=None,run_wall_seconds=None,decode_workers=0):
+    def __init__(self,config,*,data_store_bytes=None,run_wall_seconds=None,decode_workers=0,fast_shake=False,owned_batch_view=False):
         # Preserve the original LG allocation bound and widen only the
         # Hybrid-owned endpoint store budget.
         from hybrid_long_run_policy import (LongRunPolicy, DEFAULT_DATA_STORE_BYTES,
@@ -24,6 +24,10 @@ class HybridNativeDataWorker(NativeDataWorker):
             max_checkpoint_bytes=DATA_CHECKPOINT_BYTES,
             min_free_bytes=self.config['min_shared_free_bytes'])
         self.decode_workers=decode_workers
+        self.fast_shake=bool(fast_shake)
+        self.owned_batch_view=bool(owned_batch_view)
+        if (self.fast_shake or self.owned_batch_view) and not decode_workers:
+            raise ValueError('Fast producer settings require parallel decode mode')
         self.parallel_decoder=None
         self.parallel_qualified=False
         self.parallel_source_error=None
@@ -49,10 +53,10 @@ class HybridNativeDataWorker(NativeDataWorker):
             self.parallel_decoder=None
         decoder=self.decoder
         if self.scene_class is not None:
-            self.parallel_decoder=ParallelDecoder(decoder,self.decode_workers,self.scene_class)
+            self.parallel_decoder=ParallelDecoder(decoder,self.decode_workers,self.scene_class,fast=self.fast_shake)
             self.parallel_decoder.qualified=self.parallel_qualified
             decoder=self.parallel_decoder
-        self.producer=make_timed_producer(decoder,self.config)
+        self.producer=make_timed_producer(decoder,self.config,owned_view=self.owned_batch_view and self.scene_class is not None)
 
     def switch_window(self,manifest,manifest_sha256,data_root):
         result=super().switch_window(manifest,manifest_sha256,data_root)
@@ -64,6 +68,10 @@ class HybridNativeDataWorker(NativeDataWorker):
         import resource
         return dict(node_id=ray.get_runtime_context().get_node_id(),
             requested_decode_workers=self.decode_workers,
+            fast_shake_requested=self.fast_shake,
+            fast_shake_active=self.fast_shake and self.parallel_decoder is not None and self.parallel_decoder.qualified and self.parallel_decoder.disabled_reason is None,
+            owned_batch_view_requested=self.owned_batch_view,
+            owned_batch_view_active=self.owned_batch_view and self.scene_class is not None,
             parallel_decode_active=self.parallel_decoder is not None and self.parallel_decoder.disabled_reason is None,
             parallel_qualified=self.parallel_decoder.qualified if self.parallel_decoder else False,
             parallel_source_error=(self.parallel_decoder.disabled_reason if self.parallel_decoder and self.parallel_decoder.disabled_reason else self.parallel_source_error),
