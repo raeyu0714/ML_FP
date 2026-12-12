@@ -561,7 +561,10 @@ def _run(args):
         actor_env={'py_executable':str(actor_python),
             'env_vars':{'PYTHONPATH':os.pathsep.join(dict.fromkeys(actor_paths)),
                         'PYTHONHASHSEED':'53','CUBLAS_WORKSPACE_CONFIG':':4096:8',
-                        'OMP_NUM_THREADS':'2','HYBRID_RUN_ID':args.run_id}}
+                        'OMP_NUM_THREADS':'2','HYBRID_RUN_ID':args.run_id,
+                        'HYBRID_MEMORY_PROFILE_EVERY':str(memory_every),
+                        'HYBRID_MEMORY_PAUSE_MIB':str(memory_pause_bytes//2**20),
+                        'HYBRID_MEMORY_TRIM_EVERY':str(memory_trim_every)}}
         supplier_version=os.environ.get('HYBRID_SUPPLIER_VERSION','v2')
         if supplier_version not in ('v1','v2'):raise ValueError('HYBRID_SUPPLIER_VERSION must be v1 or v2')
         supplier_class=WindowSupplier
@@ -1039,6 +1042,8 @@ def _run(args):
                     except Exception:pass
             actor_memory=result.get('decode_pipeline_profile',{}).get('actor',{}).get('memory_profile')
             if actor_memory is not None:memory_row['producer']=actor_memory
+            if result.get('supplier_memory_profile') is not None:
+                memory_row['supplier']=result['supplier_memory_profile']
             with (out/'memory.jsonl').open('a',encoding='utf-8') as handle:
                 handle.write(json.dumps(memory_row,allow_nan=False)+'\n')
             print(json.dumps(memory_row,allow_nan=False),flush=True)
