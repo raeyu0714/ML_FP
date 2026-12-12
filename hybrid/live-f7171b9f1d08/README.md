@@ -1,3 +1,25 @@
+# R3 — bounded memory and interrupted-window recovery (Issue #5)
+
+The 24 GiB worker also hit the original 1 GiB cgroup working-set reserve at committed optimizer update 30024 (cursor 120547). The issue reports 32 bound input identities and no committed cells in the active window. Do not discard the active journal or overwrite any of these identities.
+
+R3 fixes the stale recovered plan after a successful durable advance. Before-commit failures retain the original journal; replay followed by additional windows is now supported by the corrected orchestration path. Full manifest retention is limited to one current window, RNG checkpoint cache to four entries, supplier signature cache to 16, model/data file signature cache to 32. Historical provenance remains on disk and its compact verified index is retained; evicted checkpoint references are revalidated on access. Production outcomes retain only the cursor; full summaries remain in windows.jsonl. Current batch references are dropped as soon as all workers return; ACK and journal checks remain unchanged.
+
+Each committed window records memory.jsonl (actual cgroup current, anon, file, shmem, active/inactive file, working set, headroom, memory events, trainer/producer/supplier process RSS/PSS when available, live producer leases/object refs, cache counts and pinned buffer free-cache bytes). A bounded cgroup process inventory and optional Torch host allocator counters are captured periodically. Supplier metrics may be absent for reused already-staged windows. Shared memory and process PSS are diagnostics, not exclusive Ray object-store accounting. On a producer guard failure, look for journal/memory-guard-*.jsonl. Unused process heaps are collected/trimmed periodically, not global page caches. The original 1 GiB memory guard is unchanged.
+
+Resume SAME run with the existing 24 GiB cgroup, all R2 flags, original model recipe, effective batch 8, microbatch 4, window 32, and 100k target. Deploy new immutable adapter bundle. Preserve the full active replay plan, input SHA identities and model/data checkpoints. Set:
+
+```bash
+export HYBRID_MEMORY_PROFILE_EVERY=4
+export HYBRID_MEMORY_TRIM_EVERY=4
+export HYBRID_MEMORY_PAUSE_MIB=3072
+```
+
+The optional earlier boundary stop (default 3 GiB headroom) is checked after committed windows, not a guarantee against a sudden intra-window spike. If reached, pause at the verified boundary with reason memory_headroom; do not blindly restart or bypass the original guard. Compare memory.jsonl by committed cursor, with producer/supplier/trainer PSS and cgroup anon/file/shmem. First run --resume --windows 100 for a bounded sustained check (including the recovered window); if successful and memory stabilizes, continue --resume --windows 0. If pressure recurs, retain full logs, memory.jsonl, guard evidence and the verified journal cursor; do not clear the active identities. A 100-window pass is not proof of stability for the remaining 70k updates.
+
+CPU regression: from the repo root, `PYTHONPATH="$PWD/hybrid/live-f7171b9f1d08:$PWD/lg-tiny/v58-original/scripts" python hybrid/live-f7171b9f1d08/test_hybrid_memory_recovery.py`. Covers interrupted replay and additional commits, bounded caches, SHA rejection after eviction, and cgroup/pause arithmetic. The new regression and real Ray integration have not been executed by the author of this patch; report actual test outcomes. This patch bounds known retention sites and instruments other memory sources; it does not claim that all of the 24 GiB working set has been attributed or that the memory guard cannot recur.
+
+---
+
 # Data pipeline R2: exact integer affine, owned batch storage, asynchronous reclaim
 
 Previous benchmark (evidence commit 016c2e3) with 4 decoder threads: 746.59 ms decode, 131.21 ms canonical hash, 37.77 ms defensive freeze, 464.33 ms exposed wait, 507.05 ms model worker, 175.64 ms/window-boundary amortized per update (121.66 ms reclaim), 2872.59 committed updates/hour over two windows. No H2D or Ray Object Get bottleneck.
