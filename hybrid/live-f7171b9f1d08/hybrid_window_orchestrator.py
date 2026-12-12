@@ -567,6 +567,8 @@ class HybridWindowOrchestrator:
                 'since_previous_commit_seconds':None if previous_commit_finished is None else begin-previous_commit_finished}
             result=self.controller_factory(self.producer).run_window(plan)
             result['boundary_timing']=boundary
+            if self.current.get('supplier_memory_profile') is not None:
+                result['supplier_memory_profile']=self.current['supplier_memory_profile']
             import os
             if os.environ.get('HYBRID_DECODE_WORKERS','0')!='0' and hasattr(self.producer,'take_pipeline_profile'):
                 result['decode_pipeline_profile']=self.producer.take_pipeline_profile()
