@@ -1,3 +1,26 @@
+# Data pipeline R2: exact integer affine, owned batch storage, asynchronous reclaim
+
+Previous benchmark (evidence commit 016c2e3) with 4 decoder threads: 746.59 ms decode, 131.21 ms canonical hash, 37.77 ms defensive freeze, 464.33 ms exposed wait, 507.05 ms model worker, 175.64 ms/window-boundary amortized per update (121.66 ms reclaim), 2872.59 committed updates/hour over two windows. No H2D or Ray Object Get bottleneck.
+
+Resume the SAME four-arm run, same journal, source paths, recipe, 100k target, effective batch 8, microbatch 4, window 32, all original supplier flags. Deploy a new immutable adapter bundle only after the prior job has stopped at a committed boundary. Add:
+
+```bash
+export HYBRID_DECODE_WORKERS=4 HYBRID_DECODE_CPUS=2 HYBRID_DATA_COLOCATE=1
+export HYBRID_FAST_SHAKE=1 HYBRID_OWNED_BATCH_VIEW=1 HYBRID_ASYNC_RECLAIM=1
+```
+
+Test 3 committed windows with --resume --windows 3 (exclude window 1 for parity and initialization). Then --resume --windows 0 for remaining training. Optional: if Ray node actually has 4 spare logical CPU resources for producer in addition to the GPU task and supplier, test `HYBRID_DECODE_CPUS=4` for 3 windows; otherwise keep 2. Ray resource reservation is not a physical CPU quota change. Never schedule two writers to the same journal.
+
+Changes:
+- Audited author rand_shake is a nearest-neighbor integer translation of already-resized CPU tensors with zero fill. Replace its full affine grid/sample with contiguous output and slice copy, keep identical RNG draw, original author resize, flip, camera/depth semantics. First true batch remains original serial data. Compare entire SHA and RNG with the optimized probe; if mismatched, retry old parallel implementation and otherwise fall back to serial. Report fast_shake_active and fallback reason. No GPU resize/augmentation change or precision change in this resumed run.
+- Transfer ownership of freshly collated CPU tensors into read-only contiguous NumPy views instead of a second full defensive copy. Non-tensor arrays retain the defensive copy. First batch in each producer window checks original copy hash; all original input identity hashes, finite checks, lease caps and Ray transport remain. Only the audited decoder/default collate path enables views; no mutation after transfer.
+- After switching decoder away from a committed window, the existing strict path ownership/journal guard identifies its old hardlinked native_data directory. At most one background reclaim task is admitted. Await previous task before submitting another, drain at exit even on failure; never delete the active/initial window or manifest/acquisition files. Log critical reclaim wait and completed background duration separately; shared storage must accommodate one extra consumed window while cleanup runs.
+- Optional explicit producer Ray CPU reservation (2 or 4). Keep 2 on constrained allocations, since larger reservations may make the actor unschedulable.
+
+If regressions occur, stop at a committed boundary and disable the three R2 flags (0) to retain R1. Preserve the same recipe, RNG, optimizer and all model checkpoints. Report per-window decode/freeze/hash, actor RPC, H2D, wait, checkpoint/reclaim and boundary-inclusive updates/hour, RSS, peak CUDA memory, fast path qualification, node IDs, committed cursor and losses. Compare against 2873 updates/hour; no assumed speedup. A 21-case local CPU bytewise spot check of the slice-translation algorithm succeeded on Torch 2.10/torchvision 0.25; the full repository regression suite and actual production Torch 2.8/torchvision 0.23 Ray integration have not been executed. GPU resize remains a separate numerical/data-protocol experiment, not an in-place change to existing training lineage.
+
+---
+
 # Data-wait optimization: resume-safe parallel producer (opt-in)
 
 The r3 live log at 1559 updates showed 1.563 s/step over the last 256 steps: ~1.001 s exposed data wait, ~0.504 s model worker, and only ~0.00024 s exposed H2D. The existing next-batch prefetch already works; the decoder/CPU/Ray supply rate is the problem. This patch changes engineering settings only, not model state, recipe, data protocol, original sampler, effective batch, microbatch, or window length.
