@@ -122,6 +122,7 @@ class RaySwitchableNativeProducer:
         result=self._call('switch_window',manifest,manifest_sha256,str(root))
         self.active_sha=manifest_sha256
         self.active_manifest={'manifest_sha256':manifest_sha256,'manifest':manifest}
+        self.native_roots.clear()
         self.native_roots[manifest_sha256]=str(root)
         return result
     def load_data_state(self,reference,progress):
@@ -260,6 +261,10 @@ class HybridWindowOrchestrator:
         return supply
 
     def _load_supply(self,supply):
+        # Full manifests contain sampling blocks and camera metadata. Historical
+        # provenance lives on disk in the journal, not in an unbounded RAM cache.
+        self.window_hashes.clear()
+        self.native_roots.clear()
         if (self.supplier_owned_root is None and self.initial_owned_root is None
                 and not Path(supply['root']).exists()):
             manifest=self.manifest_loader(supply['manifest_path'],supply['manifest_sha256'])
@@ -564,7 +569,16 @@ class HybridWindowOrchestrator:
             if result.get('next_batch_index')!=self.cursor+count:
                 raise ValueError('Controller cursor differs from committed window length')
             self.cursor=result['next_batch_index']; completed+=count
+            # Only a successful durable advance consumes the recovered plan.
+            # On any pre-commit exception the persisted active identity remains.
+            recovered_plan=None
+            active=None
+            committed=None
+            result['retained_window_manifest_count']=len(self.window_hashes)
+            result['retained_window_native_root_count']=len(self.native_roots)
             outcomes.append(self.window_commit_callback(result) if self.window_commit_callback is not None else result)
+            # Do not retain full per-batch receipts across windows.
+            del result,plan,manifest
             previous_commit_finished=time.monotonic()
             supplier_wait_seconds=0.
             if ((windows is not None and len(outcomes)>=windows)
