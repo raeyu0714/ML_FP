@@ -138,6 +138,7 @@ class ParallelDecoder:
                                      initializer=single_torch_thread)
         self.qualified=False
         self.disabled_reason=None
+        self.fast_disabled_reason=None
     def close(self):self.pool.shutdown(wait=True,cancel_futures=True)
     def _parallel(self,decoder,index):
         from shared_window_rng import rng_digest
@@ -181,24 +182,34 @@ class ParallelDecoder:
         from shared_window_cache import input_fingerprint
         import torch
         d=self.decoder
-        probe=copy.copy(d)
-        probe.stream=IndependentRNG(d.stream.backend,state=d.stream.state_dict())
-        # Serial uses the prior 2-thread setting. Restore on exit.
+        saved=d.stream.state_dict()
+        def make_probe():
+            p=copy.copy(d)
+            p.next_batch=index;p.failed=False
+            p.stream=IndependentRNG(d.stream.backend,state=saved)
+            return p
         threads=torch.get_num_threads()
         torch.set_num_threads(2)
         try:reference=d(index)
         finally:torch.set_num_threads(threads)
-        try:
+        def verify():
+            probe=make_probe()
             parallel=self._parallel(probe,index)
             if (input_fingerprint(reference)!=input_fingerprint(parallel)
                     or rng_digest(d.checkpoint())!=rng_digest(probe.checkpoint())
                     or tuple(reference['im_A_path'])!=tuple(parallel['im_A_path'])
                     or tuple(reference['im_B_path'])!=tuple(parallel['im_B_path'])):
                 raise ValueError('Parallel decode input/RNG parity failed')
+        try:
+            try:verify()
+            except Exception as exc:
+                if not self.fast:raise
+                # Preserve the proven previous parallel decoder if fast affine
+                # is not bitwise identical in the actual environment.
+                self.fast_disabled_reason=type(exc).__name__+': '+str(exc)
+                self.fast=False
+                verify()
         except Exception as exc:
-            # The real decoder has already produced the exact original serial
-            # batch. Only the independent probe failed. Safely keep the serial
-            # batch/cursor and disable the optimization for this actor.
             self.disabled_reason=type(exc).__name__+': '+str(exc)
             self.close();torch.set_num_threads(2)
             return reference
