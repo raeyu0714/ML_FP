@@ -1,0 +1,28 @@
+{
+  "path": "/projects/P26000191/ray/api/jobs/ram24-worker-cgroup-9e1161a80d2c",
+  "status": 200,
+  "body": {
+    "type": "SUBMISSION",
+    "job_id": "04000000",
+    "submission_id": "ram24-worker-cgroup-9e1161a80d2c",
+    "driver_info": {
+      "id": "04000000",
+      "node_ip_address": "10.245.0.68",
+      "pid": "1299"
+    },
+    "status": "SUCCEEDED",
+    "entrypoint": "/home/VLLab_Rae/cv-cuda-py312-v1/bin/python -c 'import ray,pathlib,json;ray.init(address=\"auto\");\n@ray.remote(num_cpus=0.1,resources={\"accelerator_type:GeForce-RTX-5090\":0.001})\ndef p():\n d=pathlib.Path(\"/sys/fs/cgroup\"); return {x:(d/x).read_text().strip() for x in (\"memory.current\",\"memory.max\") if (d/x).exists()}\nprint(\"CGROUP\",json.dumps(ray.get(p.remote())),flush=True)'",
+    "message": "Job finished successfully.",
+    "error_type": null,
+    "start_time": 1797051568560,
+    "end_time": 1797051605941,
+    "metadata": {
+      "purpose": "readonly-verify-worker-memory"
+    },
+    "runtime_env": null,
+    "driver_agent_http_address": "http://10.245.0.68:52365",
+    "driver_node_id": "2afde4594d0b01a1c60aa57cd730662ca23229d59dfca84585d35a21",
+    "driver_exit_code": 0
+  },
+  "utc": "2026-12-12T05:06:33.784303+00:00"
+}

@@ -1,0 +1,37 @@
+{
+  "path": "/projects/P26000191/ray/api/jobs/coord-c88-ram24-replay-fc18b4f821e2",
+  "status": 200,
+  "body": {
+    "type": "SUBMISSION",
+    "job_id": "02000000",
+    "submission_id": "coord-c88-ram24-replay-fc18b4f821e2",
+    "driver_info": {
+      "id": "02000000",
+      "node_ip_address": "10.245.0.68",
+      "pid": "1021"
+    },
+    "status": "SUCCEEDED",
+    "entrypoint": "python -B -c 'import ray, subprocess, sys, os\nray.init(address='\"'\"'auto'\"'\"')\n\n@ray.remote(num_gpus=1, num_cpus=1)\ndef run():\n    print('\"'\"'GPU_TASK CUDA_VISIBLE_DEVICES='\"'\"' + str(os.environ.get('\"'\"'CUDA_VISIBLE_DEVICES'\"'\"')), flush=True)\n    return subprocess.run(['\"'\"'/home/VLLab_Rae/cv-cuda-py312-v1/bin/python'\"'\"', '\"'\"'-B'\"'\"', '\"'\"'-c'\"'\"', '\"'\"'import os,sys,pathlib,hashlib,tarfile,base64,io,json,subprocess,torch,zlib\\nBASE=pathlib.Path(\"/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results\")\\nlegacy=BASE/\"hybrid-f7171b9f1d08\"; assert legacy.is_dir()\\nsha=\"5bd679efee8200be6606e67682299829cfa55bbaa3215d251def461dfc05cc9a\"\\nbundle_root=BASE/\"hybrid-deployments\"\\nbundle=bundle_root/(\"bundle-\"+sha)\\narchive=bundle_root/(\"archive-\"+sha+\".tar.gz\")\\nassert hashlib.sha256(archive.read_bytes()).hexdigest()==sha\\nassert (bundle/\"hybrid/live-f7171b9f1d08/run_hybrid_shared_windows.py\").is_file()\\nrunner=bundle/\"hybrid/live-f7171b9f1d08/run_hybrid_shared_windows.py\"\\nroot=BASE/\"hybrid-coordinate-full-2cd6250fc351\"; assert root.is_dir() and (root/\"journal/journal.json\").is_file(),\"resume journal missing\"\\noutput=root/\"output\"; journal=root/\"journal\"; model=journal/\"models\"\\nw=BASE/\"g2l-ray-cv-23h-input-selected-20261019-v58/supply/window-090523\"\\nmeta=BASE/\"g2l-ray-official-tiny-sampler-20261007-v1/native_data/prep_scene_info\"\\nsrc=BASE/\"g2l-v58-altindex-source-090d47139a12/packaging/worktree\"\\ninv=legacy/\"metadata-hashes.json\"; native=legacy/\"native\"\\nfull=BASE/\"g2l-ray-tiny-perfile-preemption-20261011-v4/result.json\"\\nbas=BASE/\"g2l-ray-tiny-full-content-20261010-v1/result.json\"\\nsnapshot=legacy/\"owned-source-snapshot\"\\ncheckpoint=BASE/\"g2l-ray-cv-23h-input-selected-20261019-v58/matrix/data/data-data_stream-long-end90523-6339882a91ec.pt\"\\nsupplier_output=pathlib.Path(\"/mnt/shared/shared-storage/VLLab_Rae/hybrid-supply-parents\"); supplier_output.mkdir(exist_ok=True)\\nstate=torch.load(checkpoint,map_location=\"cpu\",weights_only=False)\\ncommit=state.get(\"source_commit\"); recipe=state.get(\"recipe_sha256\")\\nif not isinstance(commit,str) or not isinstance(recipe,str): raise ValueError(\"checkpoint identity missing\")\\ncmd=[\"/home/VLLab_Rae/cv-cuda-py312-v1/bin/python\",\"-B\",str(runner),\"--mode\",\"qualified-original\",\"--resume\",\"--windows\",\"1\",\"--window-updates\",\"32\",\"--next-window-updates\",\"32\",\"--start\",\"90523\",\"--source-root\",str(src),\"--support-root\",str(snapshot/\"scripts\"),\"--source-snapshot\",str(snapshot),\"--adapter-root\",str(bundle/\"hybrid/live-f7171b9f1d08\"),\"--commit\",\"bdcb9cc5d802877d8c626614e3d79c63aadfd58e\",\"--initial-manifest\",str(w/\"sample_manifest.json\"),\"--initial-manifest-sha256\",\"9eaa381a00ce67331f2b267f065721d1e9f0aef675f4b619da5970584a26e1fd\",\"--initial-acquisition\",str(w/\"acquisition.json\"),\"--initial-acquisition-sha256\",hashlib.sha256((w/\"acquisition.json\").read_bytes()).hexdigest(),\"--initial-data-checkpoint\",str(checkpoint),\"--initial-data-source-commit\",commit,\"--initial-data-recipe-sha256\",recipe,\"--metadata-hashes\",str(inv),\"--metadata-root\",str(meta),\"--native-root\",str(native),\"--xfeat\",\"/home/VLLab_Rae/G2L/third_party/accelerated_features/weights/xfeat.pt\",\"--output-dir\",str(output),\"--journal-dir\",str(journal),\"--model-output-dir\",str(model),\"--supplier-owned-root\",str(BASE),\"--supplier-output-root\",str(supplier_output),\"--supplier-full-result\",str(full),\"--supplier-full-sha256\",\"b1f70e24284ede4a01ef672e4d70eee988f96db45aa889701e427930f206c653\",\"--supplier-base-result\",str(bas),\"--supplier-base-sha256\",\"53578f3d0f27cd908f4e8520c7dee490a3004dcb8abd7b71a97bbd319663b691\",\"--optimizer-updates\",\"100000\",\"--maximum-updates\",\"190523\",\"--run-id\",\"hybrid-coordinate-full-2cd6250fc351\",\"--context-arms\",\"hybrid_native,casp_context,edm_context,eloftr_context\",\"--actor-python\",\"/home/VLLab_Rae/cv-cuda-py312-v1/bin/python\",\"--isolated-site-packages\",str(BASE/\"hybrid-deps-merged-17299f512d10\"),\"--coordinate-full-train\"]\\nenv=os.environ.copy(); env.update({\"HYBRID_PAIR_MICROBATCH\":\"4\",\"HYBRID_DECODE_WORKERS\":\"4\",\"HYBRID_DECODE_CPUS\":\"2\",\"HYBRID_FAST_SHAKE\":\"1\",\"HYBRID_OWNED_BATCH_VIEW\":\"1\",\"HYBRID_ASYNC_RECLAIM\":\"1\",\"HYBRID_DATA_COLOCATE\":\"1\",\"HYBRID_GPU_PREFETCH\":\"1\",\"HYBRID_ASYNC_ACK\":\"1\",\"HYBRID_PINNED_REUSE\":\"1\",\"HYBRID_SUPPLIER_VERSION\":\"v2\",\"HYBRID_WINDOW_UPDATES\":\"32\",\"HYBRID_RETRY_INCOMPLETE_SUPPLY\":\"1\",\"HYBRID_DATA_STORE_BYTES\":\"8589934592\",\"HYBRID_RUN_WALL_SECONDS\":\"82800\",\"PYTHONPATH\":str(BASE/\"hybrid-indexed-gzip-eed51ace1a7e\")+\":\"+str(BASE/\"hybrid-deps-merged-17299f512d10\"),\"PYTHONHASHSEED\":\"53\",\"WANDB_MODE\":\"disabled\",\"HYBRID_PRUNE_CHECKPOINTS\":\"1\",\"HYBRID_BUNDLE_SHA256\":sha})\\nprint(\"STAGED_BUNDLE\",str(bundle),\"SHA256\",sha,flush=True)\\nq=subprocess.run(cmd,env=env); print(\"FULLFLOW_EXIT\",q.returncode,flush=True); sys.exit(q.returncode)\\n'\"'\"'], env=os.environ.copy()).returncode\nr = ray.get(run.remote())\nprint('\"'\"'GPU_TASK_EXIT'\"'\"', r, flush=True)\nsys.exit(r)'",
+    "message": "Job finished successfully.",
+    "error_type": null,
+    "start_time": 1797051487919,
+    "end_time": 1797051607209,
+    "metadata": {
+      "purpose": "coordinate-ram24-one-window-active-replay",
+      "source_commit": "c88feaf43aa1d94c074a87bef0d0e9b360e66aec",
+      "run_id": "hybrid-coordinate-full-2cd6250fc351",
+      "predecessor": "coord-c88-cpu2-long-743a29f7c1e6",
+      "recovery": "verified-clean-cursor-108547",
+      "worker_memory_gib": "24"
+    },
+    "runtime_env": {
+      "env_vars": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      }
+    },
+    "driver_agent_http_address": "http://10.245.0.68:52365",
+    "driver_node_id": "2afde4594d0b01a1c60aa57cd730662ca23229d59dfca84585d35a21",
+    "driver_exit_code": 0
+  },
+  "utc": "2026-12-12T05:06:30.711363+00:00"
+}
