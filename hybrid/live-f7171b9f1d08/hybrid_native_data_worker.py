@@ -25,6 +25,7 @@ class HybridNativeDataWorker(NativeDataWorker):
             min_free_bytes=self.config['min_shared_free_bytes'])
         self.decode_workers=decode_workers
         self.fast_shake=bool(fast_shake)
+        self.fast_shake_disabled_reason=None
         self.owned_batch_view=bool(owned_batch_view)
         if (self.fast_shake or self.owned_batch_view) and not decode_workers:
             raise ValueError('Fast producer settings require parallel decode mode')
@@ -46,6 +47,8 @@ class HybridNativeDataWorker(NativeDataWorker):
         from hybrid_parallel_decode import ParallelDecoder,make_timed_producer
         if self.parallel_decoder is not None:
             self.parallel_qualified=self.parallel_decoder.qualified
+            if self.parallel_decoder.fast_disabled_reason is not None:
+                self.fast_shake_disabled_reason=self.parallel_decoder.fast_disabled_reason
             if self.parallel_decoder.disabled_reason is not None:
                 self.parallel_source_error=self.parallel_decoder.disabled_reason
                 self.scene_class=None
@@ -53,7 +56,7 @@ class HybridNativeDataWorker(NativeDataWorker):
             self.parallel_decoder=None
         decoder=self.decoder
         if self.scene_class is not None:
-            self.parallel_decoder=ParallelDecoder(decoder,self.decode_workers,self.scene_class,fast=self.fast_shake)
+            self.parallel_decoder=ParallelDecoder(decoder,self.decode_workers,self.scene_class,fast=self.fast_shake and self.fast_shake_disabled_reason is None)
             self.parallel_decoder.qualified=self.parallel_qualified
             decoder=self.parallel_decoder
         self.producer=make_timed_producer(decoder,self.config,owned_view=self.owned_batch_view and self.scene_class is not None)
@@ -69,7 +72,8 @@ class HybridNativeDataWorker(NativeDataWorker):
         return dict(node_id=ray.get_runtime_context().get_node_id(),
             requested_decode_workers=self.decode_workers,
             fast_shake_requested=self.fast_shake,
-            fast_shake_active=self.fast_shake and self.parallel_decoder is not None and self.parallel_decoder.qualified and self.parallel_decoder.disabled_reason is None,
+            fast_shake_active=self.parallel_decoder is not None and self.parallel_decoder.fast and self.parallel_decoder.qualified and self.parallel_decoder.disabled_reason is None,
+            fast_shake_disabled_reason=(self.parallel_decoder.fast_disabled_reason if self.parallel_decoder and self.parallel_decoder.fast_disabled_reason else self.fast_shake_disabled_reason),
             owned_batch_view_requested=self.owned_batch_view,
             owned_batch_view_active=self.owned_batch_view and self.scene_class is not None,
             parallel_decode_active=self.parallel_decoder is not None and self.parallel_decoder.disabled_reason is None,
