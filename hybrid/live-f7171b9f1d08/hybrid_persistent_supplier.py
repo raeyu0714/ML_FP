@@ -202,6 +202,7 @@ def persistent_supplier_class(original_class):
                 setattr(original,name,value)
             super().__init__(root,commit,deadline_unix,metadata,first_pools)
             self.sampler=PersistentManifestSampler(first_pools)
+            self.memory_windows=0
 
         def acquire(self, start, updates=50):
             from shared_window_journal import atomic_json
@@ -356,9 +357,18 @@ def persistent_supplier_class(original_class):
                 record.update(status='completed', elapsed_seconds=time.monotonic()-began)
                 save()
                 print('SUPPLIER_V2='+json.dumps({k:v for k,v in record.items() if k.startswith('supplier_') or k in ('start_update','fitted_batches','elapsed_seconds','files')}),flush=True)
+                from hybrid_memory_monitor import cgroup_snapshot,process_snapshot,trim_process_heap,settings,should_pause
+                self.memory_windows+=1
+                _,reserve,trim_every=settings()
+                before=cgroup_snapshot()
+                trimmed=trim_process_heap() if (should_pause(before,reserve) or
+                    (trim_every and self.memory_windows%trim_every==0)) else None
+                memory=dict(cgroup_before=before,cgroup_after=cgroup_snapshot(),
+                    process=process_snapshot(),heap_trim=trimmed,
+                    retained_sampler_blocks=len(self.sampler.blocks.blocks))
                 return dict(manifest_path=str(out/'sample_manifest.json'), manifest_sha256=manifest_sha,
                     acquisition_path=str(out/'acquisition.json'), acquisition_sha256=acquisition_sha,
-                    root=str(out), seconds=record['elapsed_seconds'])
+                    root=str(out), seconds=record['elapsed_seconds'],supplier_memory_profile=memory)
             except Exception as exc:
                 record.update(status='failed', error_type=type(exc).__name__, error=str(exc),
                               traceback=traceback.format_exc())
