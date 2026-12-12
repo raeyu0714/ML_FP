@@ -6,6 +6,7 @@ the SAME atomic journal write as the common model cursor. An interrupted window
 replays from the committed data start, skipping already committed model cells.
 """
 import copy
+from collections import OrderedDict
 
 from shared_window_journal import WindowJournal,atomic_json
 from shared_window_plan import BATCH_PAIRS,FULL_UPDATES,validate_cell_specs,validate_window_plan
@@ -22,8 +23,8 @@ class TrainingWindowJournal(WindowJournal):
             raise ValueError('Exact data protocol and full pool identity required')
         if not callable(data_loader): raise ValueError('Durable data checkpoint reader required')
         self.protocol_sha=protocol_sha256; self.pool_sha=pool_sha256; self.data_loader=data_loader
-        self._verified_data={}
-        self._verified_supply_artifacts={}
+        self._verified_data=OrderedDict()
+        self._verified_supply_artifacts=OrderedDict()
         self._verified_supply_history=[]
 
     def data_checkpoint(self,ref,progress):
@@ -34,6 +35,7 @@ class TrainingWindowJournal(WindowJournal):
                    ref['sha256'],progress)
         previous=self._verified_data.get(ref['path'])
         if previous is not None and previous[0]==signature:
+            self._verified_data.move_to_end(ref['path'])
             return copy.deepcopy(previous[1])
         state=self.data_loader(ref,progress)
         wanted={'schema','protocol_sha256','pool_identity_sha256','next_batch_index','rng','rng_sha256'}
@@ -46,7 +48,26 @@ class TrainingWindowJournal(WindowJournal):
                 or state['rng_sha256']!=rng_digest(state['rng'])):
             raise ValueError('Data state source/protocol/pool/cursor/RNG changed')
         self._verified_data[ref['path']]=(signature,copy.deepcopy(state))
+        self._verified_data.move_to_end(ref['path'])
+        while len(self._verified_data)>4:self._verified_data.popitem(last=False)
         return copy.deepcopy(state)
+
+    def checkpoint(self,ref):
+        result=super().checkpoint(ref)
+        # Base cache contains file signatures only. Keep recent endpoints;
+        # every evicted reference is re-hashed on its next use.
+        cache=self._verified_checkpoints
+        key=str(__import__('pathlib').Path(ref['path']).resolve(strict=True))
+        if key in cache:
+            value=cache.pop(key);cache[key]=value
+        while len(cache)>32:cache.pop(next(iter(cache)))
+        return result
+
+    def memory_cache_profile(self):
+        return dict(data_rng_entries=len(self._verified_data),
+                    supplier_signature_entries=len(self._verified_supply_artifacts),
+                    model_data_signature_entries=len(self._verified_checkpoints),
+                    verified_history_records=len(self._verified_supply_history))
 
     def cell_specs(self):
         return copy.deepcopy(self._cell_specs)
@@ -223,6 +244,8 @@ class TrainingWindowJournal(WindowJournal):
                     digest=hashlib.file_digest(handle,'sha256').hexdigest()
                 if digest!=supply[sha_key]: raise ValueError('Supplier artifact SHA mismatch')
                 self._verified_supply_artifacts[str(path)]=signature
+            self._verified_supply_artifacts.move_to_end(str(path))
+            while len(self._verified_supply_artifacts)>16:self._verified_supply_artifacts.popitem(last=False)
         native=Path(supply['native_data_root'])
         if native.is_symlink() or native!=root/'native_data':
             raise ValueError('Native data root must be the exact nonsymlink window child')
