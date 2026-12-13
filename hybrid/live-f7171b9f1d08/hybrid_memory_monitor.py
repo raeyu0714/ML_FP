@@ -89,3 +89,92 @@ def settings(env=None):
 def should_pause(snapshot,reserve_bytes):
     headroom=snapshot.get('headroom_bytes')
     return bool(reserve_bytes and headroom is not None and headroom<reserve_bytes)
+
+
+# File-cache hints never unlink or mutate data, and are not an admission override.
+def file_cache_enabled():
+    return os.environ.get('HYBRID_FILE_CACHE_RECLAIM','1')=='1'
+
+
+def advise_cold_files(paths):
+    """Best-effort DONTNEED for clean pages of exact, already-consumed files."""
+    import stat
+    import time
+    started=time.monotonic()
+    result={'attempted':0,'advised':0,'bytes_advised':0,'errors':0}
+    if not file_cache_enabled() or not hasattr(os,'posix_fadvise'):
+        return dict(result,status='disabled_or_unsupported')
+    for path in dict.fromkeys(paths):
+        fd=None
+        try:
+            fd=os.open(path,os.O_RDONLY|os.O_CLOEXEC|os.O_NOFOLLOW|os.O_NONBLOCK)
+            info=os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode):
+                continue
+            result['attempted']+=1
+            os.posix_fadvise(fd,0,0,os.POSIX_FADV_DONTNEED)
+            result['advised']+=1
+            result['bytes_advised']+=info.st_size
+        except OSError as exc:
+            result['errors']+=1
+            result.setdefault('first_error',str(exc))
+        finally:
+            if fd is not None:os.close(fd)
+    return dict(result,status='advised',seconds=time.monotonic()-started)
+
+
+def advise_consumed_manifest(native_root,manifest):
+    # Only qualified image/depth paths of the completed window; do not touch
+    # metadata, next-window supply, original archives or unrelated files.
+    paths=[]
+    for key,marker in (('required_images','Undistorted_SfM'),('required_depths','phoenix')):
+        for value in manifest[key]:
+            rel=Path(value)
+            if rel.is_absolute() or '..' in rel.parts or not rel.parts or rel.parts[0]!=marker:
+                raise ValueError('Invalid qualified manifest endpoint for cache hint')
+            paths.append(Path(native_root)/rel)
+    return advise_cold_files(paths)
+
+
+# Optional local cgroup reclaim; never use global drop_caches or swap reclaim.
+# One bounded attempt per process per 30s, only on actual working-set pressure.
+import threading
+import time
+_reclaim_lock=threading.Lock()
+_last_reclaim=float('-inf')
+_reclaim_unavailable=False
+
+
+def maybe_reclaim_file_cache(snapshot=None,root='/sys/fs/cgroup'):
+    global _last_reclaim,_reclaim_unavailable
+    if not file_cache_enabled() or os.environ.get('HYBRID_CGROUP_RECLAIM','1')!='1':
+        return {'status':'disabled'}
+    snap=cgroup_snapshot(root) if snapshot is None else snapshot
+    if not should_pause(snap,6*GIB):
+        return {'status':'not_needed'}
+    if _reclaim_unavailable or not _reclaim_lock.acquire(blocking=False):
+        return {'status':'unavailable_or_busy'}
+    try:
+        now=time.monotonic()
+        if now-_last_reclaim<30:
+            return {'status':'cooldown'}
+        _last_reclaim=now
+        root=Path(root)
+        # Require a finite, directly containing cgroup, not an ancestor/host.
+        try:
+            if (snap.get('limit_bytes') is None or str(os.getpid()) not in
+                    (root/'cgroup.procs').read_text().split()):
+                _reclaim_unavailable=True
+                return {'status':'not_own_limited_cgroup'}
+            # swappiness=0 requests file-only reclaim. Older kernels or
+            # restricted containers may reject it; never fall back to swap.
+            with (root/'memory.reclaim').open('w') as handle:
+                handle.write(f'{GIB} swappiness=0')
+            return {'status':'requested','requested_bytes':GIB}
+        except OSError as exc:
+            import errno
+            if exc.errno!=errno.EAGAIN:
+                _reclaim_unavailable=True
+            return {'status':'partial_or_unavailable','errno':exc.errno,'error':str(exc)}
+    finally:
+        _reclaim_lock.release()
