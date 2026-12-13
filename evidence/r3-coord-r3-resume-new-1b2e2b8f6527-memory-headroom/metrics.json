@@ -1,0 +1,109 @@
+{
+  "api_job_id": "02000000",
+  "completed_adapter_window_events": 149,
+  "driver_log_bytes_available": 9859890,
+  "driver_log_lines_available": 5098,
+  "entrypoint_echo_removed": true,
+  "final_pause": {
+    "committed_optimizer_updates": 37640,
+    "journal": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-coordinate-full-2cd6250fc351/journal/journal.json",
+    "next_batch_index": 128163,
+    "reason": "memory_headroom",
+    "status": "paused_at_committed_boundary",
+    "target_optimizer_updates": 100000,
+    "windows": 149
+  },
+  "internal_ip_literals_redacted": true,
+  "job_detail_snapshot_utc": "2026-12-13T07:45:49.945999+00:00",
+  "job_id": "coord-r3-resume-new-1b2e2b8f6527",
+  "last_committed_window_memory": {
+    "cgroup_after": {
+      "available": true,
+      "current_bytes": 25572077568,
+      "events": {
+        "high": 0,
+        "low": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0
+      },
+      "headroom_bytes": 1883963392,
+      "limit_bytes": 25769803776,
+      "stat_bytes": {
+        "active_anon": 4699836416,
+        "active_file": 17563205632,
+        "anon": 4986372096,
+        "file": 20411297792,
+        "file_dirty": 49152,
+        "file_writeback": 0,
+        "inactive_anon": 693424128,
+        "inactive_file": 1686237184,
+        "kernel": 121405440,
+        "pagetables": 29126656,
+        "shmem": 1161826304,
+        "slab": 83027376,
+        "slab_reclaimable": 74658200,
+        "slab_unreclaimable": 8369176,
+        "sock": 12288,
+        "unevictable": 805335040
+      },
+      "working_set_bytes": 23885840384
+    },
+    "cgroup_before": {
+      "available": true,
+      "current_bytes": 25724534784,
+      "events": {
+        "high": 0,
+        "low": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0
+      },
+      "headroom_bytes": 1731551232,
+      "limit_bytes": 25769803776,
+      "stat_bytes": {
+        "active_anon": 4852428800,
+        "active_file": 17563205632,
+        "anon": 5138944000,
+        "file": 20411342848,
+        "file_dirty": 49152,
+        "file_writeback": 0,
+        "inactive_anon": 693428224,
+        "inactive_file": 1686282240,
+        "kernel": 121470976,
+        "pagetables": 29138944,
+        "shmem": 1161826304,
+        "slab": 83048384,
+        "slab_reclaimable": 74654360,
+        "slab_unreclaimable": 8394024,
+        "sock": 12288,
+        "unevictable": 805335040
+      },
+      "working_set_bytes": 24038252544
+    },
+    "committed_optimizer_updates": 37640,
+    "next_batch_index": 128163,
+    "pause_headroom_bytes": 3221225472,
+    "pause_requested": true
+  },
+  "last_completed_window": {
+    "batches": 32,
+    "checkpoint_and_commit_wall_seconds": 2.2706696999957785,
+    "committed_cells": 4,
+    "committed_optimizer_updates": 37640,
+    "native_training_qualified": false,
+    "next_batch_index": 128163,
+    "window_wall_seconds": 39.86881980500766
+  },
+  "log_api_http_status": 200,
+  "log_api_path": "/projects/P26000191/ray/api/jobs/coord-r3-resume-new-1b2e2b8f6527/logs",
+  "logs_snapshot_utc": "2026-12-13T07:45:55.554204+00:00",
+  "memory_observation_events": 149,
+  "note": "Metrics parsed from actual runtime JSON records in driver log; echoed entrypoint source is excluded. Paused boundary reflects the captured snapshot, not an instruction to stop the job.",
+  "published_driver_log_bytes": 9858731,
+  "published_driver_log_lines": 5088,
+  "session_id": "JOB261213003977",
+  "status": "SUCCEEDED"
+}
