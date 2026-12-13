@@ -201,7 +201,8 @@ def _run(args):
     allocation_deadline=allocation_started+long_policy.wall_seconds
     stop_admission_at=training_cutoff(allocation_started,long_policy)
     from hybrid_memory_monitor import (settings as memory_settings,cgroup_snapshot,
-        process_snapshot,process_inventory,trim_process_heap,should_pause)
+        process_snapshot,process_inventory,trim_process_heap,should_pause,
+        advise_cold_files,maybe_reclaim_file_cache,file_cache_enabled)
     memory_every,memory_pause_bytes,memory_trim_every=memory_settings()
     memory_pause=[False]
     def stop_admission(): return memory_pause[0] or time.monotonic()>=stop_admission_at
@@ -564,7 +565,9 @@ def _run(args):
                         'OMP_NUM_THREADS':'2','HYBRID_RUN_ID':args.run_id,
                         'HYBRID_MEMORY_PROFILE_EVERY':str(memory_every),
                         'HYBRID_MEMORY_PAUSE_MIB':str(memory_pause_bytes//2**20),
-                        'HYBRID_MEMORY_TRIM_EVERY':str(memory_trim_every)}}
+                        'HYBRID_MEMORY_TRIM_EVERY':str(memory_trim_every),
+                        'HYBRID_FILE_CACHE_RECLAIM':os.environ.get('HYBRID_FILE_CACHE_RECLAIM','1'),
+                        'HYBRID_CGROUP_RECLAIM':os.environ.get('HYBRID_CGROUP_RECLAIM','1')}}
         supplier_version=os.environ.get('HYBRID_SUPPLIER_VERSION','v2')
         if supplier_version not in ('v1','v2'):raise ValueError('HYBRID_SUPPLIER_VERSION must be v1 or v2')
         supplier_class=WindowSupplier
@@ -1020,7 +1023,17 @@ def _run(args):
             committed_window_count[0]+=1
             number=committed_window_count[0]
             before=cgroup_snapshot()
-            pressure=should_pause(before,memory_pause_bytes)
+            cache_reclaim={'status':'disabled'}
+            if file_cache_enabled():
+                # Journal is already committed and all producer leases returned.
+                # Hint only the completed window and current durable checkpoints.
+                producer_cache=ray.get(producer_actor.release_consumed_file_cache.remote(
+                    state['next_batch_index']),timeout=max(1,min(120,allocation_deadline-time.monotonic())))
+                checkpoint_cache=advise_cold_files([Path(row['checkpoint']['path']) for row in state['cells'].values()]
+                    +[Path(state['data_checkpoint']['path'])])
+                cache_reclaim=dict(producer=producer_cache,checkpoints=checkpoint_cache,
+                    cgroup=maybe_reclaim_file_cache(cgroup_snapshot()))
+            pressure=should_pause(cgroup_snapshot(),memory_pause_bytes)
             trimmed=trim_process_heap() if pressure or (memory_trim_every and number%memory_trim_every==0) else None
             after=cgroup_snapshot()
             memory_pause[0]=should_pause(after,memory_pause_bytes)
@@ -1030,7 +1043,7 @@ def _run(args):
             memory_row=dict(status='committed_window_memory',invocation=invocation,
                 next_batch_index=state['next_batch_index'],committed_optimizer_updates=u,
                 cgroup_before=before,cgroup_after=after,trainer=process_snapshot(),
-                heap_trim=trimmed,pause_requested=memory_pause[0],pause_headroom_bytes=memory_pause_bytes,
+                heap_trim=trimmed,file_cache_reclaim=cache_reclaim,pause_requested=memory_pause[0],pause_headroom_bytes=memory_pause_bytes,
                 journal_caches=journal.memory_cache_profile(),
                 manifest_entries=result.get('retained_window_manifest_count'),
                 pinned_free_cache_bytes=getattr(pinned,'_free_bytes',None))
