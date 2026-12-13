@@ -66,9 +66,28 @@ class HybridNativeDataWorker(NativeDataWorker):
         self._install_decode_pipeline()
         return result
 
+    def release_consumed_file_cache(self,cursor):
+        from hybrid_memory_monitor import advise_consumed_manifest,maybe_reclaim_file_cache,cgroup_snapshot
+        if self.producer.pending or self.references or self.decoder.next_batch!=cursor:
+            raise ValueError('File-cache hint requires fully acknowledged committed cursor')
+        if cursor!=self.decoder.base+self.decoder.prepared:
+            raise ValueError('File-cache hint requires the complete consumed manifest')
+        before=cgroup_snapshot()
+        advised=advise_consumed_manifest(self.config['native_root'],self.decoder.manifest)
+        reclaim=maybe_reclaim_file_cache(cgroup_snapshot())
+        return dict(before=before,files=advised,reclaim=reclaim,after=cgroup_snapshot())
+
     def check(self):
         try:return super().check()
         except MemoryError as exc:
+            # Only the exact original cgroup guard gets a reclaim/recheck.
+            # RSS, disk reserve and all other errors are never bypassed.
+            if str(exc).startswith('Node cgroup working set has less than1GiB reserve:'):
+                from hybrid_memory_monitor import maybe_reclaim_file_cache
+                reclaim=maybe_reclaim_file_cache()
+                if reclaim['status'] in ('requested','partial_or_unavailable'):
+                    try:return super().check()
+                    except MemoryError:pass
             # Keep original admission failure. Capture memory breakdown on the
             # actor's own shared output before propagating, including mid-window.
             import json,os,time
