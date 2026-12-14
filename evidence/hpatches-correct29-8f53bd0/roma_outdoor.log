@@ -1,0 +1,13 @@
+2026-12-14 07:34:02.934 | INFO     | romatch.models.model_zoo.roma_models:roma_model:255 - Using coarse resolution (560, 560), and upsample res (864, 864)
+roma_outdoor 50 / 580
+roma_outdoor 100 / 580
+roma_outdoor 150 / 580
+roma_outdoor 200 / 580
+roma_outdoor 250 / 580
+roma_outdoor 300 / 580
+roma_outdoor 350 / 580
+roma_outdoor 400 / 580
+roma_outdoor 450 / 580
+roma_outdoor 500 / 580
+roma_outdoor 550 / 580
+roma_outdoor 580 / 580

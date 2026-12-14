@@ -1,0 +1,106 @@
+{
+  "status": "passed",
+  "model": "tiny_corr__frozen",
+  "label": "Refinement corr (frozen)",
+  "checkpoint": {
+    "id": "tiny_corr__frozen",
+    "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/g2l-v58-target100k-a3bc66ea93c9/matrix/gpu1/cell-tiny_corr__frozen-long-end100000.pt",
+    "bytes": 2579961,
+    "sha256": "ee386f48f44b63c37a02be713b4bcab63db2399f39a7977a1d42c507629d4915",
+    "updates": 0
+  },
+  "auxiliary": {
+    "legacy_checkpoint_load": {
+      "sha256": "ee386f48f44b63c37a02be713b4bcab63db2399f39a7977a1d42c507629d4915",
+      "weights_only": false,
+      "source": "original verified v58 inventory"
+    },
+    "legacy_checkpoint_envelope": {
+      "schema": "shared-window-training-state-v1",
+      "source_commit": "bdcb9cc5d802877d8c626614e3d79c63aadfd58e",
+      "recipe_sha256": "1cc3b95cca7beac2767a647a2ef81aefeb63f654024fada74666eefdb0460c19",
+      "owner": "tiny_corr__frozen",
+      "kind": "cell",
+      "progress": 0,
+      "inner_schema": "shared-native-tiny-checkpoint-v2",
+      "inner_recipe_sha256": "a950606fad28dc12c34c4b6ce850151655552f3054dc2a138e2ff0382dc3906c",
+      "model_state_entries": 0
+    }
+  },
+  "method": "native exact-softmax Tiny stages; finest available stage; common dense sampling",
+  "resolution": {
+    "external_input_hw": [
+      768,
+      1024
+    ]
+  },
+  "manifest_sha256": "4f908b23ece3534760454a7c95daa89c8da98b580031b48b503bdfca3ec68c95",
+  "metrics": {
+    "all": {
+      "pairs": 580,
+      "valid_matches": 2375680,
+      "raw_matches": 2375680,
+      "gt_visible_matches": 2239768,
+      "empty_pairs": 0,
+      "mean_matches_per_pair": 4096.0,
+      "pairs_with_at_least_5_matches": 580,
+      "pairs_with_at_least_5_correct3": 483,
+      "correct1": 11676,
+      "correct_at_1_micro_pct": 0.49148033405172414,
+      "correct_at_1_macro_pct": 0.49148033405172414,
+      "correct_at_1_per_pair": 20.131034482758622,
+      "correct3": 54030,
+      "correct_at_3_micro_pct": 2.2742962015086206,
+      "correct_at_3_macro_pct": 2.2742962015086206,
+      "correct_at_3_per_pair": 93.15517241379311,
+      "correct5": 100474,
+      "correct_at_5_micro_pct": 4.229273302801724,
+      "correct_at_5_macro_pct": 4.229273302801724,
+      "correct_at_5_per_pair": 173.23103448275862
+    },
+    "illumination": {
+      "pairs": 285,
+      "valid_matches": 1167360,
+      "raw_matches": 1167360,
+      "gt_visible_matches": 1164519,
+      "empty_pairs": 0,
+      "mean_matches_per_pair": 4096.0,
+      "pairs_with_at_least_5_matches": 285,
+      "pairs_with_at_least_5_correct3": 270,
+      "correct1": 10255,
+      "correct_at_1_micro_pct": 0.8784779331140351,
+      "correct_at_1_macro_pct": 0.8784779331140351,
+      "correct_at_1_per_pair": 35.98245614035088,
+      "correct3": 44275,
+      "correct_at_3_micro_pct": 3.7927460252192984,
+      "correct_at_3_macro_pct": 3.7927460252192984,
+      "correct_at_3_per_pair": 155.35087719298247,
+      "correct5": 79815,
+      "correct_at_5_micro_pct": 6.837222450657895,
+      "correct_at_5_macro_pct": 6.837222450657895,
+      "correct_at_5_per_pair": 280.05263157894734
+    },
+    "viewpoint": {
+      "pairs": 295,
+      "valid_matches": 1208320,
+      "raw_matches": 1208320,
+      "gt_visible_matches": 1075249,
+      "empty_pairs": 0,
+      "mean_matches_per_pair": 4096.0,
+      "pairs_with_at_least_5_matches": 295,
+      "pairs_with_at_least_5_correct3": 213,
+      "correct1": 1421,
+      "correct_at_1_micro_pct": 0.11760129766949153,
+      "correct_at_1_macro_pct": 0.11760129766949153,
+      "correct_at_1_per_pair": 4.816949152542373,
+      "correct3": 9755,
+      "correct_at_3_micro_pct": 0.8073192531779662,
+      "correct_at_3_macro_pct": 0.8073192531779662,
+      "correct_at_3_per_pair": 33.067796610169495,
+      "correct5": 20659,
+      "correct_at_5_micro_pct": 1.7097292108050848,
+      "correct_at_5_macro_pct": 1.7097292108050848,
+      "correct_at_5_per_pair": 70.03050847457627
+    }
+  }
+}

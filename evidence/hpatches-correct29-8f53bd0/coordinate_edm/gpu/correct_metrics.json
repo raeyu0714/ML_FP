@@ -1,0 +1,108 @@
+{
+  "status": "passed",
+  "model": "coordinate_edm",
+  "label": "V2 EDM",
+  "checkpoint": {
+    "bytes": 38661969,
+    "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-coordinate-full-2cd6250fc351/journal/models/edm_context-190523-1797255790311680558.pt",
+    "sha256": "674c7008f3946f1a5cf1ffaae6e6a48510a287252327bf3dae6bd65513dea6a2",
+    "id": "coordinate_edm",
+    "updates": 100000,
+    "context_cell": "edm_context",
+    "run_id": "hybrid-coordinate-full-2cd6250fc351"
+  },
+  "auxiliary": {
+    "coordinate_initialization": {
+      "seed": 53,
+      "updates": 100000,
+      "arm": "edm_context",
+      "matching_version": "coordinate-read-v1",
+      "xfeat_checkpoint": {
+        "id": "xfeat_mnn",
+        "path": "/home/VLLab_Rae/G2L/third_party/accelerated_features/weights/xfeat.pt",
+        "bytes": 6247949,
+        "sha256": "0f5187fd7bedd26c7fe6acc9685444493a165a35ecc087b33c2db3627f3ea10b",
+        "updates": null
+      },
+      "parameters": 3816508,
+      "no_tiny_dense_correlation": true,
+      "untrained_accuracy_not_evaluated": false
+    }
+  },
+  "method": "trained 100k coordinate-read Hybrid; raw warp + coarse/fine CNN; common dense sampling",
+  "resolution": {
+    "external_input_hw": [
+      768,
+      1024
+    ]
+  },
+  "manifest_sha256": "4f908b23ece3534760454a7c95daa89c8da98b580031b48b503bdfca3ec68c95",
+  "metrics": {
+    "all": {
+      "pairs": 580,
+      "valid_matches": 2375680,
+      "raw_matches": 2375680,
+      "gt_visible_matches": 2367387,
+      "empty_pairs": 0,
+      "mean_matches_per_pair": 4096.0,
+      "pairs_with_at_least_5_matches": 580,
+      "pairs_with_at_least_5_correct3": 571,
+      "correct1": 964778,
+      "correct_at_1_micro_pct": 40.61060412176724,
+      "correct_at_1_macro_pct": 40.61060412176724,
+      "correct_at_1_per_pair": 1663.4103448275862,
+      "correct3": 1882576,
+      "correct_at_3_micro_pct": 79.24366918103448,
+      "correct_at_3_macro_pct": 79.24366918103448,
+      "correct_at_3_per_pair": 3245.8206896551724,
+      "correct5": 2084801,
+      "correct_at_5_micro_pct": 87.75596881734914,
+      "correct_at_5_macro_pct": 87.75596881734914,
+      "correct_at_5_per_pair": 3594.4844827586207
+    },
+    "illumination": {
+      "pairs": 285,
+      "valid_matches": 1167360,
+      "raw_matches": 1167360,
+      "gt_visible_matches": 1167315,
+      "empty_pairs": 0,
+      "mean_matches_per_pair": 4096.0,
+      "pairs_with_at_least_5_matches": 285,
+      "pairs_with_at_least_5_correct3": 284,
+      "correct1": 545833,
+      "correct_at_1_micro_pct": 46.75789816337719,
+      "correct_at_1_macro_pct": 46.75789816337719,
+      "correct_at_1_per_pair": 1915.2035087719298,
+      "correct3": 966258,
+      "correct_at_3_micro_pct": 82.77292351973684,
+      "correct_at_3_macro_pct": 82.77292351973684,
+      "correct_at_3_per_pair": 3390.378947368421,
+      "correct5": 1068685,
+      "correct_at_5_micro_pct": 91.54716625548245,
+      "correct_at_5_macro_pct": 91.54716625548245,
+      "correct_at_5_per_pair": 3749.7719298245615
+    },
+    "viewpoint": {
+      "pairs": 295,
+      "valid_matches": 1208320,
+      "raw_matches": 1208320,
+      "gt_visible_matches": 1200072,
+      "empty_pairs": 0,
+      "mean_matches_per_pair": 4096.0,
+      "pairs_with_at_least_5_matches": 295,
+      "pairs_with_at_least_5_correct3": 287,
+      "correct1": 418945,
+      "correct_at_1_micro_pct": 34.671692929025426,
+      "correct_at_1_macro_pct": 34.671692929025426,
+      "correct_at_1_per_pair": 1420.1525423728813,
+      "correct3": 916318,
+      "correct_at_3_micro_pct": 75.83405058262711,
+      "correct_at_3_macro_pct": 75.83405058262711,
+      "correct_at_3_per_pair": 3106.162711864407,
+      "correct5": 1016116,
+      "correct_at_5_micro_pct": 84.09328654661017,
+      "correct_at_5_macro_pct": 84.09328654661017,
+      "correct_at_5_per_pair": 3444.4610169491525
+    }
+  }
+}

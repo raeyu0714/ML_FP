@@ -1,0 +1,107 @@
+{
+  "status": "passed",
+  "model": "lg_self1__unfrozen",
+  "label": "Interaction self1 (unfrozen)",
+  "checkpoint": {
+    "id": "lg_self1__unfrozen",
+    "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/g2l-v58-target100k-a3bc66ea93c9/matrix/gpu0/cell-lg_self1__unfrozen-long-end100000.pt",
+    "bytes": 12671995,
+    "sha256": "81fb0d7e75189bc5257c7a044ce5e4fd6602564ab94e11d97b1534e51f50dcb6",
+    "updates": 100000
+  },
+  "auxiliary": {
+    "legacy_checkpoint_load": {
+      "sha256": "81fb0d7e75189bc5257c7a044ce5e4fd6602564ab94e11d97b1534e51f50dcb6",
+      "weights_only": false,
+      "source": "original verified v58 inventory"
+    },
+    "legacy_checkpoint_envelope": {
+      "schema": "shared-window-training-state-v1",
+      "source_commit": "bdcb9cc5d802877d8c626614e3d79c63aadfd58e",
+      "recipe_sha256": "1cc3b95cca7beac2767a647a2ef81aefeb63f654024fada74666eefdb0460c19",
+      "owner": "lg_self1__unfrozen",
+      "kind": "cell",
+      "progress": 100000,
+      "inner_schema": "shared-lg-method-checkpoint-v2",
+      "inner_recipe_sha256": "aeeb42d5316186c87e152eec8aa90f65634ee2ea2d793ce2285eff6966e36971",
+      "model_state_entries": 139,
+      "matcher_class": "MethodAlignedLGLadder"
+    }
+  },
+  "method": "native LG ladder; fixed original detector; final assignment threshold .1",
+  "resolution": {
+    "external_input_hw": [
+      768,
+      1024
+    ]
+  },
+  "manifest_sha256": "4f908b23ece3534760454a7c95daa89c8da98b580031b48b503bdfca3ec68c95",
+  "metrics": {
+    "all": {
+      "pairs": 580,
+      "valid_matches": 676266,
+      "raw_matches": 676266,
+      "gt_visible_matches": 675923,
+      "empty_pairs": 8,
+      "mean_matches_per_pair": 1165.9758620689656,
+      "pairs_with_at_least_5_matches": 565,
+      "pairs_with_at_least_5_correct3": 552,
+      "correct1": 264891,
+      "correct_at_1_micro_pct": 39.16964626345255,
+      "correct_at_1_macro_pct": 32.32586049635068,
+      "correct_at_1_per_pair": 456.70862068965516,
+      "correct3": 517477,
+      "correct_at_3_micro_pct": 76.51974223160708,
+      "correct_at_3_macro_pct": 69.68811012815166,
+      "correct_at_3_per_pair": 892.201724137931,
+      "correct5": 606786,
+      "correct_at_5_micro_pct": 89.72593624402232,
+      "correct_at_5_macro_pct": 83.78434630087497,
+      "correct_at_5_per_pair": 1046.1827586206896
+    },
+    "illumination": {
+      "pairs": 285,
+      "valid_matches": 400917,
+      "raw_matches": 400917,
+      "gt_visible_matches": 400859,
+      "empty_pairs": 0,
+      "mean_matches_per_pair": 1406.7263157894736,
+      "pairs_with_at_least_5_matches": 285,
+      "pairs_with_at_least_5_correct3": 283,
+      "correct1": 197557,
+      "correct_at_1_micro_pct": 49.276284118657976,
+      "correct_at_1_macro_pct": 44.01125003502792,
+      "correct_at_1_per_pair": 693.1824561403508,
+      "correct3": 327430,
+      "correct_at_3_micro_pct": 81.67027090395268,
+      "correct_at_3_macro_pct": 77.63951139008368,
+      "correct_at_3_per_pair": 1148.877192982456,
+      "correct5": 369370,
+      "correct_at_5_micro_pct": 92.13128901992182,
+      "correct_at_5_macro_pct": 89.20793660076184,
+      "correct_at_5_per_pair": 1296.0350877192982
+    },
+    "viewpoint": {
+      "pairs": 295,
+      "valid_matches": 275349,
+      "raw_matches": 275349,
+      "gt_visible_matches": 275064,
+      "empty_pairs": 8,
+      "mean_matches_per_pair": 933.3864406779661,
+      "pairs_with_at_least_5_matches": 280,
+      "pairs_with_at_least_5_correct3": 269,
+      "correct1": 67334,
+      "correct_at_1_micro_pct": 24.4540564883112,
+      "correct_at_1_macro_pct": 21.036585857289605,
+      "correct_at_1_per_pair": 228.25084745762712,
+      "correct3": 190047,
+      "correct_at_3_micro_pct": 69.02040682915137,
+      "correct_at_3_macro_pct": 62.00624789204785,
+      "correct_at_3_per_pair": 644.2271186440678,
+      "correct5": 237416,
+      "correct_at_5_micro_pct": 86.2236652393871,
+      "correct_at_5_macro_pct": 78.54460651962836,
+      "correct_at_5_per_pair": 804.8
+    }
+  }
+}

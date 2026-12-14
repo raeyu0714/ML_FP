@@ -1,0 +1,107 @@
+{
+  "status": "passed",
+  "model": "lg_pair2__unfrozen",
+  "label": "Interaction pair2 (unfrozen)",
+  "checkpoint": {
+    "id": "lg_pair2__unfrozen",
+    "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/g2l-v58-target100k-a3bc66ea93c9/matrix/gpu0/cell-lg_pair2__unfrozen-long-end100000.pt",
+    "bytes": 15963067,
+    "sha256": "6c968f792899a7e194938121b3bddc792a85d0a9aef57916ad428112a480c8cf",
+    "updates": 100000
+  },
+  "auxiliary": {
+    "legacy_checkpoint_load": {
+      "sha256": "6c968f792899a7e194938121b3bddc792a85d0a9aef57916ad428112a480c8cf",
+      "weights_only": false,
+      "source": "original verified v58 inventory"
+    },
+    "legacy_checkpoint_envelope": {
+      "schema": "shared-window-training-state-v1",
+      "source_commit": "bdcb9cc5d802877d8c626614e3d79c63aadfd58e",
+      "recipe_sha256": "1cc3b95cca7beac2767a647a2ef81aefeb63f654024fada74666eefdb0460c19",
+      "owner": "lg_pair2__unfrozen",
+      "kind": "cell",
+      "progress": 100000,
+      "inner_schema": "shared-lg-method-checkpoint-v2",
+      "inner_recipe_sha256": "8069d87aa1e0cc7abd8e46f7c4161e6f73aeb81628ea4ba4436c079f996660c9",
+      "model_state_entries": 179,
+      "matcher_class": "MethodAlignedLGLadder"
+    }
+  },
+  "method": "native LG ladder; fixed original detector; final assignment threshold .1",
+  "resolution": {
+    "external_input_hw": [
+      768,
+      1024
+    ]
+  },
+  "manifest_sha256": "4f908b23ece3534760454a7c95daa89c8da98b580031b48b503bdfca3ec68c95",
+  "metrics": {
+    "all": {
+      "pairs": 580,
+      "valid_matches": 1043771,
+      "raw_matches": 1043771,
+      "gt_visible_matches": 1043177,
+      "empty_pairs": 4,
+      "mean_matches_per_pair": 1799.605172413793,
+      "pairs_with_at_least_5_matches": 573,
+      "pairs_with_at_least_5_correct3": 561,
+      "correct1": 356104,
+      "correct_at_1_micro_pct": 34.117062075876795,
+      "correct_at_1_macro_pct": 29.85149708755188,
+      "correct_at_1_per_pair": 613.9724137931034,
+      "correct3": 738638,
+      "correct_at_3_micro_pct": 70.76628877407018,
+      "correct_at_3_macro_pct": 65.96264714385727,
+      "correct_at_3_per_pair": 1273.5137931034483,
+      "correct5": 893335,
+      "correct_at_5_micro_pct": 85.58726004075606,
+      "correct_at_5_macro_pct": 81.29675309841431,
+      "correct_at_5_per_pair": 1540.2327586206898
+    },
+    "illumination": {
+      "pairs": 285,
+      "valid_matches": 588120,
+      "raw_matches": 588120,
+      "gt_visible_matches": 588031,
+      "empty_pairs": 0,
+      "mean_matches_per_pair": 2063.5789473684213,
+      "pairs_with_at_least_5_matches": 285,
+      "pairs_with_at_least_5_correct3": 285,
+      "correct1": 259216,
+      "correct_at_1_micro_pct": 44.075358770318985,
+      "correct_at_1_macro_pct": 40.85710564220357,
+      "correct_at_1_per_pair": 909.5298245614035,
+      "correct3": 451062,
+      "correct_at_3_micro_pct": 76.69557233217711,
+      "correct_at_3_macro_pct": 74.12045730878374,
+      "correct_at_3_per_pair": 1582.6736842105263,
+      "correct5": 520951,
+      "correct_at_5_micro_pct": 88.57903149017207,
+      "correct_at_5_macro_pct": 86.90475203753914,
+      "correct_at_5_per_pair": 1827.898245614035
+    },
+    "viewpoint": {
+      "pairs": 295,
+      "valid_matches": 455651,
+      "raw_matches": 455651,
+      "gt_visible_matches": 455146,
+      "empty_pairs": 4,
+      "mean_matches_per_pair": 1544.579661016949,
+      "pairs_with_at_least_5_matches": 288,
+      "pairs_with_at_least_5_correct3": 276,
+      "correct1": 96888,
+      "correct_at_1_micro_pct": 21.263642568544785,
+      "correct_at_1_macro_pct": 19.21896000932907,
+      "correct_at_1_per_pair": 328.43389830508477,
+      "correct3": 287576,
+      "correct_at_3_micro_pct": 63.11321603595734,
+      "correct_at_3_macro_pct": 58.08137291672492,
+      "correct_at_3_per_pair": 974.8338983050847,
+      "correct5": 372384,
+      "correct_at_5_micro_pct": 81.72570673607652,
+      "correct_at_5_macro_pct": 75.87885581824287,
+      "correct_at_5_per_pair": 1262.3186440677966
+    }
+  }
+}

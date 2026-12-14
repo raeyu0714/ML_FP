@@ -1,0 +1,101 @@
+{
+  "status": "passed",
+  "model": "roma_v2",
+  "label": "RoMa V2",
+  "checkpoint": {
+    "id": "roma_v2",
+    "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L/model_cache/torch/hub/checkpoints/romav2.0.1.pt",
+    "bytes": 1095883548,
+    "sha256": "1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7",
+    "updates": null
+  },
+  "auxiliary": {
+    "/mnt/shared/shared-storage/VLLab_Rae/G2L/model_cache/torch/hub/checkpoints/romav2.0.1.pt": {
+      "sha256": "1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7",
+      "bytes": 1095883548,
+      "url": "https://github.com/Parskatt/RoMaV2/releases/download/v2.0.1/romav2.0.1.pt"
+    },
+    "dinov3_source": {
+      "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L/model_cache/sources/dinov3-adc254450203739c8149213a7a69d8d905b4fcfa",
+      "commit": "adc254450203739c8149213a7a69d8d905b4fcfa",
+      "pretrained": false
+    }
+  },
+  "method": "official RoMaV2 mega1500; official sample API; max 4096",
+  "resolution": {
+    "external_input_hw": [
+      768,
+      1024
+    ],
+    "internal_setting": "mega1500"
+  },
+  "manifest_sha256": "4f908b23ece3534760454a7c95daa89c8da98b580031b48b503bdfca3ec68c95",
+  "metrics": {
+    "all": {
+      "pairs": 580,
+      "valid_matches": 2375680,
+      "raw_matches": 2375680,
+      "gt_visible_matches": 2371227,
+      "empty_pairs": 0,
+      "mean_matches_per_pair": 4096.0,
+      "pairs_with_at_least_5_matches": 580,
+      "pairs_with_at_least_5_correct3": 578,
+      "correct1": 1607231,
+      "correct_at_1_micro_pct": 67.65351394127156,
+      "correct_at_1_macro_pct": 67.65351394127156,
+      "correct_at_1_per_pair": 2771.0879310344826,
+      "correct3": 2158865,
+      "correct_at_3_micro_pct": 90.87356041217673,
+      "correct_at_3_macro_pct": 90.87356041217673,
+      "correct_at_3_per_pair": 3722.1810344827586,
+      "correct5": 2267381,
+      "correct_at_5_micro_pct": 95.44134731950432,
+      "correct_at_5_macro_pct": 95.44134731950432,
+      "correct_at_5_per_pair": 3909.2775862068966
+    },
+    "illumination": {
+      "pairs": 285,
+      "valid_matches": 1167360,
+      "raw_matches": 1167360,
+      "gt_visible_matches": 1166217,
+      "empty_pairs": 0,
+      "mean_matches_per_pair": 4096.0,
+      "pairs_with_at_least_5_matches": 285,
+      "pairs_with_at_least_5_correct3": 283,
+      "correct1": 889633,
+      "correct_at_1_micro_pct": 76.20896724232456,
+      "correct_at_1_macro_pct": 76.20896724232456,
+      "correct_at_1_per_pair": 3121.519298245614,
+      "correct3": 1096295,
+      "correct_at_3_micro_pct": 93.9123320997807,
+      "correct_at_3_macro_pct": 93.9123320997807,
+      "correct_at_3_per_pair": 3846.6491228070176,
+      "correct5": 1137128,
+      "correct_at_5_micro_pct": 97.41022478070175,
+      "correct_at_5_macro_pct": 97.41022478070175,
+      "correct_at_5_per_pair": 3989.922807017544
+    },
+    "viewpoint": {
+      "pairs": 295,
+      "valid_matches": 1208320,
+      "raw_matches": 1208320,
+      "gt_visible_matches": 1205010,
+      "empty_pairs": 0,
+      "mean_matches_per_pair": 4096.0,
+      "pairs_with_at_least_5_matches": 295,
+      "pairs_with_at_least_5_correct3": 295,
+      "correct1": 717598,
+      "correct_at_1_micro_pct": 59.38807600635593,
+      "correct_at_1_macro_pct": 59.38807600635593,
+      "correct_at_1_per_pair": 2432.535593220339,
+      "correct3": 1062570,
+      "correct_at_3_micro_pct": 87.93779793432203,
+      "correct_at_3_macro_pct": 87.93779793432203,
+      "correct_at_3_per_pair": 3601.9322033898306,
+      "correct5": 1130253,
+      "correct_at_5_micro_pct": 93.53921146716101,
+      "correct_at_5_macro_pct": 93.53921146716101,
+      "correct_at_5_per_pair": 3831.3661016949154
+    }
+  }
+}

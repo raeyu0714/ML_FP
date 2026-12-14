@@ -1,0 +1,15 @@
+/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-deps-merged-17299f512d10/kornia/feature/lightglue.py:44: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  @torch.cuda.amp.custom_fwd(cast_inputs=torch.float32)
+Loaded LightGlue model
+lg_pair1__frozen 50 / 580
+lg_pair1__frozen 100 / 580
+lg_pair1__frozen 150 / 580
+lg_pair1__frozen 200 / 580
+lg_pair1__frozen 250 / 580
+lg_pair1__frozen 300 / 580
+lg_pair1__frozen 350 / 580
+lg_pair1__frozen 400 / 580
+lg_pair1__frozen 450 / 580
+lg_pair1__frozen 500 / 580
+lg_pair1__frozen 550 / 580
+lg_pair1__frozen 580 / 580

@@ -1,0 +1,59 @@
+{
+  "git": "8f53bd07baeddfb1c2976beb259b36f0b2f3bc85",
+  "checkpoint_inventory_sha256": "9f447ad40f3797661965810baaf437eb19212566fb30994f38a246d578e07424",
+  "coordinate_receipt_sha256": "1089eaf6eae6644f7bad8d294d8c3953866c49f3750d6e3e038c5364f3cced5a",
+  "g2l": "/home/VLLab_Rae/G2L",
+  "hpatches_root": "/mnt/shared/shared-storage/VLLab_Rae/G2L/datasets/hpatches-sequences-release",
+  "models": {
+    "xfeat_mnn": "XFeat",
+    "roma_outdoor": "RoMa Outdoor",
+    "roma_v2": "RoMa V2",
+    "xfeat_lighterglue": "XFeat + official matcher",
+    "tiny_roma_official": "Official compact dense matcher",
+    "lg_head__frozen": "Interaction head (frozen)",
+    "lg_head__unfrozen": "Interaction head (unfrozen)",
+    "lg_self1__frozen": "Interaction self1 (frozen)",
+    "lg_self1__unfrozen": "Interaction self1 (unfrozen)",
+    "lg_pair1__frozen": "Interaction pair1 (frozen)",
+    "lg_pair1__unfrozen": "Interaction pair1 (unfrozen)",
+    "lg_pair2__frozen": "Interaction pair2 (frozen)",
+    "lg_pair2__unfrozen": "Interaction pair2 (unfrozen)",
+    "lg_pair6__frozen": "Interaction pair6 (frozen)",
+    "lg_pair6__unfrozen": "Interaction pair6 (unfrozen)",
+    "tiny_corr__frozen": "Refinement corr (frozen)",
+    "tiny_corr__unfrozen": "Refinement corr (unfrozen)",
+    "tiny_coarse__frozen": "Refinement coarse (frozen)",
+    "tiny_coarse__unfrozen": "Refinement coarse (unfrozen)",
+    "tiny_full__frozen": "Refinement full (frozen)",
+    "tiny_full__unfrozen": "Refinement full (unfrozen)",
+    "hybrid_native": "V1 Native",
+    "casp_context": "V1 CasP",
+    "edm_context": "V1 EDM",
+    "eloftr_context": "V1 ELoFTR",
+    "coordinate_native": "V2 Native",
+    "coordinate_casp": "V2 CasP",
+    "coordinate_edm": "V2 EDM",
+    "coordinate_eloftr": "V2 ELoFTR"
+  },
+  "pair_count": 580,
+  "sequences": {
+    "i": 57,
+    "v": 59
+  },
+  "input_hw": [
+    768,
+    1024
+  ],
+  "budget": 4096,
+  "seed": 53,
+  "thresholds_px": [
+    1,
+    3,
+    5
+  ],
+  "metric": "forward transfer error in native target pixel centers; <= threshold; all valid predictions are denominator, out-of-frame GT counts incorrect",
+  "coordinate_conversion": "XFeat and all sparse interaction methods pixel-index vs normalized dense edge-pixel coordinates (including RoMa V2), restored to native OpenCV centers",
+  "macro": "mean of pair precisions, zero for empty pairs",
+  "micro": "sum correct / sum valid matches",
+  "note": "All 29 models, 116 sequences, 580 reference-to-target pairs; no pose solver; no latency claims. Different from the earlier single-pair visualization by explicit dense pixel-center convention."
+}

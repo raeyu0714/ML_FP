@@ -1,0 +1,107 @@
+{
+  "status": "passed",
+  "model": "lg_self1__frozen",
+  "label": "Interaction self1 (frozen)",
+  "checkpoint": {
+    "id": "lg_self1__frozen",
+    "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/g2l-v58-target100k-a3bc66ea93c9/matrix/gpu0/cell-lg_self1__frozen-long-end100000.pt",
+    "bytes": 1343953,
+    "sha256": "ff799d2eff057c3c26489f7494d11e86998a12079a46df48072f423919567030",
+    "updates": 100000
+  },
+  "auxiliary": {
+    "legacy_checkpoint_load": {
+      "sha256": "ff799d2eff057c3c26489f7494d11e86998a12079a46df48072f423919567030",
+      "weights_only": false,
+      "source": "original verified v58 inventory"
+    },
+    "legacy_checkpoint_envelope": {
+      "schema": "shared-window-training-state-v1",
+      "source_commit": "bdcb9cc5d802877d8c626614e3d79c63aadfd58e",
+      "recipe_sha256": "1cc3b95cca7beac2767a647a2ef81aefeb63f654024fada74666eefdb0460c19",
+      "owner": "lg_self1__frozen",
+      "kind": "cell",
+      "progress": 100000,
+      "inner_schema": "shared-lg-method-checkpoint-v2",
+      "inner_recipe_sha256": "50c4df3197098d89abb888a88f677e8a6fbf388c95bd548b4c778e2571da5692",
+      "model_state_entries": 17,
+      "matcher_class": "MethodAlignedLGLadder"
+    }
+  },
+  "method": "native LG ladder; fixed original detector; final assignment threshold .1",
+  "resolution": {
+    "external_input_hw": [
+      768,
+      1024
+    ]
+  },
+  "manifest_sha256": "4f908b23ece3534760454a7c95daa89c8da98b580031b48b503bdfca3ec68c95",
+  "metrics": {
+    "all": {
+      "pairs": 580,
+      "valid_matches": 681661,
+      "raw_matches": 681661,
+      "gt_visible_matches": 681456,
+      "empty_pairs": 3,
+      "mean_matches_per_pair": 1175.2775862068966,
+      "pairs_with_at_least_5_matches": 574,
+      "pairs_with_at_least_5_correct3": 558,
+      "correct1": 264157,
+      "correct_at_1_micro_pct": 38.75196028524442,
+      "correct_at_1_macro_pct": 32.84833233437859,
+      "correct_at_1_per_pair": 455.44310344827585,
+      "correct3": 521418,
+      "correct_at_3_micro_pct": 76.49227401890383,
+      "correct_at_3_macro_pct": 70.67628515436351,
+      "correct_at_3_per_pair": 898.9965517241379,
+      "correct5": 612148,
+      "correct_at_5_micro_pct": 89.8024091153814,
+      "correct_at_5_macro_pct": 84.8020930768068,
+      "correct_at_5_per_pair": 1055.4275862068966
+    },
+    "illumination": {
+      "pairs": 285,
+      "valid_matches": 401785,
+      "raw_matches": 401785,
+      "gt_visible_matches": 401749,
+      "empty_pairs": 0,
+      "mean_matches_per_pair": 1409.7719298245613,
+      "pairs_with_at_least_5_matches": 285,
+      "pairs_with_at_least_5_correct3": 284,
+      "correct1": 195738,
+      "correct_at_1_micro_pct": 48.71709994151101,
+      "correct_at_1_macro_pct": 44.637340527403445,
+      "correct_at_1_per_pair": 686.8,
+      "correct3": 327857,
+      "correct_at_3_micro_pct": 81.6001095113058,
+      "correct_at_3_macro_pct": 78.58503192642263,
+      "correct_at_3_per_pair": 1150.3754385964912,
+      "correct5": 370136,
+      "correct_at_5_micro_pct": 92.12290155182498,
+      "correct_at_5_macro_pct": 90.05987745584402,
+      "correct_at_5_per_pair": 1298.7228070175438
+    },
+    "viewpoint": {
+      "pairs": 295,
+      "valid_matches": 279876,
+      "raw_matches": 279876,
+      "gt_visible_matches": 279707,
+      "empty_pairs": 3,
+      "mean_matches_per_pair": 948.7322033898305,
+      "pairs_with_at_least_5_matches": 289,
+      "pairs_with_at_least_5_correct3": 274,
+      "correct1": 68419,
+      "correct_at_1_micro_pct": 24.44618330975146,
+      "correct_at_1_macro_pct": 21.458951537727454,
+      "correct_at_1_per_pair": 231.92881355932204,
+      "correct3": 193561,
+      "correct_at_3_micro_pct": 69.15955637496606,
+      "correct_at_3_macro_pct": 63.03563149322166,
+      "correct_at_3_per_pair": 656.1389830508475,
+      "correct5": 242012,
+      "correct_at_5_micro_pct": 86.47115150995441,
+      "correct_at_5_macro_pct": 79.72253867672,
+      "correct_at_5_per_pair": 820.3796610169492
+    }
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "status": "passed",
+  "model": "lg_head__frozen",
+  "label": "Interaction head (frozen)",
+  "checkpoint": {
+    "id": "lg_head__frozen",
+    "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/g2l-v58-target100k-a3bc66ea93c9/matrix/gpu0/cell-lg_head__frozen-long-end100000.pt",
+    "bytes": 212181,
+    "sha256": "8ae703084692063f84f8c77c8c329839f422db85e45a51acf04b6d8e9c977883",
+    "updates": 100000
+  },
+  "auxiliary": {
+    "legacy_checkpoint_load": {
+      "sha256": "8ae703084692063f84f8c77c8c329839f422db85e45a51acf04b6d8e9c977883",
+      "weights_only": false,
+      "source": "original verified v58 inventory"
+    },
+    "legacy_checkpoint_envelope": {
+      "schema": "shared-window-training-state-v1",
+      "source_commit": "bdcb9cc5d802877d8c626614e3d79c63aadfd58e",
+      "recipe_sha256": "1cc3b95cca7beac2767a647a2ef81aefeb63f654024fada74666eefdb0460c19",
+      "owner": "lg_head__frozen",
+      "kind": "cell",
+      "progress": 100000,
+      "inner_schema": "shared-lg-method-checkpoint-v2",
+      "inner_recipe_sha256": "3ab1d7ffb5c7c83ec5fe03bc35c239a704c9b3b3012ed14db79e35a9fd4f8d01",
+      "model_state_entries": 6,
+      "matcher_class": "MethodAlignedLGLadder"
+    }
+  },
+  "method": "native LG ladder; fixed original detector; final assignment threshold .1",
+  "resolution": {
+    "external_input_hw": [
+      768,
+      1024
+    ]
+  },
+  "manifest_sha256": "4f908b23ece3534760454a7c95daa89c8da98b580031b48b503bdfca3ec68c95",
+  "metrics": {
+    "all": {
+      "pairs": 580,
+      "valid_matches": 587927,
+      "raw_matches": 587927,
+      "gt_visible_matches": 587702,
+      "empty_pairs": 5,
+      "mean_matches_per_pair": 1013.6672413793103,
+      "pairs_with_at_least_5_matches": 573,
+      "pairs_with_at_least_5_correct3": 558,
+      "correct1": 230275,
+      "correct_at_1_micro_pct": 39.16727757017453,
+      "correct_at_1_macro_pct": 33.37243037055207,
+      "correct_at_1_per_pair": 397.0258620689655,
+      "correct3": 451959,
+      "correct_at_3_micro_pct": 76.87331930664861,
+      "correct_at_3_macro_pct": 71.14466102613581,
+      "correct_at_3_per_pair": 779.2396551724138,
+      "correct5": 529861,
+      "correct_at_5_micro_pct": 90.12360378074149,
+      "correct_at_5_macro_pct": 85.1806209681336,
+      "correct_at_5_per_pair": 913.553448275862
+    },
+    "illumination": {
+      "pairs": 285,
+      "valid_matches": 340986,
+      "raw_matches": 340986,
+      "gt_visible_matches": 340968,
+      "empty_pairs": 0,
+      "mean_matches_per_pair": 1196.4421052631578,
+      "pairs_with_at_least_5_matches": 285,
+      "pairs_with_at_least_5_correct3": 284,
+      "correct1": 169133,
+      "correct_at_1_micro_pct": 49.60115664572739,
+      "correct_at_1_macro_pct": 45.80091045924783,
+      "correct_at_1_per_pair": 593.4491228070175,
+      "correct3": 280548,
+      "correct_at_3_micro_pct": 82.27551864299414,
+      "correct_at_3_macro_pct": 79.69819947418483,
+      "correct_at_3_per_pair": 984.3789473684211,
+      "correct5": 316072,
+      "correct_at_5_micro_pct": 92.69354167033251,
+      "correct_at_5_macro_pct": 90.77825922613081,
+      "correct_at_5_per_pair": 1109.0245614035089
+    },
+    "viewpoint": {
+      "pairs": 295,
+      "valid_matches": 246941,
+      "raw_matches": 246941,
+      "gt_visible_matches": 246734,
+      "empty_pairs": 5,
+      "mean_matches_per_pair": 837.0881355932204,
+      "pairs_with_at_least_5_matches": 288,
+      "pairs_with_at_least_5_correct3": 274,
+      "correct1": 61142,
+      "correct_at_1_micro_pct": 24.7597604286044,
+      "correct_at_1_macro_pct": 21.3652546916426,
+      "correct_at_1_per_pair": 207.26101694915255,
+      "correct3": 171411,
+      "correct_at_3_micro_pct": 69.41374660343969,
+      "correct_at_3_macro_pct": 62.88107303395285,
+      "correct_at_3_per_pair": 581.0542372881356,
+      "correct5": 213789,
+      "correct_at_5_micro_pct": 86.57493085392868,
+      "correct_at_5_macro_pct": 79.77273315956,
+      "correct_at_5_per_pair": 724.7084745762712
+    }
+  }
+}

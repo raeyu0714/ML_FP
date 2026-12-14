@@ -1,0 +1,107 @@
+{
+  "status": "passed",
+  "model": "lg_pair2__frozen",
+  "label": "Interaction pair2 (frozen)",
+  "checkpoint": {
+    "id": "lg_pair2__frozen",
+    "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/g2l-v58-target100k-a3bc66ea93c9/matrix/gpu0/cell-lg_pair2__frozen-long-end100000.pt",
+    "bytes": 4634995,
+    "sha256": "a2d21d538af620bcbc8b59a99e5ca64d8dfb91c0238c28165822c0b786a480e1",
+    "updates": 100000
+  },
+  "auxiliary": {
+    "legacy_checkpoint_load": {
+      "sha256": "a2d21d538af620bcbc8b59a99e5ca64d8dfb91c0238c28165822c0b786a480e1",
+      "weights_only": false,
+      "source": "original verified v58 inventory"
+    },
+    "legacy_checkpoint_envelope": {
+      "schema": "shared-window-training-state-v1",
+      "source_commit": "bdcb9cc5d802877d8c626614e3d79c63aadfd58e",
+      "recipe_sha256": "1cc3b95cca7beac2767a647a2ef81aefeb63f654024fada74666eefdb0460c19",
+      "owner": "lg_pair2__frozen",
+      "kind": "cell",
+      "progress": 100000,
+      "inner_schema": "shared-lg-method-checkpoint-v2",
+      "inner_recipe_sha256": "6296b93ba52ddd05c44366a4f7c0e97458dda2381c47540cb9d2ec4258cfc14f",
+      "model_state_entries": 57,
+      "matcher_class": "MethodAlignedLGLadder"
+    }
+  },
+  "method": "native LG ladder; fixed original detector; final assignment threshold .1",
+  "resolution": {
+    "external_input_hw": [
+      768,
+      1024
+    ]
+  },
+  "manifest_sha256": "4f908b23ece3534760454a7c95daa89c8da98b580031b48b503bdfca3ec68c95",
+  "metrics": {
+    "all": {
+      "pairs": 580,
+      "valid_matches": 1039439,
+      "raw_matches": 1039439,
+      "gt_visible_matches": 1038763,
+      "empty_pairs": 0,
+      "mean_matches_per_pair": 1792.1362068965518,
+      "pairs_with_at_least_5_matches": 576,
+      "pairs_with_at_least_5_correct3": 563,
+      "correct1": 348886,
+      "correct_at_1_micro_pct": 33.56483641656701,
+      "correct_at_1_macro_pct": 29.202093369174058,
+      "correct_at_1_per_pair": 601.5275862068966,
+      "correct3": 721616,
+      "correct_at_3_micro_pct": 69.42360253944676,
+      "correct_at_3_macro_pct": 64.49422575193667,
+      "correct_at_3_per_pair": 1244.1655172413793,
+      "correct5": 877020,
+      "correct_at_5_micro_pct": 84.37435963053147,
+      "correct_at_5_macro_pct": 80.03977528583314,
+      "correct_at_5_per_pair": 1512.103448275862
+    },
+    "illumination": {
+      "pairs": 285,
+      "valid_matches": 587350,
+      "raw_matches": 587350,
+      "gt_visible_matches": 587271,
+      "empty_pairs": 0,
+      "mean_matches_per_pair": 2060.877192982456,
+      "pairs_with_at_least_5_matches": 285,
+      "pairs_with_at_least_5_correct3": 285,
+      "correct1": 255175,
+      "correct_at_1_micro_pct": 43.44513492806674,
+      "correct_at_1_macro_pct": 39.93203328883788,
+      "correct_at_1_per_pair": 895.3508771929825,
+      "correct3": 443730,
+      "correct_at_3_micro_pct": 75.54779943815443,
+      "correct_at_3_macro_pct": 72.50750130615857,
+      "correct_at_3_per_pair": 1556.9473684210527,
+      "correct5": 515706,
+      "correct_at_5_micro_pct": 87.80216225419257,
+      "correct_at_5_macro_pct": 85.687238353042,
+      "correct_at_5_per_pair": 1809.4947368421053
+    },
+    "viewpoint": {
+      "pairs": 295,
+      "valid_matches": 452089,
+      "raw_matches": 452089,
+      "gt_visible_matches": 451492,
+      "empty_pairs": 0,
+      "mean_matches_per_pair": 1532.5050847457628,
+      "pairs_with_at_least_5_matches": 291,
+      "pairs_with_at_least_5_correct3": 278,
+      "correct1": 93711,
+      "correct_at_1_micro_pct": 20.728440638900747,
+      "correct_at_1_macro_pct": 18.835880226447976,
+      "correct_at_1_per_pair": 317.664406779661,
+      "correct3": 277886,
+      "correct_at_3_micro_pct": 61.46710050454667,
+      "correct_at_3_macro_pct": 56.752586657179904,
+      "correct_at_3_per_pair": 941.9864406779661,
+      "correct5": 361314,
+      "correct_at_5_micro_pct": 79.92098900880137,
+      "correct_at_5_macro_pct": 74.58375164463138,
+      "correct_at_5_per_pair": 1224.793220338983
+    }
+  }
+}

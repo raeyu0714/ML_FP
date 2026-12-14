@@ -1,0 +1,89 @@
+{
+  "status": "passed",
+  "model": "xfeat_mnn",
+  "label": "XFeat",
+  "checkpoint": {
+    "id": "xfeat_mnn",
+    "path": "/home/VLLab_Rae/G2L/third_party/accelerated_features/weights/xfeat.pt",
+    "bytes": 6247949,
+    "sha256": "0f5187fd7bedd26c7fe6acc9685444493a165a35ecc087b33c2db3627f3ea10b",
+    "updates": null
+  },
+  "auxiliary": {},
+  "method": "official XFeat MNN",
+  "resolution": {
+    "external_input_hw": [
+      768,
+      1024
+    ]
+  },
+  "manifest_sha256": "4f908b23ece3534760454a7c95daa89c8da98b580031b48b503bdfca3ec68c95",
+  "metrics": {
+    "all": {
+      "pairs": 580,
+      "valid_matches": 1176915,
+      "raw_matches": 1176915,
+      "gt_visible_matches": 1167759,
+      "empty_pairs": 0,
+      "mean_matches_per_pair": 2029.1637931034484,
+      "pairs_with_at_least_5_matches": 580,
+      "pairs_with_at_least_5_correct3": 573,
+      "correct1": 360018,
+      "correct_at_1_micro_pct": 30.589974637080843,
+      "correct_at_1_macro_pct": 26.527294929827825,
+      "correct_at_1_per_pair": 620.7206896551725,
+      "correct3": 739166,
+      "correct_at_3_micro_pct": 62.80538526571588,
+      "correct_at_3_macro_pct": 57.63908852047035,
+      "correct_at_3_per_pair": 1274.4241379310345,
+      "correct5": 899978,
+      "correct_at_5_micro_pct": 76.46924374317601,
+      "correct_at_5_macro_pct": 71.50611050044138,
+      "correct_at_5_per_pair": 1551.6862068965518
+    },
+    "illumination": {
+      "pairs": 285,
+      "valid_matches": 660517,
+      "raw_matches": 660517,
+      "gt_visible_matches": 660394,
+      "empty_pairs": 0,
+      "mean_matches_per_pair": 2317.6035087719297,
+      "pairs_with_at_least_5_matches": 285,
+      "pairs_with_at_least_5_correct3": 285,
+      "correct1": 271335,
+      "correct_at_1_micro_pct": 41.0791849414928,
+      "correct_at_1_macro_pct": 37.9272223299753,
+      "correct_at_1_per_pair": 952.0526315789474,
+      "correct3": 473795,
+      "correct_at_3_micro_pct": 71.7309319820686,
+      "correct_at_3_macro_pct": 68.34728895276294,
+      "correct_at_3_per_pair": 1662.438596491228,
+      "correct5": 550867,
+      "correct_at_5_micro_pct": 83.39936746518258,
+      "correct_at_5_macro_pct": 80.5241033056612,
+      "correct_at_5_per_pair": 1932.8666666666666
+    },
+    "viewpoint": {
+      "pairs": 295,
+      "valid_matches": 516398,
+      "raw_matches": 516398,
+      "gt_visible_matches": 507365,
+      "empty_pairs": 0,
+      "mean_matches_per_pair": 1750.5016949152543,
+      "pairs_with_at_least_5_matches": 295,
+      "pairs_with_at_least_5_correct3": 288,
+      "correct1": 88683,
+      "correct_at_1_micro_pct": 17.173381771424367,
+      "correct_at_1_macro_pct": 15.513805746634512,
+      "correct_at_1_per_pair": 300.62033898305083,
+      "correct3": 265371,
+      "correct_at_3_micro_pct": 51.388851234900216,
+      "correct_at_3_macro_pct": 47.29387793334021,
+      "correct_at_3_per_pair": 899.5627118644068,
+      "correct5": 349111,
+      "correct_at_5_micro_pct": 67.60502558104407,
+      "correct_at_5_macro_pct": 62.793812366584945,
+      "correct_at_5_per_pair": 1183.4271186440678
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "status": "passed",
+  "model": "tiny_roma_official",
+  "label": "Official compact dense matcher",
+  "checkpoint": {
+    "id": "tiny_roma_official",
+    "path": "/home/VLLab_Rae/G2L/model_cache/tiny_roma/tiny_roma_v1_outdoor.pth",
+    "bytes": 11432107,
+    "sha256": "3e2ac3481f754243eb3f5c8ea0358667561f1ce139c3edd03d7d21927ffba30c",
+    "updates": null
+  },
+  "auxiliary": {},
+  "method": "official TinyRoMa default approximate inference; common dense sampling",
+  "resolution": {
+    "external_input_hw": [
+      768,
+      1024
+    ]
+  },
+  "manifest_sha256": "4f908b23ece3534760454a7c95daa89c8da98b580031b48b503bdfca3ec68c95",
+  "metrics": {
+    "all": {
+      "pairs": 580,
+      "valid_matches": 2375680,
+      "raw_matches": 2375680,
+      "gt_visible_matches": 2367462,
+      "empty_pairs": 0,
+      "mean_matches_per_pair": 4096.0,
+      "pairs_with_at_least_5_matches": 580,
+      "pairs_with_at_least_5_correct3": 570,
+      "correct1": 1272213,
+      "correct_at_1_micro_pct": 53.551530509159484,
+      "correct_at_1_macro_pct": 53.551530509159484,
+      "correct_at_1_per_pair": 2193.4706896551725,
+      "correct3": 2055828,
+      "correct_at_3_micro_pct": 86.53640220905173,
+      "correct_at_3_macro_pct": 86.53640220905173,
+      "correct_at_3_per_pair": 3544.5310344827585,
+      "correct5": 2196868,
+      "correct_at_5_micro_pct": 92.47322871767241,
+      "correct_at_5_macro_pct": 92.47322871767241,
+      "correct_at_5_per_pair": 3787.7034482758622
+    },
+    "illumination": {
+      "pairs": 285,
+      "valid_matches": 1167360,
+      "raw_matches": 1167360,
+      "gt_visible_matches": 1167238,
+      "empty_pairs": 0,
+      "mean_matches_per_pair": 4096.0,
+      "pairs_with_at_least_5_matches": 285,
+      "pairs_with_at_least_5_correct3": 283,
+      "correct1": 681394,
+      "correct_at_1_micro_pct": 58.37051123903509,
+      "correct_at_1_macro_pct": 58.37051123903509,
+      "correct_at_1_per_pair": 2390.856140350877,
+      "correct3": 1040290,
+      "correct_at_3_micro_pct": 89.11475466008773,
+      "correct_at_3_macro_pct": 89.11475466008773,
+      "correct_at_3_per_pair": 3650.1403508771928,
+      "correct5": 1111975,
+      "correct_at_5_micro_pct": 95.25553385416667,
+      "correct_at_5_macro_pct": 95.25553385416667,
+      "correct_at_5_per_pair": 3901.6666666666665
+    },
+    "viewpoint": {
+      "pairs": 295,
+      "valid_matches": 1208320,
+      "raw_matches": 1208320,
+      "gt_visible_matches": 1200224,
+      "empty_pairs": 0,
+      "mean_matches_per_pair": 4096.0,
+      "pairs_with_at_least_5_matches": 295,
+      "pairs_with_at_least_5_correct3": 287,
+      "correct1": 590819,
+      "correct_at_1_micro_pct": 48.89590505826271,
+      "correct_at_1_macro_pct": 48.89590505826271,
+      "correct_at_1_per_pair": 2002.7762711864407,
+      "correct3": 1015538,
+      "correct_at_3_micro_pct": 84.04545153601696,
+      "correct_at_3_macro_pct": 84.04545153601696,
+      "correct_at_3_per_pair": 3442.501694915254,
+      "correct5": 1084893,
+      "correct_at_5_micro_pct": 89.7852390095339,
+      "correct_at_5_macro_pct": 89.7852390095339,
+      "correct_at_5_per_pair": 3677.6033898305086
+    }
+  }
+}
