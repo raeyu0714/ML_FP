@@ -1,0 +1,20 @@
+{
+  "run_id": "hybrid-sweep-94f0c8da10d0-d",
+  "source": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-sweep-94f0c8da10d0/hybrid-sweep-94f0c8da10d0-d/output/training.jsonl",
+  "source_sha256": "3005122b74a8d0e210bd5ae5431b5849da8622a4beed087819c8d7f8928f99bd",
+  "source_bytes": 408586205,
+  "input_lines": 100000,
+  "unique_steps": 100000,
+  "duplicate_rows": 0,
+  "conflicting_steps": 0,
+  "conflicts": {},
+  "missing_count": 0,
+  "missing_ranges": [],
+  "bad_count": 0,
+  "bad_examples": [],
+  "csv_sha256": "bc3cdd6bc58e69799088f419c0676d22421d3ededcc01ed0924d2fa6ab8d2a62",
+  "csv_bytes": 8102569,
+  "extraction_job": "fullcorr-training-extract-67d84b618a46",
+  "step_mapping": "step = batch_index - 90522",
+  "dedup_policy": "identical repeated records collapse; conflicting values excluded for review; none occurred"
+}
