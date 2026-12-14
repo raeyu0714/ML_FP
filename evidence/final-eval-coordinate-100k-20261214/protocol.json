@@ -1,0 +1,68 @@
+{
+  "inventory_sha256": "17f05e0009b72e6cb39179866453ec3bf3f7609d0d01636259046b851e190ae5",
+  "source_commit": "c871d54a4ad5c350101e3501c23f0c7ec11b8492",
+  "metadata_sha256": "6aa01108aa26b1d5f5f1aad58a35514a173febd525f71cdab312ef72edbcca19",
+  "dataset_root": "/mnt/shared/shared-storage/VLLab_Rae/G2L/datasets/Mega1500/megadepth_test_1500",
+  "metadata_path": "/home/VLLab_Rae/G2L/third_party/accelerated_features/assets/megadepth_1500.json",
+  "g2l": "/home/VLLab_Rae/G2L",
+  "input_hw": [
+    768,
+    1024
+  ],
+  "latency_pairs": 32,
+  "warmup": 2,
+  "cpu_threads": 4,
+  "seed": 53,
+  "budget": 4096,
+  "models": [
+    "coordinate_native",
+    "coordinate_casp",
+    "coordinate_edm",
+    "coordinate_eloftr"
+  ],
+  "modes": [
+    "gpu",
+    "cpu1",
+    "cpu_multi"
+  ],
+  "git": "855a26cbba08ddd676f2550cfcbe706558c9f6b6",
+  "coordinate_trained_receipt_sha256": "1089eaf6eae6644f7bad8d294d8c3953866c49f3750d6e3e038c5364f3cced5a",
+  "coordinate_checkpoint_refs": {
+    "coordinate_native": {
+      "bytes": 38150641,
+      "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-coordinate-full-2cd6250fc351/journal/models/hybrid_native-190523-1797255790686075288.pt",
+      "sha256": "fac40f14d98cf09cc403ec144fffe7027a2c15ffe01d02c06e89d39694450c5c",
+      "id": "coordinate_native",
+      "updates": 100000,
+      "context_cell": "hybrid_native",
+      "run_id": "hybrid-coordinate-full-2cd6250fc351"
+    },
+    "coordinate_casp": {
+      "bytes": 38150641,
+      "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-coordinate-full-2cd6250fc351/journal/models/casp_context-190523-1797255790110905130.pt",
+      "sha256": "a81bd503ea4e46ac07b9328804f4745211b9be3f0469844da16bc508ac2d7aea",
+      "id": "coordinate_casp",
+      "updates": 100000,
+      "context_cell": "casp_context",
+      "run_id": "hybrid-coordinate-full-2cd6250fc351"
+    },
+    "coordinate_edm": {
+      "bytes": 38661969,
+      "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-coordinate-full-2cd6250fc351/journal/models/edm_context-190523-1797255790311680558.pt",
+      "sha256": "674c7008f3946f1a5cf1ffaae6e6a48510a287252327bf3dae6bd65513dea6a2",
+      "id": "coordinate_edm",
+      "updates": 100000,
+      "context_cell": "edm_context",
+      "run_id": "hybrid-coordinate-full-2cd6250fc351"
+    },
+    "coordinate_eloftr": {
+      "bytes": 38790673,
+      "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-coordinate-full-2cd6250fc351/journal/models/eloftr_context-190523-1797255790501577281.pt",
+      "sha256": "2c9e892496ada188fd51a39bf1a500dd585fc939a264c70f11fbbdd73aaae3c8",
+      "id": "coordinate_eloftr",
+      "updates": 100000,
+      "context_cell": "eloftr_context",
+      "run_id": "hybrid-coordinate-full-2cd6250fc351"
+    }
+  }
+}
