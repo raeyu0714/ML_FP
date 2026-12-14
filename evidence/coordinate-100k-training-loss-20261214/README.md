@@ -1,0 +1,3 @@
+# Coordinate 100k training loss
+
+`loss-four-models.csv` contains the per-step training losses for all four models extracted from locally preserved Ray training log snapshots. Values are observations, not validation loss. The invocation field preserves restarted/replayed records; a step may appear more than once. `durable_commit` is the step event flag, not proof that its containing training window was never committed later. Batch/step relation and model set were checked, and duplicate snapshots were deduplicated by invocation, step and batch. No interpolation was used. Missing steps and source snapshot hashes are recorded in `provenance.json`. CSV has only numeric telemetry and invocation identifiers; source logs were not published.
