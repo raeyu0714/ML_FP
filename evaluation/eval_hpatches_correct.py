@@ -18,8 +18,14 @@ from types import SimpleNamespace
 import run_all as ev
 from visualize_hpatches import BASE, DEFAULT_HP, DEFAULT_RECEIPT, pair_info, inside, project
 
+PINNED=Path(__file__).with_name('hpatches_final29_checkpoints.json')
+SPARSE_MODELS={'xfeat_mnn','xfeat_lighterglue'}
+
 MODELS = {
     'xfeat_mnn':'XFeat', 'roma_outdoor':'RoMa Outdoor',
+    'roma_v2':'RoMa V2', 'xfeat_lighterglue':'XFeat + official matcher', 'tiny_roma_official':'Official compact dense matcher',
+    **{f'lg_{arm}__{state}':f'Interaction {arm} ({state})' for arm in ('head','self1','pair1','pair2','pair6') for state in ('frozen','unfrozen')},
+    **{f'tiny_{arm}__{state}':f'Refinement {arm} ({state})' for arm in ('corr','coarse','full') for state in ('frozen','unfrozen')},
     'hybrid_native':'V1 Native', 'casp_context':'V1 CasP',
     'edm_context':'V1 EDM', 'eloftr_context':'V1 ELoFTR',
     'coordinate_native':'V2 Native', 'coordinate_casp':'V2 CasP',
@@ -33,7 +39,8 @@ def parse():
     p.add_argument('--hpatches',type=Path,default=DEFAULT_HP)
     p.add_argument('--coordinate-receipt',type=Path,default=DEFAULT_RECEIPT)
     p.add_argument('--g2l',type=Path,default=ev.DEFAULT_G2L)
-    p.add_argument('--output',type=Path,default=BASE/'hpatches-correct3-ten-models-v1')
+    p.add_argument('--output',type=Path,default=BASE/'hpatches-correct3-all29-v1')
+    p.add_argument('--resume',action='store_true',help='Resume only under the exact same protocol and checkpoint inventory')
     p.add_argument('--child',choices=MODELS,help=argparse.SUPPRESS)
     return p.parse_args()
 
@@ -42,7 +49,7 @@ def native(p,size,mid):
     # XFeat sparse locations are pixel indices; dense outputs are generated
     # by align_corners=False normalized coordinates mapped to edge pixels
     # (x+1)*W/2 in run_all.sample_dense. Convert each to OpenCV pixel centers.
-    offset=.5 if mid=='xfeat_mnn' else 0.
+    offset=.5 if mid in SPARSE_MODELS or mid.startswith('lg_') else 0.
     return (p+offset)*np.asarray(size,dtype=np.float64)/np.array([ev.W,ev.H])-.5
 
 def scores(p0,p1,row):
@@ -61,6 +68,9 @@ def sanity():
     assert scores(p0,p1,row)==({'correct1':1,'correct3':2,'correct5':3},3)
     assert np.allclose(native(np.array([[0.,0.]]),[ev.W,ev.H],'xfeat_mnn'),[[0,0]])
     assert np.allclose(native(np.array([[.5,.5]]),[ev.W,ev.H],'coordinate_eloftr'),[[0,0]])
+    assert np.allclose(native(np.array([[0.,0.]]),[ev.W,ev.H],'lg_pair6__unfrozen'),[[0,0]])
+    assert np.allclose(native(np.array([[0.,0.]]),[ev.W,ev.H],'xfeat_lighterglue'),[[0,0]])
+    assert np.allclose(native(np.array([[.5,.5]]),[ev.W,ev.H],'roma_v2'),[[0,0]])
 
 def manifest(root):
     rows=[]; counts={'i':0,'v':0}
@@ -83,7 +93,10 @@ def aggregate(rows):
         total=sum(r['valid_matches'] for r in group)
         result={'pairs':len(group),'valid_matches':total,'raw_matches':sum(r['raw_matches'] for r in group),
                 'gt_visible_matches':sum(r['gt_visible_matches'] for r in group),
-                'empty_pairs':sum(r['valid_matches']==0 for r in group)}
+                'empty_pairs':sum(r['valid_matches']==0 for r in group),
+                'mean_matches_per_pair':total/len(group),
+                'pairs_with_at_least_5_matches':sum(r['valid_matches']>=5 for r in group),
+                'pairs_with_at_least_5_correct3':sum(r['correct3']>=5 for r in group)}
         for t in THRESHOLDS:
             key=f'correct{t}'
             n=sum(r[key] for r in group)
@@ -94,17 +107,47 @@ def aggregate(rows):
         out[subset]=result
     return out
 
+def evaluator_options(a):
+    return SimpleNamespace(output=a.output,inventory=ev.HERE/'ray_model_inventory.json',
+        g2l=a.g2l,dataset_root=None,metadata=None,cpu_threads=1,latency_pairs=1,warmup=1,
+        coordinate_latency=False,coordinate_trained_receipt=a.coordinate_receipt,
+        warp_ablation=False,repair_resume=False,prepare_deps=False,smoke=False)
+
+def preflight(a):
+    opts=evaluator_options(a)
+    fixed=json.loads(PINNED.read_text())
+    if ev.sha(opts.inventory)!=fixed['original_inventory_sha256']: raise ValueError('Original evaluator inventory changed')
+    inv,models=ev.config(opts)
+    expected={x['id']:x for x in fixed['models']}
+    if len(expected)!=29 or set(expected)!=set(MODELS) or set(models)!=set(expected): raise ValueError('29-model inventory mismatch')
+    validated=[]
+    for mid in MODELS:
+        live=models[mid]; reference=expected[mid]
+        for key in ('id','bytes','sha256','updates'):
+            if live.get(key)!=reference[key]: raise ValueError(f'Checkpoint identity mismatch: {mid}: {key}')
+        # Paths may move only when the original SHA-pinned inventory and receipt still resolve to the exact same content.
+        path=Path(live['path']).resolve(strict=True)
+        if path!=Path(reference['path']).resolve(strict=True): raise ValueError(f'Checkpoint path mismatch: {mid}')
+        ev.checked(live)
+        validated.append(dict(reference,resolved_path=str(path),status='verified'))
+        print('VERIFIED',mid,path,flush=True)
+    dino=next((x for x in ev.dino2_candidates(a.g2l) if x.is_file()),None)
+    if dino is None: raise FileNotFoundError('Offline DINOv2 dependency not present')
+    source=ev.dino3_source(a.g2l)
+    if source is None: raise FileNotFoundError('Pinned offline DINOv3 source not present')
+    return dict(models=validated,inventory_sha256=ev.sha(opts.inventory),pinned_manifest_sha256=ev.sha(PINNED),
+                coordinate_receipt_sha256=ev.sha(a.coordinate_receipt),dino2_path=str(dino.resolve()),dino2_sha256=ev.sha(dino),dino3_source=str(source.resolve()))
+
 def child(a):
     import cv2
     import numpy as np
     import torch
     mid=a.child
     pairs=json.loads((a.output/'pairs_manifest.json').read_text())
-    opts=SimpleNamespace(output=a.output,inventory=ev.HERE/'ray_model_inventory.json',
-        g2l=a.g2l,dataset_root=None,metadata=None,cpu_threads=1,latency_pairs=1,warmup=1,
-        coordinate_latency=False,coordinate_trained_receipt=a.coordinate_receipt,
-        warp_ablation=False,repair_resume=False,prepare_deps=False,smoke=False)
+    opts=evaluator_options(a)
     inv,models=ev.config(opts)
+    verified={x['id']:x for x in json.loads((a.output/'checkpoint_preflight.json').read_text())['models']}[mid]
+    if models[mid]['sha256']!=verified['sha256'] or models[mid]['bytes']!=verified['bytes'] or str(Path(models[mid]['path']).resolve())!=verified['resolved_path']: raise ValueError('Checkpoint changed after preflight')
     def consume(match,meta,auxiliary,method,resolution):
         directory=a.output/mid/'gpu'
         directory.mkdir(parents=True,exist_ok=True)
@@ -141,16 +184,23 @@ def child(a):
 def parent(a):
     sanity()
     if not a.coordinate_receipt.is_file(): raise FileNotFoundError(a.coordinate_receipt)
-    a.output.mkdir(parents=True,exist_ok=False)
+    verified=preflight(a)
+    a.output.mkdir(parents=True,exist_ok=a.resume)
     pairs=manifest(a.hpatches)
-    ev.save(a.output/'pairs_manifest.json',pairs)
-    ev.save(a.output/'protocol.json',dict(git=ev.shell('git','-C',str(ev.ROOT),'rev-parse','HEAD'),
+    protocol=dict(git=ev.shell('git','-C',str(ev.ROOT),'rev-parse','HEAD'),
+        checkpoint_inventory_sha256=ev.sha(PINNED),coordinate_receipt_sha256=verified['coordinate_receipt_sha256'],
+        g2l=str(a.g2l.resolve()),hpatches_root=str(a.hpatches.resolve()),
         models=MODELS,pair_count=len(pairs),sequences=EXPECTED,input_hw=[ev.H,ev.W],
         budget=ev.BUDGET,seed=ev.SEED,thresholds_px=THRESHOLDS,
         metric='forward transfer error in native target pixel centers; <= threshold; all valid predictions are denominator, out-of-frame GT counts incorrect',
-        coordinate_conversion='XFeat pixel-index vs normalized dense edge-pixel coordinates, both restored to native OpenCV centers',
+        coordinate_conversion='XFeat and all sparse interaction methods pixel-index vs normalized dense edge-pixel coordinates (including RoMa V2), restored to native OpenCV centers',
         macro='mean of pair precisions, zero for empty pairs',micro='sum correct / sum valid matches',
-        note='All 116 sequences, 580 reference-to-target pairs; no pose solver; no latency claims. Different from the earlier single-pair visualization by explicit dense pixel-center convention.'))
+        note='All 29 models, 116 sequences, 580 reference-to-target pairs; no pose solver; no latency claims. Different from the earlier single-pair visualization by explicit dense pixel-center convention.')
+    for filename,value in [('checkpoint_preflight.json',verified),('pairs_manifest.json',pairs),('protocol.json',protocol)]:
+        path=a.output/filename
+        if path.exists():
+            if json.loads(path.read_text())!=value: raise ValueError('Resume protocol mismatch: '+filename)
+        else: ev.save(path,value)
     env=dict(os.environ,OMP_NUM_THREADS='1',MKL_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',
         NUMEXPR_NUM_THREADS='1',TORCH_HOME=str(ev.CACHE/'torch'),HF_HUB_OFFLINE='1',
         TRANSFORMERS_OFFLINE='1',PYTHONHASHSEED=str(ev.SEED))
@@ -159,11 +209,16 @@ def parent(a):
         cmd=[sys.executable,'-u',str(Path(__file__).resolve()),'--child',mid,
             '--hpatches',str(a.hpatches),'--coordinate-receipt',str(a.coordinate_receipt),
             '--g2l',str(a.g2l),'--output',str(a.output)]
-        print('START',mid,flush=True)
-        with (a.output/f'{mid}.log').open('w') as log:
-            subprocess.run(cmd,env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
-        r=json.loads((a.output/mid/'gpu/correct_metrics.json').read_text())
-        if r['status']!='passed' or r['manifest_sha256']!=ev.sha(a.output/'pairs_manifest.json') or r['metrics']['all']['pairs']!=580:
+        metrics_path=a.output/mid/'gpu/correct_metrics.json'
+        if a.resume and metrics_path.is_file():
+            print('RESUME COMPLETED',mid,flush=True)
+        else:
+            print('START',mid,flush=True)
+            with (a.output/f'{mid}.log').open('w') as log:
+                subprocess.run(cmd,env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
+        r=json.loads(metrics_path.read_text())
+        expected=next(x for x in verified['models'] if x['id']==mid)
+        if r['status']!='passed' or r['model']!=mid or r['checkpoint']['sha256']!=expected['sha256'] or r['manifest_sha256']!=ev.sha(a.output/'pairs_manifest.json') or r['metrics']['all']['pairs']!=580:
             raise ValueError('Invalid result identity')
         results.append(r)
         ev.save(a.output/'results.json',results)
@@ -171,7 +226,8 @@ def parent(a):
         with (a.output/'comparison.csv').open('w',newline='') as f:
             writer=csv.DictWriter(f,fieldnames=list(flat[0]));writer.writeheader();writer.writerows(flat)
         print('PASS',mid,r['metrics']['all']['correct_at_3_macro_pct'],flush=True)
-    print('FINISHED',a.output/'comparison.csv',flush=True)
+    if len(results)!=29: raise RuntimeError('Missing models')
+    print('FINISHED 29/29',a.output/'comparison.csv',flush=True)
 
 if __name__=='__main__':
     args=parse()
