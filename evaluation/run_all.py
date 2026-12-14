@@ -226,7 +226,7 @@ def prepare_dependencies(a,selected):
                 print('PREPARED DINOv3',dest,DINO3_COMMIT,flush=True)
         except Exception as e:print('DEPENDENCY DINOv3 FAILED',repr(e),flush=True)
 
-def run_child(a,inv,models,mid,mode):
+def run_child(a,inv,models,mid,mode,*,qualitative=None):
     import numpy as np
     import torch
     import cv2
@@ -523,6 +523,10 @@ def run_child(a,inv,models,mid,mode):
     env=environment(torch,cv2,threads,device,a.g2l)
     directory=a.output/mid/mode; directory.mkdir(parents=True,exist_ok=True)
     save(directory/'environment.json',env)
+    # Optional separate qualitative consumer: reuse exact checkpoint loading and matcher.
+    # The regular benchmark path and its timing protocol remain unchanged.
+    if qualitative is not None:
+        return qualitative(match,meta,auxiliary,method,resolution)
     def sync():
         if mode=='gpu':torch.cuda.synchronize()
     def pair_call(i):
