@@ -1,0 +1,20 @@
+{
+  "git": "365d280db9555d8b5bfa1011c100888ce72495bb",
+  "models": {
+    "xfeat_mnn": "XFeat",
+    "roma_outdoor": "RoMa Outdoor",
+    "eloftr_context": "V1 Full Correlation (ELoFTR)",
+    "coordinate_eloftr": "V2 Coordinate-read (ELoFTR)"
+  },
+  "threshold_native_px": 3.0,
+  "draw_cap": 80,
+  "match_cap": 4096,
+  "input_hw": [
+    768,
+    1024
+  ],
+  "seed": 53,
+  "selection": "GT-only maximum median normalized displacement, >=50% overlap proxy; override via --sequence",
+  "metric": "forward homography transfer error in native target pixels; valid predictions only; out-of-frame GT = incorrect",
+  "note": "One qualitative pair, not an aggregate HPatches benchmark."
+}

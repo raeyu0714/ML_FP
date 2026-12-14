@@ -1,0 +1,71 @@
+{
+  "source_job": "hpatches-four-models-8fb5db12111d",
+  "source_commit": "365d280db9555d8b5bfa1011c100888ce72495bb",
+  "files": [
+    {
+      "path": "matching_comparison.png",
+      "bytes": 10872534,
+      "sha256": "4443ac76dbfe1facf5fea0277048e57eba48b0dd9d988c93fbfef32b3413e887"
+    },
+    {
+      "path": "comparison.csv",
+      "bytes": 315,
+      "sha256": "d7132077717288f5cf38c539718e4cb55e5213af8f10d7ff39c460b8a53d5b70"
+    },
+    {
+      "path": "pair.json",
+      "bytes": 813,
+      "sha256": "c5cacdbf1779875784d09365f505fae38c5d91530c9c74bae68d58d966361573"
+    },
+    {
+      "path": "qualitative_protocol.json",
+      "bytes": 677,
+      "sha256": "1f8c89b0a6d73c88c3f27e45547ca449338246eafa5ebe98463a664d708ef9b0"
+    },
+    {
+      "path": "results.json",
+      "bytes": 4774,
+      "sha256": "0a1ed917753f2bcafb31aceb2131f67d9f18d9f55a28d834ba407cf04c675a4b"
+    },
+    {
+      "path": "xfeat_mnn/gpu/matching.png",
+      "bytes": 2708752,
+      "sha256": "3ea04f5871b6147ff249f569662197666260c18153b040360146852fd98fa0c9"
+    },
+    {
+      "path": "roma_outdoor/gpu/matching.png",
+      "bytes": 2792088,
+      "sha256": "7f00c1b7680b5372c1a0bcb81e0d5d1fe0ec80982b4b8c9cae84564f4f94e0eb"
+    },
+    {
+      "path": "eloftr_context/gpu/matching.png",
+      "bytes": 2701858,
+      "sha256": "bee7a62edede37c60620a213a284e618521ce62c6a809066d6fce31d0b267bc1"
+    },
+    {
+      "path": "coordinate_eloftr/gpu/matching.png",
+      "bytes": 2675098,
+      "sha256": "d9a6a20a6c079420802b1ad5e5d75115fef6b348f510d900be0976e77bf9abb9"
+    },
+    {
+      "path": "xfeat_mnn.log",
+      "bytes": 312,
+      "sha256": "afa244a8abb9930898ecca5023dcb49aba996bd9e70d2ae25786fd97c47d5348"
+    },
+    {
+      "path": "roma_outdoor.log",
+      "bytes": 155,
+      "sha256": "6b1d4977e26fef050909765df967e7d893d71a7f6b628187d9adf47e036123ec"
+    },
+    {
+      "path": "eloftr_context.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "coordinate_eloftr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

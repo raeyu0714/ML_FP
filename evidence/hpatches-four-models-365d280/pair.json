@@ -1,0 +1,35 @@
+{
+  "sequence": "v_bark",
+  "target": 6,
+  "image_a": "/mnt/shared/shared-storage/VLLab_Rae/G2L/datasets/hpatches-sequences-release/v_bark/1.ppm",
+  "image_b": "/mnt/shared/shared-storage/VLLab_Rae/G2L/datasets/hpatches-sequences-release/v_bark/6.ppm",
+  "homography_path": "/mnt/shared/shared-storage/VLLab_Rae/G2L/datasets/hpatches-sequences-release/v_bark/H_1_6",
+  "homography_sha256": "14509eac938509f3e3417185663ca139eeb4c1e456fc9db031a13cbcf5d0d3b8",
+  "homography": [
+    [
+      -0.21679,
+      -0.12572,
+      585.55
+    ],
+    [
+      0.12463,
+      -0.21699,
+      355.1
+    ],
+    [
+      -1.085e-06,
+      -1.8818e-06,
+      1.0002
+    ]
+  ],
+  "native_size_a": [
+    765,
+    512
+  ],
+  "native_size_b": [
+    765,
+    512
+  ],
+  "overlap_proxy": 1.0,
+  "displacement_proxy": 0.47320685875993407
+}

@@ -1,0 +1,5 @@
+model,label,valid_matches,correct_matches,precision_percent,drawn_matches,drawn_correct,discarded_invalid
+xfeat_mnn,XFeat,1182,0,0.0,80,0,0
+roma_outdoor,RoMa Outdoor,4096,0,0.0,80,0,0
+eloftr_context,V1 Full Correlation (ELoFTR),4096,0,0.0,80,0,0
+coordinate_eloftr,V2 Coordinate-read (ELoFTR),4096,0,0.0,80,0,0
