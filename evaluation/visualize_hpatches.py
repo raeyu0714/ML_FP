@@ -32,9 +32,10 @@ def parse():
     p.add_argument('--hpatches', type=Path, default=DEFAULT_HP)
     p.add_argument('--coordinate-receipt', type=Path, default=DEFAULT_RECEIPT)
     p.add_argument('--g2l', type=Path, default=ev.DEFAULT_G2L)
-    p.add_argument('--output', type=Path, default=BASE/'qualitative-hpatches-four-models')
+    p.add_argument('--output', type=Path, default=BASE/'qualitative-hpatches-four-models-median-v2')
     p.add_argument('--sequence', help='Optional fixed HPatches sequence, e.g. v_...')
     p.add_argument('--target', type=int, choices=range(2,7), default=6)
+    p.add_argument('--selection', choices=('median','extreme'), default='median', help='GT geometry only; median is representative, extreme reproduces first experiment')
     p.add_argument('--draw', type=int, default=80)
     p.add_argument('--threshold', type=float, default=3.0, help='GT forward transfer error in native B-image pixels')
     p.add_argument('--child', choices=MODELS, help=argparse.SUPPRESS)
@@ -88,7 +89,10 @@ def choose_pair(a):
         row=pair_info(d,a.target)
         if row['overlap_proxy']>=.5: rows.append(row)
     if not rows: raise RuntimeError('No valid viewpoint pair with >=50% grid overlap; specify --sequence')
-    return max(rows,key=lambda row:row['displacement_proxy'])
+    rows.sort(key=lambda row:(row['displacement_proxy'],row['sequence']))
+    selected=dict(rows[-1] if a.selection=='extreme' else rows[(len(rows)-1)//2])
+    selected.update(selection=a.selection,eligible_pairs=len(rows),selection_rank=rows.index(next(row for row in rows if row['sequence']==selected['sequence']))+1)
+    return selected
 
 def native_points(p, size):
     # OpenCV resize uses pixel-center coordinates.
@@ -101,6 +105,30 @@ def classify(p0,p1,info,threshold):
     error=np.linalg.norm(p1-gt,axis=1)
     visible=inside(gt,*info['native_size_b'])
     return error,visible & np.isfinite(error) & (error<=threshold)
+
+def gt_sanity(info, output):
+    import cv2
+    import numpy as np
+    matrix=np.asarray(info['homography'],dtype=np.float64)
+    im0=cv2.imread(info['image_a'],cv2.IMREAD_COLOR)
+    im1=cv2.imread(info['image_b'],cv2.IMREAD_COLOR)
+    if im0 is None or im1 is None: raise RuntimeError('Could not decode GT pair')
+    if list(im0.shape[1::-1])!=info['native_size_a'] or list(im1.shape[1::-1])!=info['native_size_b']: raise ValueError('Native image size mismatch')
+    w,h=info['native_size_b']
+    x,y=np.meshgrid(np.linspace(0,im0.shape[1]-1,20),np.linspace(0,im0.shape[0]-1,20))
+    p0=np.column_stack((x.ravel(),y.ravel())); p1=project(p0,matrix)
+    good=inside(p1,w,h); p0,p1=p0[good],p1[good]
+    if not len(p0): raise ValueError('No visible GT grid points')
+    e,c=classify(p0,p1,info,3.)
+    restored=project(p1,np.linalg.inv(matrix))
+    roundtrip=float(np.max(np.linalg.norm(restored-p0,axis=1)))
+    if not c.all() or roundtrip>1e-5: raise ValueError('Synthetic GT geometry check failed')
+    warped=cv2.warpPerspective(im0,matrix,(w,h))
+    mask=cv2.warpPerspective(np.full(im0.shape[:2],255,np.uint8),matrix,(w,h),flags=cv2.INTER_NEAREST)>0
+    overlay=im1.copy(); overlay[mask]=cv2.addWeighted(warped,.5,im1,.5,0)[mask]
+    panel=np.hstack([im1,warped,overlay])
+    if not cv2.imwrite(str(output/'gt_alignment.png'),panel): raise RuntimeError('GT image write failed')
+    ev.save(output/'gt_sanity.json',dict(synthetic_visible_points=int(len(p0)),synthetic_correct=int(c.sum()),roundtrip_max_px=roundtrip,warped_overlap_fraction=float(mask.mean()),panel_order=['target','source warped by H_1_target','50/50 overlay'],note='Algebraic check only; visually inspect GT image alignment.'))
 
 def child(a):
     import cv2
@@ -132,6 +160,12 @@ def child(a):
         n0,n1=native_points(p0,info['native_size_a']),native_points(p1,info['native_size_b'])
         error,correct=classify(n0,n1,info,a.threshold)
         n=len(p0); nc=int(correct.sum())
+        finite=error[np.isfinite(error)]
+        gt=project(n0,np.asarray(info['homography']))
+        visible=inside(gt,*info['native_size_b'])
+        diagnostics=dict(gt_visible_matches=int(visible.sum()),error_p50_px=float(np.median(finite)) if finite.size else None,
+            error_p90_px=float(np.percentile(finite,90)) if finite.size else None,
+            precision_at_px={str(t):float(100*(visible & np.isfinite(error) & (error<=t)).sum()/n) if n else 0. for t in (1,3,5,10,20)})
         # Deterministic uniform draw, independent of GT labels; metrics use ALL matches.
         chosen=np.random.default_rng(ev.SEED).choice(n,min(n,a.draw),replace=False)
         canvas=np.concatenate(images,axis=1)
@@ -162,7 +196,7 @@ def child(a):
             auxiliary=auxiliary,resolution=resolution,threshold_native_px=a.threshold,
             raw_matches=raw_count,valid_matches=n,discarded_invalid=raw_count-n,correct_matches=nc,
             precision_percent=precision,drawn_matches=len(chosen),drawn_correct=int(correct[chosen].sum()),
-            pair_sha256=ev.sha(a.output/'pair.json'),status='passed'))
+            diagnostics=diagnostics,pair_sha256=ev.sha(a.output/'pair.json'),status='passed'))
     ev.run_child(opts,inv,models,a.child,'gpu',qualitative=consume)
 
 def parent(a):
@@ -173,9 +207,10 @@ def parent(a):
     a.output.mkdir(parents=True,exist_ok=False)
     info=choose_pair(a)
     ev.save(a.output/'pair.json',info)
+    gt_sanity(info,a.output)
     ev.save(a.output/'qualitative_protocol.json',dict(git=ev.shell('git','-C',str(ev.ROOT),'rev-parse','HEAD'),
         models=MODELS,threshold_native_px=a.threshold,draw_cap=a.draw,match_cap=ev.BUDGET,
-        input_hw=[ev.H,ev.W],seed=ev.SEED,selection='GT-only maximum median normalized displacement, >=50% overlap proxy; override via --sequence',
+        input_hw=[ev.H,ev.W],seed=ev.SEED,selection=f'GT-only {a.selection} rank of median normalized displacement, >=50% overlap proxy; override via --sequence',
         metric='forward homography transfer error in native target pixels; valid predictions only; out-of-frame GT = incorrect',
         note='One qualitative pair, not an aggregate HPatches benchmark.'))
     print('SELECTED',info['sequence'],info['target'],flush=True)
