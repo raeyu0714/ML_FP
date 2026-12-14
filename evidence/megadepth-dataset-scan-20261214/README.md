@@ -1,0 +1,11 @@
+# MegaDepth dataset scan — 2026-12-14
+
+Scan script commit `a02cfe5db3fbe7ad2de97879a8ca1c837cfccc54`, executed on Ray CPU workers (1 CPU, 0 GPU). Both scans reported zero errors and zero skipped symlinks. No dataset was modified.
+
+- `dataset_summary.json` is the unmodified script output for `/mnt/shared/shared-storage/VLLab_Rae/G2L/datasets`: 17,568 files, 14.9897 GiB. Mega1500 evaluation metadata has 1,500 pairs, 806 unique image paths, two scenes. The evaluation protocol uses `Mega1500/megadepth_test_1500` and the metadata file recorded by the scan.
+- `training_dataset_summary.json` is the unmodified script output for the actual extracted official training endpoint cache at `/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/official-tiny-extracted-training-v1/native_data`: 155,318 files, 201.0511 GiB, with 77,659 RGB candidates and 77,659 depth candidates. This cache is outside the default datasets root, so a separate scan was necessary. The sampler metadata root is `/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/g2l-ray-official-tiny-sampler-20261007-v1/native_data/prep_scene_info`.
+- `training_pool_counts.json` preserves the 338 pool counts from a saved supplier receipt: 169 scenes, 8,706,692 entries at overlap ≥0.01 and 1,196,629 entries at overlap ≥0.35, total 9,903,321 sampled index entries after native cap. Pools may overlap; this is **not a deduplicated unique image-pair count**. Each 100k training receipt reports 800,000 pair exposures per model; exposures may repeat.
+
+Important classification limitation: the scanner classifies the 806 Mega1500 JPG files as depth candidates because its path heuristic matches `MegaDepth` in a nested directory name. They are evaluation RGB image paths, not verified depth maps; treat this group’s RGB/depth breakdown as incorrect. Other file classifications are candidates based on extensions and paths, not decoded/validated assets.
+
+Provenance: scan jobs `megadepth-dataset-scan-21f6b53b8bf9`, `megadepth-training-scan-24b27f3f738f`; receipt extraction `megadepth-training-coverage-ae4450d6be24`. Sampler: `MegadepthBuilder` `train_loftr`, overlap thresholds .01/.35; source `hybrid/live-f7171b9f1d08/shared_window_native_data.py`. The 169-scene pool receipt is a saved historical supplier sample, not a reconstruction of every sampled pair in either 100k run.

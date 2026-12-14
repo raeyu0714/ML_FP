@@ -1,0 +1,370 @@
+{
+  "hostname": "ray-session-gpu-workers-worker-4mtr5",
+  "utc": "2026-12-14T14:44:59.360437+00:00",
+  "root": "/mnt/shared/shared-storage/VLLab_Rae/G2L/datasets",
+  "totals": {
+    "files": 17568,
+    "directories": 1125,
+    "bytes": 16095048930,
+    "rgb_candidate_files": 10753,
+    "depth_candidate_files": 5862,
+    "array_files": 58,
+    "metadata_candidate_files": 265,
+    "other_files": 630,
+    "GiB": 14.9897,
+    "unique_inode_bytes": 16095048930,
+    "allocated_unique_inode_GiB": 14.994
+  },
+  "top_level_groups": {
+    "(root)": {
+      "files": 0,
+      "directories": 1,
+      "bytes": 0,
+      "rgb_candidate_files": 0,
+      "depth_candidate_files": 0,
+      "array_files": 0,
+      "metadata_candidate_files": 0,
+      "other_files": 0,
+      "extensions": {},
+      "scene_candidates": [],
+      "scene_candidate_count": 0,
+      "GiB": 0.0
+    },
+    "Mega1500": {
+      "files": 806,
+      "directories": 7,
+      "bytes": 625780708,
+      "rgb_candidate_files": 0,
+      "depth_candidate_files": 806,
+      "array_files": 0,
+      "metadata_candidate_files": 0,
+      "other_files": 0,
+      "extensions": {
+        ".jpg": {
+          "files": 806,
+          "bytes": 625780708
+        }
+      },
+      "scene_candidates": [
+        "0015",
+        "0022"
+      ],
+      "scene_candidate_count": 2,
+      "GiB": 0.5828
+    },
+    "megadepthx_train_expansion_v1": {
+      "files": 2934,
+      "directories": 185,
+      "bytes": 3703381397,
+      "rgb_candidate_files": 1431,
+      "depth_candidate_files": 1431,
+      "array_files": 14,
+      "metadata_candidate_files": 51,
+      "other_files": 7,
+      "extensions": {
+        ".json": {
+          "files": 16,
+          "bytes": 3849
+        },
+        ".npz": {
+          "files": 1445,
+          "bytes": 750022516
+        },
+        ".jpg": {
+          "files": 1429,
+          "bytes": 698954447
+        },
+        ".bin": {
+          "files": 35,
+          "bytes": 496174540
+        },
+        ".jpeg": {
+          "files": 2,
+          "bytes": 718775
+        },
+        ".gz": {
+          "files": 7,
+          "bytes": 1757507270
+        }
+      },
+      "scene_candidates": [],
+      "scene_candidate_count": 0,
+      "GiB": 3.449
+    },
+    "coco2017": {
+      "files": 5001,
+      "directories": 2,
+      "bytes": 814705164,
+      "rgb_candidate_files": 5000,
+      "depth_candidate_files": 0,
+      "array_files": 0,
+      "metadata_candidate_files": 0,
+      "other_files": 1,
+      "extensions": {
+        ".invalid-1788169530": {
+          "files": 1,
+          "bytes": 0
+        },
+        ".jpg": {
+          "files": 5000,
+          "bytes": 814705164
+        }
+      },
+      "scene_candidates": [],
+      "scene_candidate_count": 0,
+      "GiB": 0.7588
+    },
+    "tiny_official_metadata_v1": {
+      "files": 1,
+      "directories": 1,
+      "bytes": 899297280,
+      "rgb_candidate_files": 0,
+      "depth_candidate_files": 0,
+      "array_files": 0,
+      "metadata_candidate_files": 0,
+      "other_files": 1,
+      "extensions": {
+        ".tar": {
+          "files": 1,
+          "bytes": 899297280
+        }
+      },
+      "scene_candidates": [],
+      "scene_candidate_count": 0,
+      "GiB": 0.8375
+    },
+    "megadepthx_pilot_v1": {
+      "files": 3475,
+      "directories": 417,
+      "bytes": 3772221907,
+      "rgb_candidate_files": 1684,
+      "depth_candidate_files": 1684,
+      "array_files": 20,
+      "metadata_candidate_files": 58,
+      "other_files": 29,
+      "extensions": {
+        ".json": {
+          "files": 8,
+          "bytes": 1535
+        },
+        ".jpg": {
+          "files": 1672,
+          "bytes": 817124566
+        },
+        ".bin": {
+          "files": 50,
+          "bytes": 462614872
+        },
+        ".npz": {
+          "files": 1704,
+          "bytes": 682381430
+        },
+        ".png": {
+          "files": 11,
+          "bytes": 5760718
+        },
+        ".jpeg": {
+          "files": 1,
+          "bytes": 416686
+        },
+        ".headers": {
+          "files": 20,
+          "bytes": 68226
+        },
+        ".parquet": {
+          "files": 1,
+          "bytes": 21748072
+        },
+        ".gz": {
+          "files": 8,
+          "bytes": 1782105802
+        }
+      },
+      "scene_candidates": [],
+      "scene_candidate_count": 0,
+      "GiB": 3.5132
+    },
+    "megadepthx_confirmation_v1": {
+      "files": 853,
+      "directories": 41,
+      "bytes": 1051557063,
+      "rgb_candidate_files": 416,
+      "depth_candidate_files": 416,
+      "array_files": 4,
+      "metadata_candidate_files": 15,
+      "other_files": 2,
+      "extensions": {
+        ".json": {
+          "files": 5,
+          "bytes": 1696
+        },
+        ".jpg": {
+          "files": 408,
+          "bytes": 206147911
+        },
+        ".jpeg": {
+          "files": 7,
+          "bytes": 2840043
+        },
+        ".png": {
+          "files": 1,
+          "bytes": 649460
+        },
+        ".bin": {
+          "files": 10,
+          "bytes": 126622130
+        },
+        ".npz": {
+          "files": 420,
+          "bytes": 211603084
+        },
+        ".gz": {
+          "files": 2,
+          "bytes": 503692739
+        }
+      },
+      "scene_candidates": [],
+      "scene_candidate_count": 0,
+      "GiB": 0.9793
+    },
+    "megadepthx_router_confirmation_v1": {
+      "files": 1115,
+      "directories": 99,
+      "bytes": 1154041926,
+      "rgb_candidate_files": 537,
+      "depth_candidate_files": 537,
+      "array_files": 8,
+      "metadata_candidate_files": 29,
+      "other_files": 4,
+      "extensions": {
+        ".json": {
+          "files": 9,
+          "bytes": 2385
+        },
+        ".jpg": {
+          "files": 533,
+          "bytes": 256651156
+        },
+        ".bin": {
+          "files": 20,
+          "bytes": 131244758
+        },
+        ".npz": {
+          "files": 545,
+          "bytes": 215647756
+        },
+        ".png": {
+          "files": 3,
+          "bytes": 2724619
+        },
+        ".jpeg": {
+          "files": 1,
+          "bytes": 652201
+        },
+        ".gz": {
+          "files": 4,
+          "bytes": 547119051
+        }
+      },
+      "scene_candidates": [],
+      "scene_candidate_count": 0,
+      "GiB": 1.0748
+    },
+    "hpatches-sequences-release": {
+      "files": 1346,
+      "directories": 117,
+      "bytes": 1923529967,
+      "rgb_candidate_files": 697,
+      "depth_candidate_files": 0,
+      "array_files": 0,
+      "metadata_candidate_files": 69,
+      "other_files": 580,
+      "extensions": {
+        ".ppm": {
+          "files": 696,
+          "bytes": 1922847872
+        },
+        "(none)": {
+          "files": 580,
+          "bytes": 28606
+        },
+        ".txt": {
+          "files": 69,
+          "bytes": 3108
+        },
+        ".png": {
+          "files": 1,
+          "bytes": 650381
+        }
+      },
+      "scene_candidates": [],
+      "scene_candidate_count": 0,
+      "GiB": 1.7914
+    },
+    "megadepthx_expanded_dev_v1": {
+      "files": 2037,
+      "directories": 255,
+      "bytes": 2150533518,
+      "rgb_candidate_files": 988,
+      "depth_candidate_files": 988,
+      "array_files": 12,
+      "metadata_candidate_files": 43,
+      "other_files": 6,
+      "extensions": {
+        ".json": {
+          "files": 13,
+          "bytes": 2189
+        },
+        ".jpg": {
+          "files": 978,
+          "bytes": 410167488
+        },
+        ".bin": {
+          "files": 30,
+          "bytes": 220650868
+        },
+        ".npz": {
+          "files": 1000,
+          "bytes": 483442901
+        },
+        ".jpeg": {
+          "files": 9,
+          "bytes": 3766656
+        },
+        ".png": {
+          "files": 1,
+          "bytes": 500542
+        },
+        ".gz": {
+          "files": 6,
+          "bytes": 1032002874
+        }
+      },
+      "scene_candidates": [],
+      "scene_candidate_count": 0,
+      "GiB": 2.0028
+    }
+  },
+  "evaluation_metadata": {
+    "path": "/home/VLLab_Rae/G2L/third_party/accelerated_features/assets/megadepth_1500.json",
+    "exists": true,
+    "json_type": "list",
+    "rows": 1500,
+    "image_pairs": 1500,
+    "unique_image_paths": 806,
+    "scene_count": 2,
+    "scene_ids": [
+      "0015_0",
+      "0022_0"
+    ]
+  },
+  "skipped_symlinks": 0,
+  "scan_error_count": 0,
+  "scan_errors_sample": [],
+  "notes": [
+    "File types and scene IDs are inferred from extensions and paths; RGB candidates are not verified decoded photographs.",
+    "HDF5/PFM/EXR files are counted as depth candidates, not confirmed depth maps.",
+    "Logical bytes count directory entries; unique inode allocation deduplicates hard links.",
+    "No symlink targets scanned. Training pair count is not inferred from number of photographs."
+  ]
+}
