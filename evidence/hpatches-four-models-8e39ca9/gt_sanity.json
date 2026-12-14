@@ -1,0 +1,12 @@
+{
+  "synthetic_visible_points": 320,
+  "synthetic_correct": 320,
+  "roundtrip_max_px": 7.105427357601002e-13,
+  "warped_overlap_fraction": 0.42669967601551895,
+  "panel_order": [
+    "target",
+    "source warped by H_1_target",
+    "50/50 overlay"
+  ],
+  "note": "Algebraic check only; visually inspect GT image alignment."
+}

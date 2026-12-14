@@ -1,0 +1,49 @@
+{
+  "model": "roma_outdoor",
+  "label": "RoMa Outdoor",
+  "checkpoint": {
+    "id": "roma_outdoor",
+    "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hermes-cv-baseline-recovery-v1-20261030/checkpoints-v1/roma_outdoor.pth",
+    "bytes": 445647516,
+    "sha256": "c7a45c80d41ad788a63c641d1b686d7cb3f297f40097c6f4e75039889e5cc8ba",
+    "updates": null
+  },
+  "method": "official RoMa outdoor; common dense sampling; CPU fp32",
+  "auxiliary": {
+    "/mnt/shared/shared-storage/VLLab_Rae/G2L/model_cache/torch/hub/checkpoints/dinov2_vitl14_pretrain.pth": {
+      "sha256": "d5383ea8f4877b2472eb973e0fd72d557c7da5d3611bd527ceeb1d7162cbf428",
+      "bytes": 1217586395,
+      "url": "https://dl.fbaipublicfiles.com/dinov2/dinov2_vitl14/dinov2_vitl14_pretrain.pth"
+    }
+  },
+  "resolution": {
+    "external_input_hw": [
+      768,
+      1024
+    ],
+    "coarse": 560,
+    "upsample": 864
+  },
+  "threshold_native_px": 3.0,
+  "raw_matches": 4096,
+  "valid_matches": 4096,
+  "discarded_invalid": 0,
+  "correct_matches": 4068,
+  "precision_percent": 99.31640625,
+  "drawn_matches": 80,
+  "drawn_correct": 80,
+  "diagnostics": {
+    "gt_visible_matches": 4095,
+    "error_p50_px": 0.26037588255180993,
+    "error_p90_px": 0.4240788066241109,
+    "precision_at_px": {
+      "1": 96.923828125,
+      "3": 99.31640625,
+      "5": 99.70703125,
+      "10": 99.853515625,
+      "20": 99.951171875
+    }
+  },
+  "pair_sha256": "e6f1c5d0e777e574cef09ffe8b93ea716742ac315dd04622287a18468ff97026",
+  "status": "passed"
+}

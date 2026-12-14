@@ -1,0 +1,5 @@
+model,label,valid_matches,correct_matches,precision_percent,drawn_matches,drawn_correct,discarded_invalid
+xfeat_mnn,XFeat,1449,775,53.485162180814356,80,44,0
+roma_outdoor,RoMa Outdoor,4096,4068,99.31640625,80,80,0
+eloftr_context,V1 Full Correlation (ELoFTR),4096,3903,95.2880859375,80,77,0
+coordinate_eloftr,V2 Coordinate-read (ELoFTR),4096,3974,97.021484375,80,77,0

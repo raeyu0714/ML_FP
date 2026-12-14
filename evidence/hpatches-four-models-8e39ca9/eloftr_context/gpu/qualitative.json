@@ -1,0 +1,41 @@
+{
+  "model": "eloftr_context",
+  "label": "V1 Full Correlation (ELoFTR)",
+  "checkpoint": {
+    "id": "eloftr_context",
+    "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-sweep-94f0c8da10d0/hybrid-sweep-94f0c8da10d0-d/journal/models/eloftr_context-190523-1796904812227695144.pt",
+    "bytes": 38789905,
+    "sha256": "c6faeaeebd8fd5ce181eac6345ef82ed2ed09cee2209e40eb154fa2b6ad76ffd",
+    "updates": 100000
+  },
+  "method": "native exact-softmax Tiny stages; finest available stage; common dense sampling",
+  "auxiliary": {},
+  "resolution": {
+    "external_input_hw": [
+      768,
+      1024
+    ]
+  },
+  "threshold_native_px": 3.0,
+  "raw_matches": 4096,
+  "valid_matches": 4096,
+  "discarded_invalid": 0,
+  "correct_matches": 3903,
+  "precision_percent": 95.2880859375,
+  "drawn_matches": 80,
+  "drawn_correct": 77,
+  "diagnostics": {
+    "gt_visible_matches": 4081,
+    "error_p50_px": 0.44970611851334685,
+    "error_p90_px": 1.106631554250082,
+    "precision_at_px": {
+      "1": 87.9150390625,
+      "3": 95.2880859375,
+      "5": 96.2890625,
+      "10": 97.4365234375,
+      "20": 98.2666015625
+    }
+  },
+  "pair_sha256": "e6f1c5d0e777e574cef09ffe8b93ea716742ac315dd04622287a18468ff97026",
+  "status": "passed"
+}

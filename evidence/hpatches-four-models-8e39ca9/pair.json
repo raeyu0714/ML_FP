@@ -1,0 +1,38 @@
+{
+  "sequence": "v_artisans",
+  "target": 6,
+  "image_a": "/mnt/shared/shared-storage/VLLab_Rae/G2L/datasets/hpatches-sequences-release/v_artisans/1.ppm",
+  "image_b": "/mnt/shared/shared-storage/VLLab_Rae/G2L/datasets/hpatches-sequences-release/v_artisans/6.ppm",
+  "homography_path": "/mnt/shared/shared-storage/VLLab_Rae/G2L/datasets/hpatches-sequences-release/v_artisans/H_1_6",
+  "homography_sha256": "1acb4905615c51e75785ad6661b0529c7a01e0009af80967bc933525681ac388",
+  "homography": [
+    [
+      0.22888,
+      0.0058691,
+      272.09
+    ],
+    [
+      -0.077153,
+      0.3923,
+      203.08
+    ],
+    [
+      -0.00024299,
+      -4.5827e-06,
+      1.0015
+    ]
+  ],
+  "native_size_a": [
+    1830,
+    759
+  ],
+  "native_size_b": [
+    986,
+    653
+  ],
+  "overlap_proxy": 0.85,
+  "displacement_proxy": 0.20012146599908137,
+  "selection": "median",
+  "eligible_pairs": 59,
+  "selection_rank": 30
+}

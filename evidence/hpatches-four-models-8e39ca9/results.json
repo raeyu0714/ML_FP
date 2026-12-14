@@ -1,0 +1,193 @@
+[
+  {
+    "model": "xfeat_mnn",
+    "label": "XFeat",
+    "checkpoint": {
+      "id": "xfeat_mnn",
+      "path": "/home/VLLab_Rae/G2L/third_party/accelerated_features/weights/xfeat.pt",
+      "bytes": 6247949,
+      "sha256": "0f5187fd7bedd26c7fe6acc9685444493a165a35ecc087b33c2db3627f3ea10b",
+      "updates": null
+    },
+    "method": "official XFeat MNN",
+    "auxiliary": {},
+    "resolution": {
+      "external_input_hw": [
+        768,
+        1024
+      ]
+    },
+    "threshold_native_px": 3.0,
+    "raw_matches": 1449,
+    "valid_matches": 1449,
+    "discarded_invalid": 0,
+    "correct_matches": 775,
+    "precision_percent": 53.485162180814356,
+    "drawn_matches": 80,
+    "drawn_correct": 44,
+    "diagnostics": {
+      "gt_visible_matches": 1355,
+      "error_p50_px": 2.6371927377776614,
+      "error_p90_px": 250.80805944214873,
+      "precision_at_px": {
+        "1": 31.746031746031747,
+        "3": 53.485162180814356,
+        "5": 69.91028295376121,
+        "10": 78.74396135265701,
+        "20": 79.57211870255348
+      }
+    },
+    "pair_sha256": "e6f1c5d0e777e574cef09ffe8b93ea716742ac315dd04622287a18468ff97026",
+    "status": "passed"
+  },
+  {
+    "model": "roma_outdoor",
+    "label": "RoMa Outdoor",
+    "checkpoint": {
+      "id": "roma_outdoor",
+      "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hermes-cv-baseline-recovery-v1-20261030/checkpoints-v1/roma_outdoor.pth",
+      "bytes": 445647516,
+      "sha256": "c7a45c80d41ad788a63c641d1b686d7cb3f297f40097c6f4e75039889e5cc8ba",
+      "updates": null
+    },
+    "method": "official RoMa outdoor; common dense sampling; CPU fp32",
+    "auxiliary": {
+      "/mnt/shared/shared-storage/VLLab_Rae/G2L/model_cache/torch/hub/checkpoints/dinov2_vitl14_pretrain.pth": {
+        "sha256": "d5383ea8f4877b2472eb973e0fd72d557c7da5d3611bd527ceeb1d7162cbf428",
+        "bytes": 1217586395,
+        "url": "https://dl.fbaipublicfiles.com/dinov2/dinov2_vitl14/dinov2_vitl14_pretrain.pth"
+      }
+    },
+    "resolution": {
+      "external_input_hw": [
+        768,
+        1024
+      ],
+      "coarse": 560,
+      "upsample": 864
+    },
+    "threshold_native_px": 3.0,
+    "raw_matches": 4096,
+    "valid_matches": 4096,
+    "discarded_invalid": 0,
+    "correct_matches": 4068,
+    "precision_percent": 99.31640625,
+    "drawn_matches": 80,
+    "drawn_correct": 80,
+    "diagnostics": {
+      "gt_visible_matches": 4095,
+      "error_p50_px": 0.26037588255180993,
+      "error_p90_px": 0.4240788066241109,
+      "precision_at_px": {
+        "1": 96.923828125,
+        "3": 99.31640625,
+        "5": 99.70703125,
+        "10": 99.853515625,
+        "20": 99.951171875
+      }
+    },
+    "pair_sha256": "e6f1c5d0e777e574cef09ffe8b93ea716742ac315dd04622287a18468ff97026",
+    "status": "passed"
+  },
+  {
+    "model": "eloftr_context",
+    "label": "V1 Full Correlation (ELoFTR)",
+    "checkpoint": {
+      "id": "eloftr_context",
+      "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-sweep-94f0c8da10d0/hybrid-sweep-94f0c8da10d0-d/journal/models/eloftr_context-190523-1796904812227695144.pt",
+      "bytes": 38789905,
+      "sha256": "c6faeaeebd8fd5ce181eac6345ef82ed2ed09cee2209e40eb154fa2b6ad76ffd",
+      "updates": 100000
+    },
+    "method": "native exact-softmax Tiny stages; finest available stage; common dense sampling",
+    "auxiliary": {},
+    "resolution": {
+      "external_input_hw": [
+        768,
+        1024
+      ]
+    },
+    "threshold_native_px": 3.0,
+    "raw_matches": 4096,
+    "valid_matches": 4096,
+    "discarded_invalid": 0,
+    "correct_matches": 3903,
+    "precision_percent": 95.2880859375,
+    "drawn_matches": 80,
+    "drawn_correct": 77,
+    "diagnostics": {
+      "gt_visible_matches": 4081,
+      "error_p50_px": 0.44970611851334685,
+      "error_p90_px": 1.106631554250082,
+      "precision_at_px": {
+        "1": 87.9150390625,
+        "3": 95.2880859375,
+        "5": 96.2890625,
+        "10": 97.4365234375,
+        "20": 98.2666015625
+      }
+    },
+    "pair_sha256": "e6f1c5d0e777e574cef09ffe8b93ea716742ac315dd04622287a18468ff97026",
+    "status": "passed"
+  },
+  {
+    "model": "coordinate_eloftr",
+    "label": "V2 Coordinate-read (ELoFTR)",
+    "checkpoint": {
+      "bytes": 38790673,
+      "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-coordinate-full-2cd6250fc351/journal/models/eloftr_context-190523-1797255790501577281.pt",
+      "sha256": "2c9e892496ada188fd51a39bf1a500dd585fc939a264c70f11fbbdd73aaae3c8",
+      "id": "coordinate_eloftr",
+      "updates": 100000,
+      "context_cell": "eloftr_context",
+      "run_id": "hybrid-coordinate-full-2cd6250fc351"
+    },
+    "method": "trained 100k coordinate-read Hybrid; raw warp + coarse/fine CNN; common dense sampling",
+    "auxiliary": {
+      "coordinate_initialization": {
+        "seed": 53,
+        "updates": 100000,
+        "arm": "eloftr_context",
+        "matching_version": "coordinate-read-v1",
+        "xfeat_checkpoint": {
+          "id": "xfeat_mnn",
+          "path": "/home/VLLab_Rae/G2L/third_party/accelerated_features/weights/xfeat.pt",
+          "bytes": 6247949,
+          "sha256": "0f5187fd7bedd26c7fe6acc9685444493a165a35ecc087b33c2db3627f3ea10b",
+          "updates": null
+        },
+        "parameters": 3825724,
+        "no_tiny_dense_correlation": true,
+        "untrained_accuracy_not_evaluated": false
+      }
+    },
+    "resolution": {
+      "external_input_hw": [
+        768,
+        1024
+      ]
+    },
+    "threshold_native_px": 3.0,
+    "raw_matches": 4096,
+    "valid_matches": 4096,
+    "discarded_invalid": 0,
+    "correct_matches": 3974,
+    "precision_percent": 97.021484375,
+    "drawn_matches": 80,
+    "drawn_correct": 77,
+    "diagnostics": {
+      "gt_visible_matches": 4083,
+      "error_p50_px": 0.6582730250058525,
+      "error_p90_px": 1.5087076379036621,
+      "precision_at_px": {
+        "1": 74.169921875,
+        "3": 97.021484375,
+        "5": 98.388671875,
+        "10": 98.974609375,
+        "20": 99.1455078125
+      }
+    },
+    "pair_sha256": "e6f1c5d0e777e574cef09ffe8b93ea716742ac315dd04622287a18468ff97026",
+    "status": "passed"
+  }
+]

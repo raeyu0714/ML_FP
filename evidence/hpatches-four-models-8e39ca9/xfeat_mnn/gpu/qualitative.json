@@ -1,0 +1,41 @@
+{
+  "model": "xfeat_mnn",
+  "label": "XFeat",
+  "checkpoint": {
+    "id": "xfeat_mnn",
+    "path": "/home/VLLab_Rae/G2L/third_party/accelerated_features/weights/xfeat.pt",
+    "bytes": 6247949,
+    "sha256": "0f5187fd7bedd26c7fe6acc9685444493a165a35ecc087b33c2db3627f3ea10b",
+    "updates": null
+  },
+  "method": "official XFeat MNN",
+  "auxiliary": {},
+  "resolution": {
+    "external_input_hw": [
+      768,
+      1024
+    ]
+  },
+  "threshold_native_px": 3.0,
+  "raw_matches": 1449,
+  "valid_matches": 1449,
+  "discarded_invalid": 0,
+  "correct_matches": 775,
+  "precision_percent": 53.485162180814356,
+  "drawn_matches": 80,
+  "drawn_correct": 44,
+  "diagnostics": {
+    "gt_visible_matches": 1355,
+    "error_p50_px": 2.6371927377776614,
+    "error_p90_px": 250.80805944214873,
+    "precision_at_px": {
+      "1": 31.746031746031747,
+      "3": 53.485162180814356,
+      "5": 69.91028295376121,
+      "10": 78.74396135265701,
+      "20": 79.57211870255348
+    }
+  },
+  "pair_sha256": "e6f1c5d0e777e574cef09ffe8b93ea716742ac315dd04622287a18468ff97026",
+  "status": "passed"
+}

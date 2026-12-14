@@ -1,0 +1,141 @@
+{
+  "source_job": "hpatches-v2-aa9c64f1b764",
+  "source_commit": "8e39ca9b2813fb882c504ffb41351bd83b8e4c8a",
+  "files": [
+    {
+      "path": "comparison.csv",
+      "bytes": 372,
+      "sha256": "e3e5263d46d3888b0ad429c0db3f338ef540fd522fbf2d31e548856439a5b5c7"
+    },
+    {
+      "path": "coordinate_eloftr/gpu/environment.json",
+      "bytes": 12352,
+      "sha256": "352a028f8f881e1130fb65fc8a1d05cef473bf6f4323737f7afd234f5e786f12"
+    },
+    {
+      "path": "coordinate_eloftr/gpu/matches.csv",
+      "bytes": 369717,
+      "sha256": "a1a5bd9e8b50df5a09400448e23b7b412d7945c851aac930563645a32648b8a8"
+    },
+    {
+      "path": "coordinate_eloftr/gpu/matching.png",
+      "bytes": 3169781,
+      "sha256": "9c9de71b3a14ea94eb4f2ade4cca97f3bbabee62c894f3f28b1dfa9d8efe919f"
+    },
+    {
+      "path": "coordinate_eloftr/gpu/qualitative.json",
+      "bytes": 1900,
+      "sha256": "c539206b97c0d8b875d6006d66a44172a93c95a781e4b5e5e913bb86458928e5"
+    },
+    {
+      "path": "coordinate_eloftr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "eloftr_context/gpu/environment.json",
+      "bytes": 12352,
+      "sha256": "07da9ee31184d48e1283e76395806acccebcf0c5bdbc8b2c19d4636099f25c4b"
+    },
+    {
+      "path": "eloftr_context/gpu/matches.csv",
+      "bytes": 370118,
+      "sha256": "22202683b8a1008f41520cb417ce701a05ec32ea17c0b31c83b825972ab1c048"
+    },
+    {
+      "path": "eloftr_context/gpu/matching.png",
+      "bytes": 3168178,
+      "sha256": "769a153cdada2dfb88f3728d79a578f6f5f86c74951c5dc953d3739c5e891c71"
+    },
+    {
+      "path": "eloftr_context/gpu/qualitative.json",
+      "bytes": 1244,
+      "sha256": "a6c6792699e8c693723eb28eec919d41d48fddcc731bcbb5012869358e81605c"
+    },
+    {
+      "path": "eloftr_context.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "gt_alignment.png",
+      "bytes": 3211240,
+      "sha256": "02f81afee4bdcb9961b9ba8e970c2912a0f4d05bbdee83ad20f98528b1242905"
+    },
+    {
+      "path": "gt_sanity.json",
+      "bytes": 326,
+      "sha256": "97a66fc2915da796ff2231c62c57ff1c2c2fc4e5a6d6e9a10b4e409c98aac846"
+    },
+    {
+      "path": "matching_comparison.png",
+      "bytes": 12662574,
+      "sha256": "49b97e0d257503701d0cfd337a70b1652fa522e900f61f77d8b11260c21179de"
+    },
+    {
+      "path": "pair.json",
+      "bytes": 906,
+      "sha256": "e6f1c5d0e777e574cef09ffe8b93ea716742ac315dd04622287a18468ff97026"
+    },
+    {
+      "path": "qualitative_protocol.json",
+      "bytes": 684,
+      "sha256": "ba0debabc53003537c10e55f428173d940f0d6742eb49771cbbb1c608634e6dc"
+    },
+    {
+      "path": "results.json",
+      "bytes": 6128,
+      "sha256": "4ec261ee8eed822a6aa302a9b41a62ccd7d79d524b653b89138cb610d06a1b06"
+    },
+    {
+      "path": "roma_outdoor/gpu/environment.json",
+      "bytes": 12352,
+      "sha256": "22247814ef205257a371aef6e9f1c3d8814013767239a1c6f245bfd8b0495093"
+    },
+    {
+      "path": "roma_outdoor/gpu/matches.csv",
+      "bytes": 399563,
+      "sha256": "94ece4b8e17196c32c7dbda57c9c14025ae307e65bd969aff830d99bd69dd2ed"
+    },
+    {
+      "path": "roma_outdoor/gpu/matching.png",
+      "bytes": 3168599,
+      "sha256": "7fef7c7219528877608066d9aba116e4239007c83c26bd96549003a2a1a768c8"
+    },
+    {
+      "path": "roma_outdoor/gpu/qualitative.json",
+      "bytes": 1516,
+      "sha256": "4fd70109936cb9089b97fb77799c56b4dd7c54765a41c4b0bf34c751f2d3cc11"
+    },
+    {
+      "path": "roma_outdoor.log",
+      "bytes": 155,
+      "sha256": "fea3bef2d2e733f43ab310ddb4cb1611b5b64b397146e93ea4794a96e407aa8c"
+    },
+    {
+      "path": "xfeat_mnn/gpu/environment.json",
+      "bytes": 12352,
+      "sha256": "a332c60a96afc8ee63d9bc4b1a875076fd656bf9cb0a9e6b9c11cc197ad01e3d"
+    },
+    {
+      "path": "xfeat_mnn/gpu/matches.csv",
+      "bytes": 122909,
+      "sha256": "46f4dcb49c76cd6f4c12854ef4652d4389b874f665d638cd4cb431835d4dd856"
+    },
+    {
+      "path": "xfeat_mnn/gpu/matching.png",
+      "bytes": 3166909,
+      "sha256": "967ccaa06d2a5861f0d7fdf1b6dcf548b9b3cf9289efc7b0d878d8b1782f1fcb"
+    },
+    {
+      "path": "xfeat_mnn/gpu/qualitative.json",
+      "bytes": 1079,
+      "sha256": "601da5365e45fec5d0581a63e5b305dd6332d491e2682bc9d6f656ce17861521"
+    },
+    {
+      "path": "xfeat_mnn.log",
+      "bytes": 312,
+      "sha256": "afa244a8abb9930898ecca5023dcb49aba996bd9e70d2ae25786fd97c47d5348"
+    }
+  ]
+}
