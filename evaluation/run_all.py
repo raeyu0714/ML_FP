@@ -49,6 +49,7 @@ def args():
     p.add_argument('--models',default='',help='optional comma-separated subset; default all 25')
     p.add_argument('--modes',default=','.join(MODES))
     p.add_argument('--coordinate-latency',action='store_true',help='Fresh training initialization, four coordinate Hybrid architectures, latency only')
+    p.add_argument('--coordinate-trained-receipt',type=Path,help='Completed coordinate-full 100k run receipt.json; evaluate four trained arms')
     p.add_argument('--warp-ablation',action='store_true',help='opt-in four-arm zero-shot Hybrid warp comparison; separate output directory')
     p.add_argument('--resume',action='store_true')
     p.add_argument('--repair-resume',action='store_true',help='migrate the original failed evaluation and preserve its passed modes')
@@ -65,6 +66,34 @@ def config(a):
     if a.coordinate_latency:
         if sha(a.inventory)!=ORIGINAL_INVENTORY_SHA:raise ValueError('Pinned XFeat inventory required')
         for mid,arm in COORDINATE_MODELS.items():models[mid]=dict(models['xfeat_mnn'],id=mid,updates=0,context_cell=arm,initialization='pretrained XFeat only; seed-53 fresh context and refiners')
+    if a.coordinate_trained_receipt:
+        if a.coordinate_latency or a.warp_ablation or a.repair_resume or a.prepare_deps:
+            raise ValueError('Trained coordinate evaluation is a separate protocol')
+        if sha(a.inventory)!=ORIGINAL_INVENTORY_SHA:raise ValueError('Original reference inventory required')
+        receipt=json.loads(a.coordinate_trained_receipt.read_text())
+        from_expected='hybrid-coordinate-full-2cd6250fc351'
+        cells=receipt.get('cells',{})
+        if (receipt.get('status')!='completed' or receipt.get('run_id')!=from_expected
+                or receipt.get('matching_mode')!='coordinate-read-v1'
+                or receipt.get('initialization_updates_per_cell')!=0
+                or receipt.get('model_final_updates')!=100000
+                or receipt.get('next_batch_index')!=190523
+                or set(cells)!=set(COORDINATE_MODELS.values())):
+            raise ValueError('Expected completed fresh four-arm coordinate 100k receipt')
+        journal=Path(receipt['journal']).resolve(strict=True)
+        committed=json.loads(journal.read_text())
+        if (committed.get('active_window') is not None or committed.get('next_batch_index')!=190523
+                or committed.get('cells')!=cells):
+            raise ValueError('Completion receipt differs from committed journal')
+        for mid,arm in COORDINATE_MODELS.items():
+            row=cells[arm]; ref=row['checkpoint']
+            if row.get('updates')!=100000 or set(ref)!={'path','bytes','sha256'}:
+                raise ValueError('Invalid final cell reference: '+arm)
+            if not Path(ref['path']).resolve(strict=True).is_relative_to(journal.parent):
+                raise ValueError('Checkpoint outside committed journal: '+arm)
+            entry=dict(ref,id=mid,updates=100000,context_cell=arm,run_id=from_expected)
+            checked(entry)
+            models[mid]=entry
     return inv,models
 def checked(entry):
     p=Path(entry['path'])
@@ -389,11 +418,23 @@ def run_child(a,inv,models,mid,mode):
         random.seed(SEED); np.random.seed(SEED); torch.manual_seed(SEED)
         bb=XFeatModel(); bb.load_state_dict(xfeat_state(),strict=True)
         tiny=native_rung_class(author)(bb,'tiny_full','unfrozen'); tiny.exact_softmax=True
-        model=HybridTiny(tiny,make_context(arm)).to(device).eval()
-        auxiliary['coordinate_initialization']={'seed':SEED,'updates':0,'arm':arm,'matching_version':VERSION,
+        model=HybridTiny(tiny,make_context(arm))
+        if a.coordinate_trained_receipt:
+            from hybrid_coordinate_matching import FULL_POLICY
+            ck=state(path)
+            recipe=ck.get('recipe',{})
+            if (ck.get('schema')!='hybrid-native-window-checkpoint-v2'
+                    or ck.get('run_id')!=meta['run_id'] or ck.get('updates')!=100000
+                    or ck.get('next_batch')!=190523 or recipe.get('context_cell')!=arm
+                    or recipe.get('matching_mode')!=VERSION or recipe.get('coordinate_policy')!=FULL_POLICY):
+                raise ValueError('Wrong trained coordinate checkpoint: '+mid)
+            model.load_state_dict(ck['model'],strict=True)
+            del ck
+        model=model.to(device).eval()
+        auxiliary['coordinate_initialization']={'seed':SEED,'updates':meta['updates'],'arm':arm,'matching_version':VERSION,
             'xfeat_checkpoint':models['xfeat_mnn'],'parameters':sum(p.numel() for p in model.parameters()),
-            'no_tiny_dense_correlation':True,'untrained_accuracy_not_evaluated':True}
-        method='fresh coordinate-read Hybrid; raw warp + coarse/fine CNN; common dense sampling'
+            'no_tiny_dense_correlation':True,'untrained_accuracy_not_evaluated':not bool(a.coordinate_trained_receipt)}
+        method=('trained 100k' if a.coordinate_trained_receipt else 'fresh')+' coordinate-read Hybrid; raw warp + coarse/fine CNN; common dense sampling'
         def model_forward(a,b):return coordinate_forward(model,a,b,arm)[1]
         def match(a,b,i):return dense_forward(lambda batch:model_forward(batch['im_A'],batch['im_B']),a,b,i)
     elif (mid.startswith('tiny_') and '__' in mid) or mid in ('hybrid_native','casp_context','edm_context','eloftr_context') or mid in WARP_VARIANTS:
@@ -588,12 +629,17 @@ def run_child(a,inv,models,mid,mode):
     print(json.dumps(result,allow_nan=False),flush=True)
 
 def parent(a,inv,models):
-    selected=a.models.split(',') if a.models else (list(COORDINATE_MODELS) if a.coordinate_latency else list(WARP_MODELS) if a.warp_ablation else list(models))
+    selected=a.models.split(',') if a.models else (list(COORDINATE_MODELS) if (a.coordinate_latency or a.coordinate_trained_receipt) else list(WARP_MODELS) if a.warp_ablation else list(models))
     if a.coordinate_latency:
         if a.warp_ablation or a.repair_resume or a.prepare_deps or not set(selected)<=set(COORDINATE_MODELS)|set(COORDINATE_CONTROLS):
             raise ValueError('Coordinate latency permits only coordinate models and listed controls')
         if a.output.resolve().name in ('final-eval-25','hybrid-warp-ablation'):
             raise ValueError('Use a separate coordinate latency output')
+    if a.coordinate_trained_receipt:
+        if not set(selected)<=set(COORDINATE_MODELS):
+            raise ValueError('Trained coordinate evaluation accepts only the four coordinate arms')
+        if a.output.resolve().name in ('final-eval-25','hybrid-warp-ablation','coordinate-latency-init'):
+            raise ValueError('Use a new trained coordinate output directory')
     if a.warp_ablation and (a.repair_resume or not set(selected)<=set(WARP_MODELS)):
         raise ValueError('Warp ablation requires separate output and only four Hybrid arms')
     if a.warp_ablation and a.output.resolve().name=='final-eval-25':
@@ -610,6 +656,9 @@ def parent(a,inv,models):
         'input_hw':[H,W],'latency_pairs':a.latency_pairs,'warmup':a.warmup,'cpu_threads':a.cpu_threads or cpu_threads(),
         'seed':SEED,'budget':BUDGET,'models':selected,'modes':modes,'git':shell('git','-C',str(ROOT),'rev-parse','HEAD')}
     if a.coordinate_latency:protocol['coordinate_latency_only']=True
+    if a.coordinate_trained_receipt:
+        protocol['coordinate_trained_receipt_sha256']=sha(a.coordinate_trained_receipt)
+        protocol['coordinate_checkpoint_refs']={mid:models[mid] for mid in selected}
     protocol_path=a.output/'protocol.json'
     if a.repair_resume and not a.resume:raise ValueError('--repair-resume requires --resume')
     if protocol_path.exists():
@@ -699,6 +748,7 @@ def parent(a,inv,models):
                  '--cpu-threads',str(protocol['cpu_threads']),'--child',mid,mode]
             if a.warp_ablation:cmd+=['--warp-ablation']
             if a.coordinate_latency:cmd+=['--coordinate-latency']
+            if a.coordinate_trained_receipt:cmd+=['--coordinate-trained-receipt',str(a.coordinate_trained_receipt.resolve())]
             if a.dataset_root:cmd+=['--dataset-root',str(a.dataset_root)]
             if a.metadata:cmd+=['--metadata',str(a.metadata)]
             print('SMOKE',mid,mode,flush=True)
