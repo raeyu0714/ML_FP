@@ -77,14 +77,47 @@ extern "C" int casp_topk(const float* ab,const float* ba,int64_t* outa,int64_t* 
         int64_t* out=(reverse?outb:outa)+size_t(row)*k;
         float vals[8];int ids[8];for(int i=0;i<k;++i){vals[i]=-std::numeric_limits<float>::infinity();ids[i]=-1;}
         bool tie=false;
-        auto insert=[&](int j){float v=src[j];if(v==vals[k-1]){tie=true;return;}if(v<vals[k-1])return;
+        auto insert=[&](int j){float v=src[j];if(v<=vals[k-1])return;
             int p=k-1;while(p>0&&v>vals[p-1]){vals[p]=vals[p-1];ids[p]=ids[p-1];--p;}vals[p]=v;ids[p]=j;};
         int j=0;for(;j+16<=regions;j+=16){
             __m512 x=_mm512_loadu_ps(src+j);unsigned mask=_mm512_cmp_ps_mask(x,_mm512_set1_ps(vals[k-1]),_CMP_GE_OQ);
             while(mask){int lane=__builtin_ctz(mask);mask&=mask-1;insert(j+lane);}
         }
         for(;j<regions;++j)insert(j);
-        for(int i=0;i<k;++i){out[i]=ids[i];if(ids[i]<0)tie=true;}
+        // Ties must be checked against the FINAL cutoff, not the moving
+        // insertion threshold. A previously evicted equal key can otherwise
+        // be missed. Also preserve Torch ordering of equal selected scores.
+        for(int i=0;i<k;++i){out[i]=ids[i];if(ids[i]<0||(i&&vals[i]==vals[i-1]))tie=true;}
+        if(!tie){
+            int eq=0;j=0;__m512 cutoff=_mm512_set1_ps(vals[k-1]);
+            for(;j+16<=regions&&eq<2;j+=16)eq+=__builtin_popcount((unsigned)_mm512_cmp_ps_mask(_mm512_loadu_ps(src+j),cutoff,_CMP_EQ_OQ));
+            for(;j<regions&&eq<2;++j)eq+=src[j]==vals[k-1];
+            tie=eq>1;
+        }
         ties[task]=tie;
     });
+}
+
+
+// Fused zero-padded bilinear warp and concat in NHWC; caller may use any
+// Conv2d memory format. Per-pixel channels fit one or four AVX512 vectors.
+// Inputs are contiguous NHWC, warp is contiguous NCHW, output NHWC.
+extern "C" int casp_refine_pack_nhwc(const float* left,const float* right,const float* warp,float* out,int b,int c,int h,int w,int threads) {
+ if(!left||!right||!warp||!out||b<1||c<1||w<1||h<1||c>64)return -1;
+ int pixels=h*w,oc=2*c+2;
+ return parallel_for(b*h,threads,[&](int row){int bi=row/h,y=row%h;const float* l=left+size_t(bi)*pixels*c;const float* r=right+size_t(bi)*pixels*c;const float* g=warp+size_t(bi)*pixels*2;
+ for(int x=0;x<w;++x){int p=y*w+x;float gx=g[p],gy=g[p+pixels];float* dst=out+(size_t(bi)*pixels+p)*oc;
+ float sx=((gx+1.f)*w-1.f)*.5f,sy=((gy+1.f)*h-1.f)*.5f;bool ok=std::isfinite(sx)&&std::isfinite(sy)&&sx>-1.f&&sx<w&&sy>-1.f&&sy<h;
+ int ix=ok?int(std::floor(sx)):0,iy=ok?int(std::floor(sy)):0;float dx=sx-ix,dy=sy-iy;
+ float ww[4]={(1-dx)*(1-dy),dx*(1-dy),(1-dx)*dy,dx*dy};int pos[4]={iy*w+ix,iy*w+ix+1,(iy+1)*w+ix,(iy+1)*w+ix+1};bool valid[4]={ok&&ix>=0&&iy>=0&&ix<w&&iy<h,ok&&ix+1>=0&&iy>=0&&ix+1<w&&iy<h,ok&&ix>=0&&iy+1>=0&&ix<w&&iy+1<h,ok&&ix+1>=0&&iy+1>=0&&ix+1<w&&iy+1<h};
+ for(int ch=0;ch<c;ch+=16){int len=std::min(16,c-ch);__mmask16 m=(1u<<len)-1;_mm512_mask_storeu_ps(dst+ch,m,_mm512_maskz_loadu_ps(m,l+size_t(p)*c+ch));__m512 v=_mm512_setzero_ps();for(int j=0;j<4;++j)if(valid[j])v=_mm512_add_ps(v,_mm512_mul_ps(_mm512_maskz_loadu_ps(m,r+size_t(pos[j])*c+ch),_mm512_set1_ps(ww[j])));_mm512_mask_storeu_ps(dst+c+ch,m,v);}dst[2*c]=gx;dst[2*c+1]=gy;
+ }
+ });
+}
+
+// Stable SIMD compaction: preserve exact original row-major order and weights.
+extern "C" int casp_compact(const float* x,const float* y,const float* cert,int* ids,float* weights,int n) {
+ int out=0,i=0;const auto lo=_mm512_set1_ps(-1),hi=_mm512_set1_ps(1),zero=_mm512_setzero_ps(),inf=_mm512_set1_ps(std::numeric_limits<float>::infinity());const auto seq=_mm512_setr_epi32(0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15);
+ for(;i+16<=n;i+=16){auto a=_mm512_loadu_ps(x+i),b=_mm512_loadu_ps(y+i),c=_mm512_loadu_ps(cert+i);__mmask16 m=_mm512_cmp_ps_mask(a,lo,_CMP_GE_OQ)&_mm512_cmp_ps_mask(a,hi,_CMP_LE_OQ)&_mm512_cmp_ps_mask(b,lo,_CMP_GE_OQ)&_mm512_cmp_ps_mask(b,hi,_CMP_LE_OQ)&_mm512_cmp_ps_mask(c,zero,_CMP_GT_OQ)&_mm512_cmp_ps_mask(c,inf,_CMP_LT_OQ);_mm512_mask_compressstoreu_epi32(ids+out,m,_mm512_add_epi32(seq,_mm512_set1_epi32(i)));_mm512_mask_compressstoreu_ps(weights+out,m,c);out+=__builtin_popcount((unsigned)m);}
+ for(;i<n;++i)if(x[i]>=-1&&x[i]<=1&&y[i]>=-1&&y[i]<=1&&cert[i]>0&&std::isfinite(cert[i])){ids[out]=i;weights[out++]=cert[i];}return out;
 }

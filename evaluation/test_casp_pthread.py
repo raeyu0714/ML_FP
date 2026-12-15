@@ -14,12 +14,15 @@ class NativeCasPTests(unittest.TestCase):
         for n,r in [(2,19),(1,3072)]:
             sim=torch.randn(n,r,r)
             sim[:,0,:]=1.
+            # Repeated values around the final cutoff after earlier evictions.
+            sim[:,1:,:]=(sim[:,1:,:]*8).round()/8
             rev=sim.transpose(-2,-1).contiguous()
             for t in (1,4,8,16):
                 ab,ba=native_topk(sim,rev,8,t)
                 for matrix,idx in ((sim,ab),(rev,ba)):
                     want=matrix.topk(8,dim=-1)
                     torch.testing.assert_close(matrix.gather(-1,idx),want.values,rtol=0,atol=0)
+                    torch.testing.assert_close(idx,want.indices,rtol=0,atol=0)
                 torch.testing.assert_close(ab[:,0],sim.topk(8,dim=-1).indices[:,0],rtol=0,atol=0)
     def test_context(self):
         torch.manual_seed(53)
