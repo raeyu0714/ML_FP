@@ -7,6 +7,8 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'training'))
 from torch import nn
 from casp_native import native_pack,stock_pack,compact_candidates
 from casp_final import fused,verify_sampler
+from casp_winograd import WinogradConv
+from casp_stream import run_stream
 
 class FinalCPU(unittest.TestCase):
     def test_pack(self):
@@ -32,6 +34,23 @@ class FinalCPU(unittest.TestCase):
             self.assertTrue(verify_sampler(stage,h,w,4096,53)['exact'])
         stage['flow'].fill_(3)
         self.assertEqual(verify_sampler(stage,17,31,4096,53)['matches'],0)
+    def test_winograd(self):
+        torch.manual_seed(53);torch.set_num_threads(4)
+        for c,o,h,w in ((130,256,96,128),(50,64,192,256),(19,21,7,11)):
+            m=nn.Conv2d(c,o,3,padding=1).eval()
+            x=torch.randn(1,c,h,w)
+            with torch.inference_mode():
+                torch.testing.assert_close(WinogradConv(m,True,4)(x),m(x).relu(),atol=2e-4,rtol=2e-4)
+    def test_stream(self):
+        import tempfile,json,time
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'test.jsonl'
+            def load(i):return i*2
+            def compute(i,value):return dict(index=i,value=value)
+            r=run_stream(range(5),load,compute,p)
+            rows=[json.loads(l) for l in p.read_text().splitlines()]
+            self.assertEqual([x['value'] for x in rows],[0,2,4,6,8])
+            self.assertEqual(r['pairs'],5)
     def test_fusion(self):
         m=nn.Sequential(nn.Conv2d(24,64,3,padding=1,bias=False),nn.BatchNorm2d(64,affine=False),nn.ReLU()).eval()
         x=torch.rand(1,24,96,128)

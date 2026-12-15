@@ -52,6 +52,7 @@ def args():
     p.add_argument('--modes',default=','.join(MODES))
     p.add_argument('--cpu-opt',choices=('stock','avx512-cnn','avx512-blocked','avx2-control','avx2-casp','avx512-casp','avx512-casp-cnn','pthread-casp','pthread-casp-cnn','final-casp'),default='stock')
     p.add_argument('--native-threads',type=int,default=4,help='Native pthread count for CPU multi mode; CPU1 always uses one')
+    p.add_argument('--stream-io',action='store_true',help='Separate bounded multi-pair I/O pipeline measurement for final CasP; CPU multi only')
     p.add_argument('--cpu-pose-check',action='store_true',help='Evaluate pose on the CPU latency subset (not full 1500-pair AUC)')
     p.add_argument('--published-hybrid',action='store_true',help='Use all eight repository-bundled 100k Hybrid checkpoints; no Ray completion receipt required')
     p.add_argument('--coordinate-latency',action='store_true',help='Fresh training initialization, four coordinate Hybrid architectures, latency only')
@@ -576,8 +577,11 @@ def run_child(a,inv,models,mid,mode,*,qualitative=None):
                 optimized_forward=final_cpu
                 def match(a,b,i):
                     stages=final_cpu(tensor(a),tensor(b))
+                    tick=time.perf_counter()
                     matches=sample_final(stages[min(stages)],H,W,BUDGET,SEED+i)
-                    return normalized_to_pixels(arr(matches))
+                    p0,p1=normalized_to_pixels(arr(matches))
+                    final_cpu.last_stage_ms['sampling']=(time.perf_counter()-tick)*1000
+                    return p0,p1
                 cpu_info.update(final_cpu.report)
                 stages=optimized_forward(x,y)
                 cpu_info['sampling_parity']=verify_sampler(stages[min(stages)],H,W,BUDGET,SEED+indices[0])
@@ -624,9 +628,10 @@ def run_child(a,inv,models,mid,mode,*,qualitative=None):
         return qualitative(match,meta,auxiliary,method,resolution)
     def sync():
         if mode=='gpu':torch.cuda.synchronize()
-    def pair_call(i):
+    def pair_call(i,prepared=None):
         sync(); tick=time.perf_counter()
-        (a0,b0),row=get_pair(i)
+        (a0,b0),row=get_pair(i) if prepared is None else prepared
+        data_ms=(time.perf_counter()-tick)*1000
         with torch.inference_mode():p0,p1=match(a0,b0,i)
         p0,p1=np.asarray(p0,dtype=np.float64).reshape(-1,2),np.asarray(p1,dtype=np.float64).reshape(-1,2)
         if p0.shape!=p1.shape or len(p0)>BUDGET:raise ValueError('Invalid matching output or exceeded match budget')
@@ -638,6 +643,9 @@ def run_child(a,inv,models,mid,mode,*,qualitative=None):
         p0*=np.array([row['size0_hw'][1]/W,row['size0_hw'][0]/H])*np.asarray(row['scale0'])
         p1*=np.array([row['size1_hw'][1]/W,row['size1_hw'][0]/H])*np.asarray(row['scale1'])
         sync(); elapsed=(time.perf_counter()-tick)*1000
+        if opt=='final-casp' and mode!='gpu':
+            final_cpu.last_stage_ms['load']=data_ms
+            final_cpu.last_stage_ms['other']=max(0.,elapsed-sum(final_cpu.last_stage_ms.values()))
         return p0,p1,row,elapsed
     def cam(k):
         return {'model':'PINHOLE','width':int(round(2*k[0,2])),'height':int(round(2*k[1,2])),
@@ -680,6 +688,7 @@ def run_child(a,inv,models,mid,mode,*,qualitative=None):
             p0,p1,row,ms=pair_call(i)
             result={'index':i,'pair_names':row['pair_names'],'scene_id':row.get('scene_id'),
                     'matches':len(p0),'latency_ms':ms,'latency_subset':i in indices}
+            if opt=='final-casp' and mode!='gpu':result['stage_ms']=dict(final_cpu.last_stage_ms)
             if (mode=='gpu' and not a.coordinate_latency) or (mode!='gpu' and getattr(a,'cpu_pose_check',False)):
                 err,n,failure=pose(p0,p1,row,i);result.update(pose_error_deg=err,inliers=n,pose_failure=failure)
             rows.append(result); log.write(json.dumps(result,allow_nan=False)+'\n');log.flush()
@@ -697,6 +706,20 @@ def run_child(a,inv,models,mid,mode,*,qualitative=None):
         'auxiliary':auxiliary,'metadata_sha256':inv['metadata_sha256'],
         'environment_file':str(directory/'environment.json')}
     if cpu_info is not None:result['cpu_optimization']=cpu_info
+    if opt=='final-casp' and mode!='gpu':
+        result['stage_mean_ms']={k:float(np.mean([r['stage_ms'][k] for r in rows])) for k in rows[0]['stage_ms']}
+    if getattr(a,'stream_io',False) and mode=='cpu_multi':
+        if opt!='final-casp':raise ValueError('Stream I/O requires final CasP')
+        from casp_stream import run_stream
+        def consume(i,data):
+            p0,p1,row,ms=pair_call(i,prepared=data)
+            return {'index':i,'pair_names':row['pair_names'],'matches':len(p0),'inference_ms':ms}
+        # Avoid nested OpenCV parallel regions competing with the CPU model.
+        # This is a distinct stream pass; original single-pair latency is unchanged.
+        previous=cv2.getNumThreads()
+        cv2.setNumThreads(1)
+        try:result['stream_io']=run_stream(indices,get_pair,consume,directory/'stream_pairs.jsonl')
+        finally:cv2.setNumThreads(previous)
     if mode!='gpu' and getattr(a,'cpu_pose_check',False):
         errors=[r['pose_error_deg'] for r in rows]
         if any(r['pose_failure'] not in (None,'insufficient_matches','no_pose') for r in rows):raise RuntimeError('CPU pose solver error')
@@ -773,6 +796,9 @@ def parent(a,inv,models):
         protocol['published_checkpoint_refs']={mid:models[mid] for mid in PUBLISHED_HYBRIDS}
     if opt!='stock' or a.cpu_pose_check:
         protocol.update(cpu_opt=opt,cpu_pose_check=a.cpu_pose_check)
+    if getattr(a,'stream_io',False):
+        if opt!='final-casp' or 'cpu_multi' not in modes:raise ValueError('Stream requires final CasP CPU multi mode')
+        protocol['stream_io']=True
     if opt.startswith('pthread-') or opt=='final-casp':
         if not 1<=a.native_threads<=64:raise ValueError('Invalid pthread count')
         protocol['native_threads']=a.native_threads
@@ -870,6 +896,7 @@ def parent(a,inv,models):
             if opt!='stock':cmd+=['--cpu-opt',opt]
             if opt.startswith('pthread-') or opt=='final-casp':cmd+=['--native-threads',str(a.native_threads)]
             if a.cpu_pose_check:cmd+=['--cpu-pose-check']
+            if getattr(a,'stream_io',False):cmd+=['--stream-io']
             if a.warp_ablation:cmd+=['--warp-ablation']
             if a.coordinate_latency:cmd+=['--coordinate-latency']
             if a.coordinate_trained_receipt:cmd+=['--coordinate-trained-receipt',str(a.coordinate_trained_receipt.resolve())]

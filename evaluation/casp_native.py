@@ -31,14 +31,18 @@ def library():
         common=['-std=c++17','-O3','-mavx512f','-mavx512dq','-mavx512bw','-mavx512vl','-mfma','-fPIC','-shared','-pthread']
         with tempfile.TemporaryDirectory(dir=directory) as tmp:
             target=Path(tmp)/'kernel.so'
-            for tuning in ('znver4','generic'):
-                cmd=compiler+common+['-mtune='+tuning,str(source),'-o',str(target)]
+            for tuning,vec in (('znver4',True),('znver4',False),('generic',True),('generic',False)):
+                options=['-DCASP_LIBMVEC'] if vec else []
+                libs=['-lmvec','-lm'] if vec else []
+                cmd=compiler+common+options+['-mtune='+tuning,str(source),'-o',str(target)]+libs
                 result=subprocess.run(cmd,capture_output=True,text=True)
                 if result.returncode==0:break
             else:raise RuntimeError('Native kernel compilation failed:\n'+result.stderr)
             os.replace(target,libpath)
-            print('Compiled native CasP:',version,tuning,flush=True)
+            print('Compiled native CasP:',version,tuning,'vector_exp',vec,flush=True)
     lib=C.CDLL(str(libpath))
+    lib.casp_has_vector_exp.argtypes=[]
+    lib.casp_has_vector_exp.restype=C.c_int
     lib.casp_attention.argtypes=[C.c_void_p]*8+[C.c_int]*4
     lib.casp_topk.argtypes=[C.c_void_p]*5+[C.c_int]*4
     lib.casp_attention.restype=lib.casp_topk.restype=C.c_int
@@ -46,9 +50,12 @@ def library():
     lib.casp_refine_pack_nhwc.restype=C.c_int
     lib.casp_compact.argtypes=[C.c_void_p]*5+[C.c_int]
     lib.casp_compact.restype=C.c_int
+    lib.casp_win_in.argtypes=[C.c_void_p]*2+[C.c_int]*4
+    lib.casp_win_out.argtypes=[C.c_void_p]*3+[C.c_int]*5
+    lib.casp_win_in.restype=lib.casp_win_out.restype=C.c_int
     return lib,dict(source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
                     compiler=version,library_sha256=hashlib.sha256(libpath.read_bytes()).hexdigest(),
-                    isa='AVX512F/DQ/BW/VL + FMA',flags='-O3, no fast-math, pthread')
+                    isa='AVX512F/DQ/BW/VL + FMA',flags='-O3, no fast-math, pthread',vector_exp=bool(lib.casp_has_vector_exp()))
 
 def build_info():return library()[1]
 def ptrs(*ts):return [x.data_ptr() for x in ts]

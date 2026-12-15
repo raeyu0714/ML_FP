@@ -12,6 +12,7 @@ from torch import nn
 from torch.nn import functional as F
 from casp_native import native_context, native_pack, stock_pack, compact_candidates, build_info
 from hybrid_coordinate_matching import casp as original_context
+from casp_winograd import WinogradStack
 
 def fused(module,nhwc=False):
     module=copy.deepcopy(module).eval()
@@ -117,7 +118,8 @@ class FinalCasP:
         variants={'stock':(original,False,False),
                   'fused_nchw':(nchw,False,False),
                   'fused_nhwc':(nhwc,False,True),
-                  'native_pack_nhwc':(nhwc,True,True)}
+                  'native_pack_nhwc':(nhwc,True,True),
+                  'winograd_f4':(WinogradStack(nhwc,self.native_threads),True,True)}
         ref=original(stock_pack(left,right,warp))
         key=choose({k:lambda v=v:self._refine(v,left,right,warp) for k,v in variants.items()},
                    ref,label,tune,atol=5e-3)
@@ -130,16 +132,23 @@ class FinalCasP:
         return conv(x)
 
     def __call__(self,a,b):
+        start=time.perf_counter()
         a,b=prepare_input(self.tiny,a,b)
         ih,iw=b.shape[-2:]
         fine,coarse=self.tiny.forward_single(torch.cat((a,b),0))
         f0,f1=fine.chunk(2);c0,c1=coarse.chunk(2)
+        t1=time.perf_counter()
         c0,c1,warp=native_context(self.context,c0,c1,self.native_threads,route=self.simd_route)
+        t2=time.perf_counter()
         scale=a.new_tensor((2/iw,2/ih,1))[None,:,None,None]
         m=torch.cat((warp,torch.zeros_like(warp[:,:1])),1)
         m=m+self._refine(self.coarse,c0,c1,warp)*scale
+        t3=time.perf_counter()
         up=F.interpolate(m,f0.shape[-2:],mode='bilinear',align_corners=False).detach()
         final=up+self._refine(self.fine,f0,f1,up[:,:2])*scale
+        t4=time.perf_counter()
+        self.last_stage_ms=dict(backbone=(t1-start)*1000,routing_attention=(t2-t1)*1000,
+                                coarse=(t3-t2)*1000,fine=(t4-t3)*1000)
         return {8:{'flow':m[:,:2],'certainty':m[:,2:]},4:{'flow':final[:,:2],'certainty':final[:,2:]}}
 
 def upsample(stage,h,w):

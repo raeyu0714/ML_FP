@@ -6,6 +6,9 @@
 #include <vector>
 #include <limits>
 #include <cstddef>
+#ifdef CASP_LIBMVEC
+extern "C" __m512 _ZGVeN16v_expf(__m512);
+#endif
 
 // Caller participates; no OpenMP, no nested Torch/BLAS work inside pthreads.
 template<class Fn> static int parallel_for(int count,int threads,Fn fn) {
@@ -24,6 +27,14 @@ template<class Fn> static int parallel_for(int count,int threads,Fn fn) {
     entry(&work[0]);
     for(int t=1;t<threads;++t) if(launched[t-1]) pthread_join(ids[t-1],nullptr);
     return 0;
+}
+
+extern "C" int casp_has_vector_exp(){
+#ifdef CASP_LIBMVEC
+    return 1;
+#else
+    return 0;
+#endif
 }
 
 // Packed [B,R,4,192] (Q,K,V contiguous), 4 heads x 16 channels.
@@ -55,9 +66,20 @@ extern "C" int casp_attention(const float* a,const float* b,const int64_t* ab,co
                 __m512 key=_mm512_loadu_ps(ks[j]+off);
                 for(int i=0;i<4;++i){float s=_mm512_reduce_add_ps(_mm512_mul_ps(q[i],key))*.25f;scores[i][j]=s;mx[i]=std::max(mx[i],s);}
             }
+            // Most real regions have 32 keys: two 16-lane FP32 exponentials.
+#ifdef CASP_LIBMVEC
+            if(keys==32){
+                for(int i=0;i<4;++i){
+                    auto m=_mm512_set1_ps(mx[i]);
+                    _mm512_storeu_ps(scores[i],_ZGVeN16v_expf(_mm512_sub_ps(_mm512_loadu_ps(scores[i]),m)));
+                    _mm512_storeu_ps(scores[i]+16,_ZGVeN16v_expf(_mm512_sub_ps(_mm512_loadu_ps(scores[i]+16),m)));
+                }
+            }else
+#endif
+            {for(int i=0;i<4;++i)for(int j=0;j<keys;++j)scores[i][j]=std::exp(scores[i][j]-mx[i]);}
             for(int j=0;j<keys;++j){
                 __m512 value=_mm512_loadu_ps(vs[j]+off);
-                for(int i=0;i<4;++i){float e=std::exp(scores[i][j]-mx[i]);den[i]+=e;acc[i]=_mm512_fmadd_ps(_mm512_set1_ps(e),value,acc[i]);
+                for(int i=0;i<4;++i){float e=scores[i][j];den[i]+=e;acc[i]=_mm512_fmadd_ps(_mm512_set1_ps(e),value,acc[i]);
                     if(!reverse){wx[i]+=e*coords[j][0];wy[i]+=e*coords[j][1];}}
             }
             for(int i=0;i<4;++i){float inv=1.f/den[i];_mm512_storeu_ps(dst+i*64+off,_mm512_mul_ps(acc[i],_mm512_set1_ps(inv)));
@@ -120,4 +142,72 @@ extern "C" int casp_compact(const float* x,const float* y,const float* cert,int*
  int out=0,i=0;const auto lo=_mm512_set1_ps(-1),hi=_mm512_set1_ps(1),zero=_mm512_setzero_ps(),inf=_mm512_set1_ps(std::numeric_limits<float>::infinity());const auto seq=_mm512_setr_epi32(0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15);
  for(;i+16<=n;i+=16){auto a=_mm512_loadu_ps(x+i),b=_mm512_loadu_ps(y+i),c=_mm512_loadu_ps(cert+i);__mmask16 m=_mm512_cmp_ps_mask(a,lo,_CMP_GE_OQ)&_mm512_cmp_ps_mask(a,hi,_CMP_LE_OQ)&_mm512_cmp_ps_mask(b,lo,_CMP_GE_OQ)&_mm512_cmp_ps_mask(b,hi,_CMP_LE_OQ)&_mm512_cmp_ps_mask(c,zero,_CMP_GT_OQ)&_mm512_cmp_ps_mask(c,inf,_CMP_LT_OQ);_mm512_mask_compressstoreu_epi32(ids+out,m,_mm512_add_epi32(seq,_mm512_set1_epi32(i)));_mm512_mask_compressstoreu_ps(weights+out,m,c);out+=__builtin_popcount((unsigned)m);}
  for(;i<n;++i)if(x[i]>=-1&&x[i]<=1&&y[i]>=-1&&y[i]<=1&&cert[i]>0&&std::isfinite(cert[i])){ids[out]=i;weights[out++]=cert[i];}return out;
+}
+
+
+// Winograd F(4x4,3x3), FP32: 36 transformed products instead of 144
+// per input/output channel pair and tile. SIMD lanes are channels.
+using WinV=__m512;
+static inline WinV wmul(WinV x,float k){return _mm512_mul_ps(x,_mm512_set1_ps(k));}
+static inline WinV wadd(WinV a,WinV b){return _mm512_add_ps(a,b);}
+static inline WinV wsub(WinV a,WinV b){return _mm512_sub_ps(a,b);}
+static inline void win_in6(const WinV* x,WinV* y){
+    WinV a=wsub(x[4],wmul(x[2],4)),b=wsub(x[3],wmul(x[1],4));
+    WinV c=wsub(x[4],x[2]),d=wmul(wsub(x[3],x[1]),2);
+    y[0]=wadd(wsub(wmul(x[0],4),wmul(x[2],5)),x[4]);
+    y[1]=wadd(a,b);y[2]=wsub(a,b);y[3]=wadd(c,d);y[4]=wsub(c,d);
+    y[5]=wadd(wsub(wmul(x[1],4),wmul(x[3],5)),x[5]);
+}
+static inline void win_out6(const WinV* x,WinV* y){
+    WinV a=wadd(x[1],x[2]),b=wsub(x[1],x[2]),c=wadd(x[3],x[4]),d=wsub(x[3],x[4]);
+    y[0]=wadd(wadd(x[0],a),c);y[1]=wadd(b,wmul(d,2));
+    y[2]=wadd(a,wmul(c,4));y[3]=wadd(wadd(b,wmul(d,8)),x[5]);
+}
+// x: NHWC (one image); v: [36, tiles, channels]. Zero padding, stride 1.
+extern "C" int casp_win_in(const float* x,float* v,int h,int w,int c,int nt){
+    if(!x||!v||h<1||w<1||c<1||nt<1||nt>64)return -1;
+    int th=(h+3)/4,tw=(w+3)/4,t=th*tw;
+    return parallel_for(t,nt,[&](int tile){
+        int y=tile/tw*4-1,z=tile%tw*4-1;
+        for(int ch=0;ch<c;ch+=16){
+            __mmask16 m=(1u<<std::min(16,c-ch))-1;WinV tmp[6][6];
+            for(int i=0;i<6;++i){
+                WinV d[6],r[6];
+                for(int j=0;j<6;++j)
+                    d[j]=(y+i>=0&&y+i<h&&z+j>=0&&z+j<w)?
+                        _mm512_maskz_loadu_ps(m,x+((size_t)(y+i)*w+z+j)*c+ch):_mm512_setzero_ps();
+                win_in6(d,r);for(int j=0;j<6;++j)tmp[i][j]=r[j];
+            }
+            for(int j=0;j<6;++j){
+                WinV d[6],r[6];for(int i=0;i<6;++i)d[i]=tmp[i][j];
+                win_in6(d,r);
+                for(int i=0;i<6;++i)_mm512_mask_storeu_ps(v+((size_t)(i*6+j)*t+tile)*c+ch,m,r[i]);
+            }
+        }
+    });
+}
+// Inverse transform, fused bias and ReLU, write NHWC directly.
+extern "C" int casp_win_out(const float* v,const float* bias,float* y,int h,int w,int c,int relu,int nt){
+    if(!v||!bias||!y||h<1||w<1||c<1||nt<1||nt>64)return -1;
+    int th=(h+3)/4,tw=(w+3)/4,t=th*tw;
+    return parallel_for(t,nt,[&](int tile){
+        int a=tile/tw*4,b=tile%tw*4;
+        for(int ch=0;ch<c;ch+=16){
+            __mmask16 m=(1u<<std::min(16,c-ch))-1;WinV tmp[6][4];
+            for(int i=0;i<6;++i){
+                WinV d[6],r[4];
+                for(int j=0;j<6;++j)d[j]=_mm512_maskz_loadu_ps(m,v+((size_t)(i*6+j)*t+tile)*c+ch);
+                win_out6(d,r);for(int j=0;j<4;++j)tmp[i][j]=r[j];
+            }
+            WinV bv=_mm512_maskz_loadu_ps(m,bias+ch);
+            for(int j=0;j<4;++j){
+                WinV d[6],r[4];for(int i=0;i<6;++i)d[i]=tmp[i][j];
+                win_out6(d,r);
+                for(int i=0;i<4;++i)if(a+i<h&&b+j<w){
+                    WinV value=wadd(r[i],bv);if(relu)value=_mm512_max_ps(value,_mm512_setzero_ps());
+                    _mm512_mask_storeu_ps(y+((size_t)(a+i)*w+b+j)*c+ch,m,value);
+                }
+            }
+        }
+    });
 }

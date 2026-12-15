@@ -27,7 +27,7 @@ def main():
     cmd=[sys.executable,'-u',str(ev.HERE/'run_all.py'),'--published-hybrid','--models','coordinate_casp',
         '--modes','cpu1,cpu_multi','--cpu-opt','final-casp','--native-threads',str(a.native_threads),
         '--cpu-threads',str(a.cpu_threads),'--latency-pairs',str(a.latency_pairs),'--warmup','2',
-        '--cpu-pose-check','--output',str(a.output),'--g2l',str(a.g2l)]
+        '--cpu-pose-check','--stream-io','--output',str(a.output),'--g2l',str(a.g2l)]
     for k in ('dataset_root','metadata'):
         if getattr(a,k):cmd+=['--'+k.replace('_','-'),str(getattr(a,k))]
     if a.resume:cmd+=['--resume']
@@ -45,11 +45,16 @@ def main():
             subset_auc20=row['cpu_subset_auc20'],mean_matches=row['mean_matches'],
             parity=bool(info.get('parity')),sampling_exact=info['sampling_parity']['exact'],
             backbone=info['tuning']['backbone']['selected'],coarse=info['tuning']['coarse']['selected'],
-            fine=info['tuning']['fine']['selected']))
+            fine=info['tuning']['fine']['selected'],
+            **{f'{k}_mean_ms':v for k,v in row.get('stage_mean_ms',{}).items()},
+            stream_amortized_ms=row.get('stream_io',{}).get('amortized_ms'),
+            stream_pairs_per_second=row.get('stream_io',{}).get('pairs_per_second'),
+            stream_exposed_load_wait_ms=row.get('stream_io',{}).get('exposed_load_wait_ms'),
+            stream_exposed_write_wait_ms=row.get('stream_io',{}).get('exposed_write_wait_ms')))
     with (a.output/'final_comparison.csv').open('w',newline='') as f:
         w=csv.DictWriter(f,fieldnames=list(summary[0]));w.writeheader();w.writerows(summary)
     ev.save(a.output/'final_comparison.json',dict(rows=summary,
-        note='Historical speedup is relative to original report latency; no same-run stock benchmark. CPU AUC uses only the latency subset, not all 1500 pairs.'))
+        note='Historical speedup uses original single-pair report latency; no same-run stock benchmark. CPU AUC uses the latency subset. Stream throughput includes pipeline fill/drain and log writes and must not be interpreted as single-pair latency.'))
     print('FINISHED',a.output/'final_comparison.csv',flush=True)
 
 if __name__=='__main__':main()
