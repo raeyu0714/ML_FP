@@ -277,8 +277,8 @@ def run_child(a,inv,models,mid,mode,*,qualitative=None):
     if mode=='gpu' and not torch.cuda.is_available():raise RuntimeError('CUDA unavailable')
     if mode!='gpu' and torch.cuda.is_available():raise RuntimeError('CPU mode must hide CUDA before import')
     xfdir=a.g2l/'third_party/accelerated_features'
-    hy=ROOT/'hybrid/live-f7171b9f1d08'
-    old=ROOT/'lg-tiny/v58-original/scripts'
+    hy=ROOT/'training'
+    old=HERE/'support'
     sys.path[:0]=[str(hy),str(old),str(xfdir),str(a.g2l/'third_party/RoMa'),str(a.g2l/'third_party/RoMaV2/src')]
     metadata=a.metadata or Path(inv['metadata'])
     data_root=a.dataset_root or Path(inv['dataset_root'])
