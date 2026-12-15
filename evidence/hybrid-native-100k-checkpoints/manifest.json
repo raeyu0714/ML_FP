@@ -1,0 +1,19 @@
+{
+  "model": "hybrid_native",
+  "updates": 100000,
+  "checkpoints": {
+    "v1": {
+      "filename": "v1-hybrid-native-100k.pt",
+      "run_id": "hybrid-sweep-94f0c8da10d0-d",
+      "bytes": 38149809,
+      "sha256": "5c75b119cee4ba1d5a6930ce52fa51361d9c73e3122db8297f4c35a33552f2c7"
+    },
+    "v2": {
+      "filename": "v2-hybrid-native-100k.pt",
+      "run_id": "hybrid-coordinate-full-2cd6250fc351",
+      "bytes": 38150641,
+      "sha256": "fac40f14d98cf09cc403ec144fffe7027a2c15ffe01d02c06e89d39694450c5c"
+    }
+  },
+  "source": "HPatches correct29 checkpoint preflight; read-only Ray log export"
+}
