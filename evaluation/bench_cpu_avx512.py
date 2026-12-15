@@ -18,12 +18,12 @@ def main():
     p.add_argument('--metadata',type=Path)
     p.add_argument('--cpu-threads',type=int,default=4)
     p.add_argument('--latency-pairs',type=int,default=32)
-    p.add_argument('--models',default=','.join(('xfeat_mnn',*ev.PUBLISHED_HYBRIDS)))
-    p.add_argument('--profiles',default='stock,avx512-cnn,avx512-blocked')
+    p.add_argument('--models',default='coordinate_casp')
+    p.add_argument('--profiles',default='stock,avx2-casp,avx512-casp,avx512-casp-cnn')
     p.add_argument('--resume',action='store_true')
     a=p.parse_args()
     profiles=a.profiles.split(',')
-    if profiles[0]!='stock' or len(set(profiles))!=len(profiles) or not set(profiles)<= {'stock','avx512-cnn','avx512-blocked','avx2-control'}:
+    if profiles[0]!='stock' or len(set(profiles))!=len(profiles) or not set(profiles)<= {'stock','avx512-cnn','avx512-blocked','avx2-control','avx2-casp','avx512-casp','avx512-casp-cnn'}:
         p.error('Profiles must start with stock')
     models=a.models.split(',')
     if not set(models)<=set(ev.PUBLISHED_HYBRIDS)|{'xfeat_mnn'}:p.error('Unknown model')

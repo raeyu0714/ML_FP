@@ -144,7 +144,7 @@ def eloftr(ctx,a,b):
     cb=layer(sb,sa)
     return a+ctx.residual(ca-a),b+ctx.residual(cb-b),resize(fmap(xy,*qm.shape[-2:]),(h,w))
 
-def forward(model,a,b,cell,*,refine=True):
+def forward(model,a,b,cell,*,refine=True,context_override=None):
     """Return raw stride-8 warp and original Tiny coarse/fine stages."""
     tiny=model.tiny
     a,_,_=tiny.preprocess_tensor(a); b,_,_=tiny.preprocess_tensor(b)
@@ -152,7 +152,12 @@ def forward(model,a,b,cell,*,refine=True):
     ih,iw=b.shape[-2:]
     fine,coarse=tiny.forward_single(torch.cat((a,b),0))
     f0,f1=fine.chunk(2); c0,c1=coarse.chunk(2)
-    c0,c1,warp={'hybrid_native':native,'casp_context':casp,'edm_context':edm,'eloftr_context':eloftr}[base_arm(cell)](model.context,c0,c1)
+    context_read={'hybrid_native':native,'casp_context':casp,'edm_context':edm,'eloftr_context':eloftr}[base_arm(cell)]
+    if context_override is not None:
+        if model.training or c0.device.type!='cpu' or base_arm(cell)!='casp_context':
+            raise ValueError('Context override is restricted to CPU CasP inference')
+        context_read=context_override
+    c0,c1,warp=context_read(model.context,c0,c1)
     raw={'flow':warp,'certainty':torch.zeros_like(warp[:,:1])}
     if not refine:return raw,{}
     scale=a.new_tensor((2/iw,2/ih,1))[None,:,None,None]

@@ -50,7 +50,7 @@ def args():
     p.add_argument('--warmup',type=int,default=2)
     p.add_argument('--models',default='',help='optional comma-separated subset; default all 25')
     p.add_argument('--modes',default=','.join(MODES))
-    p.add_argument('--cpu-opt',choices=('stock','avx512-cnn','avx512-blocked','avx2-control'),default='stock')
+    p.add_argument('--cpu-opt',choices=('stock','avx512-cnn','avx512-blocked','avx2-control','avx2-casp','avx512-casp','avx512-casp-cnn'),default='stock')
     p.add_argument('--cpu-pose-check',action='store_true',help='Evaluate pose on the CPU latency subset (not full 1500-pair AUC)')
     p.add_argument('--published-hybrid',action='store_true',help='Use all eight repository-bundled 100k Hybrid checkpoints; no Ray completion receipt required')
     p.add_argument('--coordinate-latency',action='store_true',help='Fresh training initialization, four coordinate Hybrid architectures, latency only')
@@ -568,12 +568,21 @@ def run_child(a,inv,models,mid,mode,*,qualitative=None):
         x,y=tensor(im0),tensor(im1)
         with torch.inference_mode():
             before=raw_forward(x,y)
-            cpu_info.update(prepare(model,torch))
+            if opt in ('avx2-casp','avx512-casp','avx512-casp-cnn'):
+                if mid!='coordinate_casp':raise ValueError('CasP profile requires trained V2 CasP')
+                from casp_cpu import projected_casp
+                if opt=='avx512-casp-cnn':cpu_info.update(prepare(model,torch))
+                def optimized_forward(x,y):
+                    return coordinate_forward(model,x,y,arm,context_override=projected_casp)[1]
+                def match(a,b,i):return dense_forward(lambda batch:optimized_forward(batch['im_A'],batch['im_B']),a,b,i)
+                cpu_info.update(casp_preprojected=True,casp_chunk=128 if threads==1 else 512,
+                    casp_attention='FP32 batched matmul, exact softmax, shared feature+coordinate read')
+            else:
+                cpu_info.update(prepare(model,torch))
+                optimized_forward=raw_forward
             if opt=='avx512-blocked' and mid in PUBLISHED_HYBRIDS and mid not in COORDINATE_MODELS:
                 def optimized_forward(x,y):return blocked_v1_forward(model,x,y)
                 def match(a,b,i):return dense_forward(lambda batch:optimized_forward(batch['im_A'],batch['im_B']),a,b,i)
-            else:
-                optimized_forward=raw_forward
             after=optimized_forward(x,y)
             cpu_info['parity']=compare_outputs(before,after,torch)
             del before,after,x,y
@@ -715,6 +724,8 @@ def parent(a,inv,models):
         raise ValueError('Do not write warp ablations into completed final-eval-25')
     modes=a.modes.split(',')
     opt=getattr(a,'cpu_opt','stock')
+    if opt in ('avx2-casp','avx512-casp','avx512-casp-cnn') and selected!=['coordinate_casp']:
+        raise ValueError('Select only coordinate_casp for CasP optimization')
     if opt!='stock' and ('gpu' in modes or not set(selected)<=set(PUBLISHED_HYBRIDS)|{'xfeat_mnn'} or a.coordinate_latency or a.warp_ablation or a.repair_resume):
         raise ValueError('CPU optimization requires CPU-only final Hybrid/XFeat evaluation')
     if not set(selected)<=set(models) or not set(modes)<=set(MODES):raise ValueError('Unknown model/mode')

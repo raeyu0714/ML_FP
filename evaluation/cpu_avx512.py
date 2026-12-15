@@ -8,9 +8,9 @@ def child_environment(mode):
     # oneDNN ISA is a ceiling, not proof that every operator uses this ISA.
     # Set before importing torch in the isolated benchmark child.
     if mode=='stock':return {}
-    isa='AVX2' if mode=='avx2-control' else 'AVX512_CORE'
+    isa='AVX2' if mode.startswith('avx2-') else 'AVX512_CORE'
     return {'ONEDNN_MAX_CPU_ISA':isa,'DNNL_MAX_CPU_ISA':isa,
-            'ATEN_CPU_CAPABILITY':'avx2' if mode=='avx2-control' else 'avx512',
+            'ATEN_CPU_CAPABILITY':'avx2' if mode.startswith('avx2-') else 'avx512',
             'ONEDNN_VERBOSE':'0','DNNL_VERBOSE':'0'}
 
 def cpu_report(torch,mode):
@@ -29,7 +29,7 @@ def cpu_report(torch,mode):
         required={'avx512f','avx512bw','avx512dq','avx512vl'}
         if fields.get('vendor_id')!='AuthenticAMD' or not required<=flags:
             raise RuntimeError('Expected AMD CPU with usable AVX-512 core extensions')
-        expected='AVX2' if mode=='avx2-control' else 'AVX512'
+        expected='AVX2' if mode.startswith('avx2-') else 'AVX512'
         if cap!=expected:raise RuntimeError(f'Torch CPU dispatch {cap}, expected {expected}')
         if not (report['mkldnn_available'] and report['mkldnn_enabled']):
             raise RuntimeError('oneDNN unavailable/disabled')

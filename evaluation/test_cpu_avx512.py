@@ -1,8 +1,25 @@
 import unittest
 import torch
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'training'))
+from casp_cpu import projected_casp
+from hybrid_context_variants import CasPContext
+from hybrid_coordinate_matching import casp
 from cpu_avx512 import blocked_warp,prepare,compare_outputs
 
 class CPUOptTests(unittest.TestCase):
+    def test_casp_projection(self):
+        torch.manual_seed(53)
+        ctx=CasPContext().eval()
+        with torch.no_grad():
+            ctx.residual.weight.normal_(0,.05);ctx.residual.bias.normal_(0,.05)
+        for shape in ((2,64,8,12),(1,64,96,128)):
+            a,b=(torch.randn(shape) for _ in range(2))
+            with torch.inference_mode():
+                expected=casp(ctx,a,b);actual=projected_casp(ctx,a,b)
+            for x,y in zip(expected,actual):
+                torch.testing.assert_close(x,y,atol=2e-6,rtol=1e-5)
     def test_blocked_exact(self):
         torch.manual_seed(53)
         a=torch.randn(2,64,7,9)
