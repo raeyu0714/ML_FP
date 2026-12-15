@@ -50,7 +50,8 @@ def args():
     p.add_argument('--warmup',type=int,default=2)
     p.add_argument('--models',default='',help='optional comma-separated subset; default all 25')
     p.add_argument('--modes',default=','.join(MODES))
-    p.add_argument('--cpu-opt',choices=('stock','avx512-cnn','avx512-blocked','avx2-control','avx2-casp','avx512-casp','avx512-casp-cnn'),default='stock')
+    p.add_argument('--cpu-opt',choices=('stock','avx512-cnn','avx512-blocked','avx2-control','avx2-casp','avx512-casp','avx512-casp-cnn','pthread-casp','pthread-casp-cnn'),default='stock')
+    p.add_argument('--native-threads',type=int,default=4,help='Native pthread count for CPU multi mode; CPU1 always uses one')
     p.add_argument('--cpu-pose-check',action='store_true',help='Evaluate pose on the CPU latency subset (not full 1500-pair AUC)')
     p.add_argument('--published-hybrid',action='store_true',help='Use all eight repository-bundled 100k Hybrid checkpoints; no Ray completion receipt required')
     p.add_argument('--coordinate-latency',action='store_true',help='Fresh training initialization, four coordinate Hybrid architectures, latency only')
@@ -568,7 +569,19 @@ def run_child(a,inv,models,mid,mode,*,qualitative=None):
         x,y=tensor(im0),tensor(im1)
         with torch.inference_mode():
             before=raw_forward(x,y)
-            if opt in ('avx2-casp','avx512-casp','avx512-casp-cnn'):
+            if opt in ('pthread-casp','pthread-casp-cnn'):
+                if mid!='coordinate_casp':raise ValueError('Native profile requires trained V2 CasP')
+                from casp_native import native_context, build_info
+                native_threads=1 if mode=='cpu1' else a.native_threads
+                if not 1<=native_threads<=64:raise ValueError('Invalid native pthread count')
+                if opt=='pthread-casp-cnn':cpu_info.update(prepare(model,torch))
+                def context_read(ctx,x,y):return native_context(ctx,x,y,native_threads)
+                def optimized_forward(x,y):
+                    return coordinate_forward(model,x,y,arm,context_override=context_read)[1]
+                def match(a,b,i):return dense_forward(lambda batch:optimized_forward(batch['im_A'],batch['im_B']),a,b,i)
+                cpu_info.update(native_pthreads=native_threads, native_kernel=build_info(),
+                    casp_preprojected=True,casp_attention='AVX512 fused QK softmax V+XY; pthread region parallelism; exact SIMD top-k with tie fallback')
+            elif opt in ('avx2-casp','avx512-casp','avx512-casp-cnn'):
                 if mid!='coordinate_casp':raise ValueError('CasP profile requires trained V2 CasP')
                 from casp_cpu import projected_casp
                 if opt=='avx512-casp-cnn':cpu_info.update(prepare(model,torch))
@@ -724,7 +737,7 @@ def parent(a,inv,models):
         raise ValueError('Do not write warp ablations into completed final-eval-25')
     modes=a.modes.split(',')
     opt=getattr(a,'cpu_opt','stock')
-    if opt in ('avx2-casp','avx512-casp','avx512-casp-cnn') and selected!=['coordinate_casp']:
+    if opt in ('avx2-casp','avx512-casp','avx512-casp-cnn','pthread-casp','pthread-casp-cnn') and selected!=['coordinate_casp']:
         raise ValueError('Select only coordinate_casp for CasP optimization')
     if opt!='stock' and ('gpu' in modes or not set(selected)<=set(PUBLISHED_HYBRIDS)|{'xfeat_mnn'} or a.coordinate_latency or a.warp_ablation or a.repair_resume):
         raise ValueError('CPU optimization requires CPU-only final Hybrid/XFeat evaluation')
@@ -747,6 +760,9 @@ def parent(a,inv,models):
         protocol['published_checkpoint_refs']={mid:models[mid] for mid in PUBLISHED_HYBRIDS}
     if opt!='stock' or a.cpu_pose_check:
         protocol.update(cpu_opt=opt,cpu_pose_check=a.cpu_pose_check)
+    if opt.startswith('pthread-'):
+        if not 1<=a.native_threads<=64:raise ValueError('Invalid pthread count')
+        protocol['native_threads']=a.native_threads
     protocol_path=a.output/'protocol.json'
     if a.repair_resume and not a.resume:raise ValueError('--repair-resume requires --resume')
     if protocol_path.exists():
@@ -839,6 +855,7 @@ def parent(a,inv,models):
                  '--cpu-threads',str(protocol['cpu_threads']),'--child',mid,mode]
             if getattr(a,'published_hybrid',False):cmd+=['--published-hybrid']
             if opt!='stock':cmd+=['--cpu-opt',opt]
+            if opt.startswith('pthread-'):cmd+=['--native-threads',str(a.native_threads)]
             if a.cpu_pose_check:cmd+=['--cpu-pose-check']
             if a.warp_ablation:cmd+=['--warp-ablation']
             if a.coordinate_latency:cmd+=['--coordinate-latency']
