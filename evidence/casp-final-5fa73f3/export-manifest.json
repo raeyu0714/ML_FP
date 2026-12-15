@@ -1,0 +1,98 @@
+{
+  "source_job": "casp-final-5fa73f3-2a0c225b886e",
+  "source_commit": "5fa73f332b1fc75bac698acd06be5a44811294db",
+  "export_job": "casp-final-export-eadfdd03f07e",
+  "files": [
+    {
+      "path": "comparison.csv",
+      "bytes": 397,
+      "sha256": "eb0e4bf232d7f0376644f77c7b96d58b17086e95fb9174466b994eb32f51254f"
+    },
+    {
+      "path": "coordinate_casp/cpu1/driver.log",
+      "bytes": 6707,
+      "sha256": "c31e19b5f7ca094e13273fa19568edec0070daddd9ca7094fd1f436931f4247e"
+    },
+    {
+      "path": "coordinate_casp/cpu1/environment.json",
+      "bytes": 17367,
+      "sha256": "f28a09e1380f84f7fa4baa582032d3cd6e20d4d1861678767499ba37f841333b"
+    },
+    {
+      "path": "coordinate_casp/cpu1/metrics.json",
+      "bytes": 8211,
+      "sha256": "6e6aa1dc26683e1cb8b9695e62070ea720b8ce7d08a14827fcc0a3b7b3d0f4ec"
+    },
+    {
+      "path": "coordinate_casp/cpu1/pairs.jsonl",
+      "bytes": 17657,
+      "sha256": "3c86b9b2066e52d752e301bd693c0ac9d72ad5b717f0d2d49321fc1a22b70da6"
+    },
+    {
+      "path": "coordinate_casp/cpu1/smoke.json",
+      "bytes": 732,
+      "sha256": "5c6213f64535c67e467175f18c5f6e6e5c99db3aad6b95d37574310bb0d60bef"
+    },
+    {
+      "path": "coordinate_casp/cpu1/smoke.log",
+      "bytes": 510,
+      "sha256": "2c4ca46ccdfd88649e47275a76598d5ee26c66ac2b7bbc11debc4f4147a0d964"
+    },
+    {
+      "path": "coordinate_casp/cpu_multi/driver.log",
+      "bytes": 7951,
+      "sha256": "aa2eb494eff3e7ba77fe41ce6bb08f0c1de4e4e89921ba0644bf23606cd1a34b"
+    },
+    {
+      "path": "coordinate_casp/cpu_multi/environment.json",
+      "bytes": 18219,
+      "sha256": "9a87d3a9ff03ba8e8fa10b440996705608845a632935023414c0434a57060d91"
+    },
+    {
+      "path": "coordinate_casp/cpu_multi/metrics.json",
+      "bytes": 9713,
+      "sha256": "3edf738a50dd15cd0b45e0e829d2f98f1b1420f3e4a29786f51ac0a3387622c6"
+    },
+    {
+      "path": "coordinate_casp/cpu_multi/pairs.jsonl",
+      "bytes": 17657,
+      "sha256": "692bb6c5e59b378ca125e83a6747f3da86057a7dcf6acff38da65635bc049fa2"
+    },
+    {
+      "path": "coordinate_casp/cpu_multi/smoke.json",
+      "bytes": 733,
+      "sha256": "3d20246a60208c1981310be491b4d5b1bb8a597afb0576a8ed7d73c98903c86e"
+    },
+    {
+      "path": "coordinate_casp/cpu_multi/smoke.log",
+      "bytes": 630,
+      "sha256": "832ad4f949e90b64fc6b817258b647371e3eeabbd9510fae00009c0553bd8d62"
+    },
+    {
+      "path": "coordinate_casp/cpu_multi/stream_pairs.jsonl",
+      "bytes": 10122,
+      "sha256": "7a74135271210e360dbef37cb9ab2904c0e4a57640b569a42b1161eee66440ce"
+    },
+    {
+      "path": "final_comparison.csv",
+      "bytes": 1214,
+      "sha256": "ebd844ff55381f61afc4dd9f21005a768903899193ececd8424a15b1e0c6ac58"
+    },
+    {
+      "path": "final_comparison.json",
+      "bytes": 2564,
+      "sha256": "7e512d9fe6a69d8dae7b3107efc966591bb56e24d985f06b96e029bee98e5b6b"
+    },
+    {
+      "path": "protocol.json",
+      "bytes": 4097,
+      "sha256": "390a0b643cbcef2701158bdb57730fb029738be470178ed34abd24e9a848407e"
+    },
+    {
+      "path": "results.json",
+      "bytes": 19189,
+      "sha256": "5cf5b13be5e1ca1eaaf32f660d3c1a884035aeedb949088d01faa38619a1dff9"
+    }
+  ],
+  "driver_log": "snapshot excerpt starts at TEST_COMMAND; internal IP redacted; excludes echoed entrypoint and earlier setup logs"
+}

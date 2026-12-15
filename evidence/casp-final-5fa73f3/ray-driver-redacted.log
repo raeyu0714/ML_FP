@@ -1,0 +1,100 @@
+TEST_COMMAND",cmd,flush=True);subprocess.run(cmd,cwd=repo,env=env,check=True)
+ cmd=[py,"-u","evaluation/bench_casp_final.py","--output",str(out),"--native-threads","4"];print("BENCH_COMMAND",cmd,flush=True);subprocess.run(cmd,cwd=repo,env=env,check=True);return 0
+r=ray.get(run.remote());print("CPU_BENCH_EXIT",r,flush=True);sys.exit(r)
+'
+2026-12-15 10:57:10,495	INFO worker.py:1683 -- Using address [INTERNAL_IP]:6379 set in the environment variable RAY_ADDRESS
+2026-12-15 10:57:10,506	INFO worker.py:1833 -- Connecting to existing Ray cluster at address: [INTERNAL_IP]:6379...
+2026-12-15 10:57:10,521	INFO worker.py:2015 -- Connected to Ray cluster. View the dashboard at [1m[32mhttp://[INTERNAL_IP]:8265 [39m[22m
+[36m(autoscaler +4s)[0m Tip: use `ray status` to view detailed cluster status. To disable these messages, set RAY_SCHEDULER_EVENTS=0.
+[36m(autoscaler +4s)[0m Adding 1 node(s) of type gpu-workers.
+[36m(autoscaler +4s)[0m Resized to 4 CPUs, 1 GPUs.
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m CPU AMD EPYC 9654 AVX512
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m Cloning into '/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-casp-final-5fa73f3-2a0c225b886e'...
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m Updating files:  12% (9/74)
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m Updating files:  13% (10/74)
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m Updating files:  14% (11/74)
+Updating files:  16% (12/74)
+Updating files:  17% (13/74)
+Updating files:  18% (14/74)
+Updating files:  20% (15/74)
+Updating files:  21% (16/74)
+Updating files:  22% (17/74)
+Updating files:  24% (18/74)
+Updating files:  25% (19/74)
+Updating files:  27% (20/74)
+Updating files:  28% (21/74)
+Updating files:  29% (22/74)
+Updating files:  31% (23/74)
+Updating files:  32% (24/74)
+Updating files:  33% (25/74)
+Updating files:  35% (26/74)
+Updating files:  36% (27/74)
+Updating files:  37% (28/74)
+Updating files:  39% (29/74)
+Updating files:  40% (30/74)
+Updating files:  41% (31/74)
+Updating files:  43% (32/74)
+Updating files:  44% (33/74)
+Updating files:  45% (34/74)
+Updating files:  47% (35/74)
+Updating files:  48% (36/74)
+Updating files:  50% (37/74)
+Updating files:  51% (38/74)
+Updating files:  52% (39/74)
+Updating files:  54% (40/74)
+Updating files:  55% (41/74)
+Updating files:  56% (42/74)
+Updating files:  58% (43/74)
+Updating files:  59% (44/74)
+Updating files:  60% (45/74)
+Updating files:  62% (46/74)
+Updating files:  63% (47/74)
+Updating files:  64% (48/74)
+Updating files:  66% (49/74)
+Updating files:  67% (50/74)
+Updating files:  68% (51/74)
+Updating files:  70% (52/74)
+Updating files:  71% (53/74)
+Updating files:  72% (54/74)
+Updating files:  74% (55/74)
+Updating files:  75% (56/74)
+Updating files:  77% (57/74)
+Updating files:  78% (58/74)
+Updating files:  79% (59/74)
+Updating files:  81% (60/74)
+Updating files:  82% (61/74)
+Updating files:  83% (62/74)
+Updating files:  85% (63/74)
+Updating files:  86% (64/74)
+Updating files:  87% (65/74)
+Updating files:  89% (66/74)
+Updating files:  90% (67/74)
+Updating files:  91% (68/74)
+Updating files:  93% (69/74)
+Updating files:  94% (70/74)
+Updating files:  95% (71/74)
+Updating files:  97% (72/74)
+Updating files:  98% (73/74)
+Updating files: 100% (74/74)
+Updating files: 100% (74/74), done.
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m TEST_COMMAND ['/home/VLLab_Rae/cv-cuda-py312-v1/bin/python', '-m', 'unittest', 'discover', '-s', 'evaluation', '-p', 'test_casp*.py']
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m HEAD is now at 5fa73f3 Combine FP32 Winograd, AVX512 vector exponential, bounded streaming I/O and per-stage timing in final CasP CPU path
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m Compiled native CasP: g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0 generic vector_exp True
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m .
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m .
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m ..
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m .
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m .
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m .
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m ----------------------------------------------------------------------
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m Ran 7 tests in 2.494s
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m 
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m OK
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m BENCH_COMMAND ['/home/VLLab_Rae/cv-cuda-py312-v1/bin/python', '-u', 'evaluation/bench_casp_final.py', '--output', '/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/casp-final-5fa73f3-2a0c225b886e', '--native-threads', '4']
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m SMOKE coordinate_casp cpu1
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m START coordinate_casp cpu1
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m SMOKE coordinate_casp cpu_multi
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m START coordinate_casp cpu_multi
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m FINISHED /mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/casp-final-5fa73f3-2a0c225b886e/comparison.csv
+[36m(run pid=1070, ip=[INTERNAL_IP])[0m FINISHED /mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/casp-final-5fa73f3-2a0c225b886e/final_comparison.csv
+CPU_BENCH_EXIT 0

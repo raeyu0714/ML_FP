@@ -1,0 +1,337 @@
+{
+  "status": "passed",
+  "model": "coordinate_casp",
+  "mode": "cpu_multi",
+  "checkpoint": {
+    "id": "coordinate_casp",
+    "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-casp-final-5fa73f3-2a0c225b886e/checkpoints/v2-casp-100k.pt",
+    "bytes": 38150641,
+    "sha256": "a81bd503ea4e46ac07b9328804f4745211b9be3f0469844da16bc508ac2d7aea",
+    "updates": 100000,
+    "context_cell": "casp_context",
+    "run_id": "hybrid-coordinate-full-2cd6250fc351"
+  },
+  "method": "trained 100k coordinate-read Hybrid; raw warp + coarse/fine CNN; common dense sampling; CPU final-casp",
+  "resolution": {
+    "external_input_hw": [
+      768,
+      1024
+    ]
+  },
+  "latency_boundary": "disk image decode + resize + transfer + feature/match + sample/decode + CPU native coordinates; excludes model load and pose solver",
+  "match_budget": 4096,
+  "latency_indices": [
+    0,
+    48,
+    96,
+    145,
+    193,
+    241,
+    290,
+    338,
+    386,
+    435,
+    483,
+    531,
+    580,
+    628,
+    676,
+    725,
+    773,
+    822,
+    870,
+    918,
+    967,
+    1015,
+    1063,
+    1112,
+    1160,
+    1208,
+    1257,
+    1305,
+    1353,
+    1402,
+    1450,
+    1499
+  ],
+  "latency_count": 32,
+  "warmup": 2,
+  "latency_mean_ms": 394.46106192554,
+  "latency_p50_ms": 390.83264698274434,
+  "latency_p95_ms": 418.824494961882,
+  "cpu_threads": 4,
+  "evaluated_pairs": 32,
+  "peak_gpu_allocated_bytes": null,
+  "peak_gpu_reserved_bytes": null,
+  "peak_process_rss_kib": 897656,
+  "auxiliary": {
+    "coordinate_initialization": {
+      "seed": 53,
+      "updates": 100000,
+      "arm": "casp_context",
+      "matching_version": "coordinate-read-v1",
+      "xfeat_checkpoint": {
+        "id": "xfeat_mnn",
+        "path": "/home/VLLab_Rae/G2L/third_party/accelerated_features/weights/xfeat.pt",
+        "bytes": 6247949,
+        "sha256": "0f5187fd7bedd26c7fe6acc9685444493a165a35ecc087b33c2db3627f3ea10b",
+        "updates": null
+      },
+      "parameters": 3775036,
+      "no_tiny_dense_correlation": true,
+      "untrained_accuracy_not_evaluated": false
+    }
+  },
+  "metadata_sha256": "6aa01108aa26b1d5f5f1aad58a35514a173febd525f71cdab312ef72edbcca19",
+  "environment_file": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/casp-final-5fa73f3-2a0c225b886e/coordinate_casp/cpu_multi/environment.json",
+  "cpu_optimization": {
+    "profile": "final-casp",
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "vendor": "AuthenticAMD",
+    "torch_cpu_capability": "AVX512",
+    "mkldnn_available": true,
+    "mkldnn_enabled": true,
+    "avx512_flags": [
+      "avx512_bf16",
+      "avx512_bitalg",
+      "avx512_vbmi2",
+      "avx512_vnni",
+      "avx512_vpopcntdq",
+      "avx512bw",
+      "avx512cd",
+      "avx512dq",
+      "avx512f",
+      "avx512ifma",
+      "avx512vbmi",
+      "avx512vl"
+    ],
+    "isa_env": {
+      "ONEDNN_MAX_CPU_ISA": "AVX512_CORE",
+      "DNNL_MAX_CPU_ISA": "AVX512_CORE",
+      "ATEN_CPU_CAPABILITY": "avx512",
+      "MKL_ENABLE_INSTRUCTIONS": null
+    },
+    "native_kernel": {
+      "source_sha256": "7980f02a7ba166c554b0193d000fd54ad8dcf3e04c24d4fde263f3e898f9a439",
+      "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+      "library_sha256": "3ce10661cdcee92a2a3df21661738e21875c42edda603b05c46ee54aa18103ce",
+      "isa": "AVX512F/DQ/BW/VL + FMA",
+      "flags": "-O3, no fast-math, pthread",
+      "vector_exp": true
+    },
+    "tuning": {
+      "backbone": {
+        "selected": "original_avx512",
+        "initial_ms": 120.50354201346636,
+        "reason": "Preserve exact pre-routing feature arithmetic; original oneDNN/ATen FP32 kernels"
+      },
+      "routing_attention": {
+        "selected": "4-torch",
+        "median_ms": {
+          "4-simd": 70.85861195810139,
+          "4-torch": 66.47389498539269,
+          "8-simd": 72.3508550436236,
+          "8-torch": 66.56086602015421,
+          "16-simd": 86.47210395429283,
+          "16-torch": 70.88735600700602
+        },
+        "samples_ms": {
+          "4-simd": [
+            66.6154189966619,
+            70.85861195810139,
+            82.47285097604617
+          ],
+          "4-torch": [
+            62.03036801889539,
+            66.47389498539269,
+            67.04762403387576
+          ],
+          "8-simd": [
+            72.3508550436236,
+            67.2448740224354,
+            76.9513999694027
+          ],
+          "8-torch": [
+            63.64696804666892,
+            73.75010597752407,
+            66.56086602015421
+          ],
+          "16-simd": [
+            64.08408196875826,
+            86.47210395429283,
+            86.97888202732429
+          ],
+          "16-torch": [
+            71.53524900786579,
+            70.88735600700602,
+            63.582140021026134
+          ]
+        },
+        "max_abs_error": {
+          "4-simd": 2.384185791015625e-05,
+          "4-torch": 2.384185791015625e-05,
+          "8-simd": 2.384185791015625e-05,
+          "8-torch": 2.384185791015625e-05,
+          "16-simd": 2.384185791015625e-05,
+          "16-torch": 2.384185791015625e-05
+        },
+        "rejected": {}
+      },
+      "coarse": {
+        "selected": "winograd_f4",
+        "median_ms": {
+          "stock": 137.48296402627602,
+          "fused_nchw": 124.95904404204339,
+          "fused_nhwc": 119.63492399081588,
+          "native_pack_nhwc": 117.4468849785626,
+          "winograd_f4": 93.20850600488484
+        },
+        "samples_ms": {
+          "stock": [
+            137.48296402627602,
+            140.33239404670894,
+            132.96639401232824
+          ],
+          "fused_nchw": [
+            124.95799397584051,
+            135.34626399632543,
+            124.95904404204339
+          ],
+          "fused_nhwc": [
+            119.63492399081588,
+            119.24851697403938,
+            119.88047498743981
+          ],
+          "native_pack_nhwc": [
+            115.83669402170926,
+            117.4468849785626,
+            118.68241900810972
+          ],
+          "winograd_f4": [
+            95.59609700227156,
+            84.30508797755465,
+            93.20850600488484
+          ]
+        },
+        "max_abs_error": {
+          "stock": 0.0,
+          "fused_nchw": 6.67572021484375e-05,
+          "fused_nhwc": 0.000141143798828125,
+          "native_pack_nhwc": 0.000141143798828125,
+          "winograd_f4": 0.00026702880859375
+        },
+        "rejected": {}
+      },
+      "fine": {
+        "selected": "fused_nhwc",
+        "median_ms": {
+          "stock": 65.09310903493315,
+          "fused_nchw": 49.32817799272016,
+          "fused_nhwc": 40.43353203451261,
+          "native_pack_nhwc": 40.88411602424458,
+          "winograd_f4": 87.37045497400686
+        },
+        "samples_ms": {
+          "stock": [
+            65.09310903493315,
+            78.31590704154223,
+            57.665989035740495
+          ],
+          "fused_nchw": [
+            49.32817799272016,
+            56.85398797504604,
+            48.41567401308566
+          ],
+          "fused_nhwc": [
+            39.4592450466007,
+            41.40152002219111,
+            40.43353203451261
+          ],
+          "native_pack_nhwc": [
+            40.88411602424458,
+            36.773803003598005,
+            51.748187048360705
+          ],
+          "winograd_f4": [
+            87.37045497400686,
+            87.65151997795328,
+            82.15730095980689
+          ]
+        },
+        "max_abs_error": {
+          "stock": 0.0,
+          "fused_nchw": 7.62939453125e-06,
+          "fused_nhwc": 1.1354684829711914e-05,
+          "native_pack_nhwc": 1.1354684829711914e-05,
+          "winograd_f4": 4.369020462036133e-05
+        },
+        "rejected": {}
+      }
+    },
+    "precision": "FP32",
+    "sampling": "stable SIMD mask compaction; unchanged seeded torch.multinomial",
+    "torch_threads": 4,
+    "routing_kernel": "torch",
+    "native_pthreads": 4,
+    "requested_pthreads": [
+      4,
+      8,
+      16
+    ],
+    "sampling_parity": {
+      "exact": true,
+      "matches": 4096
+    },
+    "parity": {
+      "output/8/flow": {
+        "max_abs": 1.1861324310302734e-05,
+        "mean_abs": 1.1956318246575393e-07,
+        "atol": 0.0005
+      },
+      "output/8/certainty": {
+        "max_abs": 0.0007801055908203125,
+        "mean_abs": 1.412866640748689e-05,
+        "atol": 0.005
+      },
+      "output/4/flow": {
+        "max_abs": 1.537799835205078e-05,
+        "mean_abs": 1.4522520075388456e-07,
+        "atol": 0.0005
+      },
+      "output/4/certainty": {
+        "max_abs": 0.0017657279968261719,
+        "mean_abs": 2.7425783628132194e-05,
+        "atol": 0.005
+      }
+    },
+    "blocked_correlation": false
+  },
+  "stage_mean_ms": {
+    "backbone": 128.4006493169727,
+    "routing_attention": 56.909081404228345,
+    "coarse": 110.310781874432,
+    "fine": 41.84680812250008,
+    "sampling": 29.720695785727003,
+    "load": 21.047807054856094,
+    "other": 6.22523836682376
+  },
+  "stream_io": {
+    "pairs": 32,
+    "wall_ms": 13010.304799012374,
+    "amortized_ms": 406.5720249691367,
+    "pairs_per_second": 2.459588802441366,
+    "load_service_ms": 1151.8869000137784,
+    "exposed_load_wait_ms": 35.683766182046384,
+    "compute_service_ms": 12970.754659734666,
+    "write_service_ms": 6.546179880388081,
+    "exposed_write_wait_ms": 0.41534111369401217,
+    "compute_p50_ms": 407.59327248088084,
+    "boundary": "wall clock first prefetch submission through final log flush; includes decode/resize, matching, native coordinates and log write; excludes pose solver, model setup and tuning",
+    "queue_depth": 1
+  },
+  "cpu_subset_auc5": 42.53434152907136,
+  "cpu_subset_auc10": 55.59654566938326,
+  "cpu_subset_auc20": 64.72515652647323,
+  "cpu_subset_pose_failures": 0,
+  "mean_matches": 4096.0
+}

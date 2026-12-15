@@ -1,0 +1,2 @@
+model,status,auc5,auc10,auc20,pose_failures,gpu_mean_ms,gpu_p50_ms,gpu_p95_ms,cpu1_mean_ms,cpu1_p50_ms,cpu1_p95_ms,cpu_multi_mean_ms,cpu_multi_p50_ms,cpu_multi_p95_ms,cpu_multi_threads,gpu_peak_allocated_bytes,gpu_peak_reserved_bytes
+coordinate_casp,cpu1:passed;cpu_multi:passed,,,,,,,,761.7329626264109,769.1432969877496,816.787853083224,394.46106192554,390.83264698274434,418.824494961882,4,,

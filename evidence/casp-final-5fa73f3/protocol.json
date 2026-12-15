@@ -1,0 +1,96 @@
+{
+  "inventory_sha256": "17f05e0009b72e6cb39179866453ec3bf3f7609d0d01636259046b851e190ae5",
+  "source_commit": "c871d54a4ad5c350101e3501c23f0c7ec11b8492",
+  "metadata_sha256": "6aa01108aa26b1d5f5f1aad58a35514a173febd525f71cdab312ef72edbcca19",
+  "dataset_root": "/mnt/shared/shared-storage/VLLab_Rae/G2L/datasets/Mega1500/megadepth_test_1500",
+  "metadata_path": "/home/VLLab_Rae/G2L/third_party/accelerated_features/assets/megadepth_1500.json",
+  "g2l": "/home/VLLab_Rae/G2L",
+  "input_hw": [
+    768,
+    1024
+  ],
+  "latency_pairs": 32,
+  "warmup": 2,
+  "cpu_threads": 4,
+  "seed": 53,
+  "budget": 4096,
+  "models": [
+    "coordinate_casp"
+  ],
+  "modes": [
+    "cpu1",
+    "cpu_multi"
+  ],
+  "git": "5fa73f332b1fc75bac698acd06be5a44811294db",
+  "published_manifest_sha256": "d2e33b18bbeaecd5ec57c70a6d8dd466b99ec7c286b6afe98faf2607a15acae1",
+  "published_checkpoint_refs": {
+    "hybrid_native": {
+      "id": "hybrid_native",
+      "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-casp-final-5fa73f3-2a0c225b886e/checkpoints/v1-hybrid-native-100k.pt",
+      "bytes": 38149809,
+      "sha256": "5c75b119cee4ba1d5a6930ce52fa51361d9c73e3122db8297f4c35a33552f2c7",
+      "updates": 100000
+    },
+    "casp_context": {
+      "id": "casp_context",
+      "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-casp-final-5fa73f3-2a0c225b886e/checkpoints/v1-casp-100k.pt",
+      "bytes": 38149809,
+      "sha256": "c51b99afe84489a49cad3bdd0e0fd8693a0a42f84545945d24abbba8fad2d727",
+      "updates": 100000
+    },
+    "edm_context": {
+      "id": "edm_context",
+      "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-casp-final-5fa73f3-2a0c225b886e/checkpoints/v1-edm-100k.pt",
+      "bytes": 38661137,
+      "sha256": "8a12affe0dd43e3e28757fe3e4ee629f9bd954634c5eab287391cf27921d025c",
+      "updates": 100000
+    },
+    "eloftr_context": {
+      "id": "eloftr_context",
+      "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-casp-final-5fa73f3-2a0c225b886e/checkpoints/v1-eloftr-100k.pt",
+      "bytes": 38789905,
+      "sha256": "c6faeaeebd8fd5ce181eac6345ef82ed2ed09cee2209e40eb154fa2b6ad76ffd",
+      "updates": 100000
+    },
+    "coordinate_native": {
+      "id": "coordinate_native",
+      "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-casp-final-5fa73f3-2a0c225b886e/checkpoints/v2-hybrid-native-100k.pt",
+      "bytes": 38150641,
+      "sha256": "fac40f14d98cf09cc403ec144fffe7027a2c15ffe01d02c06e89d39694450c5c",
+      "updates": 100000,
+      "context_cell": "hybrid_native",
+      "run_id": "hybrid-coordinate-full-2cd6250fc351"
+    },
+    "coordinate_casp": {
+      "id": "coordinate_casp",
+      "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-casp-final-5fa73f3-2a0c225b886e/checkpoints/v2-casp-100k.pt",
+      "bytes": 38150641,
+      "sha256": "a81bd503ea4e46ac07b9328804f4745211b9be3f0469844da16bc508ac2d7aea",
+      "updates": 100000,
+      "context_cell": "casp_context",
+      "run_id": "hybrid-coordinate-full-2cd6250fc351"
+    },
+    "coordinate_edm": {
+      "id": "coordinate_edm",
+      "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-casp-final-5fa73f3-2a0c225b886e/checkpoints/v2-edm-100k.pt",
+      "bytes": 38661969,
+      "sha256": "674c7008f3946f1a5cf1ffaae6e6a48510a287252327bf3dae6bd65513dea6a2",
+      "updates": 100000,
+      "context_cell": "edm_context",
+      "run_id": "hybrid-coordinate-full-2cd6250fc351"
+    },
+    "coordinate_eloftr": {
+      "id": "coordinate_eloftr",
+      "path": "/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/eval-deployment-casp-final-5fa73f3-2a0c225b886e/checkpoints/v2-eloftr-100k.pt",
+      "bytes": 38790673,
+      "sha256": "2c9e892496ada188fd51a39bf1a500dd585fc939a264c70f11fbbdd73aaae3c8",
+      "updates": 100000,
+      "context_cell": "eloftr_context",
+      "run_id": "hybrid-coordinate-full-2cd6250fc351"
+    }
+  },
+  "cpu_opt": "final-casp",
+  "cpu_pose_check": true,
+  "stream_io": true,
+  "native_threads": 4
+}

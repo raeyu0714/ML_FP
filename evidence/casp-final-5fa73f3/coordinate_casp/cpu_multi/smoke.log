@@ -1,0 +1,3 @@
+FINAL CPU TUNE routing_attention 16-torch {'4-simd': 80.51871397765353, '4-torch': 72.67145504010841, '8-simd': 75.7368030026555, '8-torch': 73.59663798706606, '16-simd': 81.9322969764471, '16-torch': 70.22506499197334}
+FINAL CPU TUNE coarse winograd_f4 {'stock': 150.9650520165451, 'fused_nchw': 143.78749998286366, 'fused_nhwc': 122.81304801581427, 'native_pack_nhwc': 116.21455498971045, 'winograd_f4': 114.80993404984474}
+FINAL CPU TUNE fine native_pack_nhwc {'stock': 70.00125496415421, 'fused_nchw': 54.77786302799359, 'fused_nhwc': 40.4547470388934, 'native_pack_nhwc': 38.59374497551471, 'winograd_f4': 87.43748103734106}
