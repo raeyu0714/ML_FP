@@ -1,0 +1,47 @@
+{
+  "checkpoints": [
+    {
+      "id": "casp_context",
+      "filename": "v1-casp-100k.pt",
+      "bytes": 38149809,
+      "sha256": "c51b99afe84489a49cad3bdd0e0fd8693a0a42f84545945d24abbba8fad2d727",
+      "updates": 100000
+    },
+    {
+      "id": "edm_context",
+      "filename": "v1-edm-100k.pt",
+      "bytes": 38661137,
+      "sha256": "8a12affe0dd43e3e28757fe3e4ee629f9bd954634c5eab287391cf27921d025c",
+      "updates": 100000
+    },
+    {
+      "id": "eloftr_context",
+      "filename": "v1-eloftr-100k.pt",
+      "bytes": 38789905,
+      "sha256": "c6faeaeebd8fd5ce181eac6345ef82ed2ed09cee2209e40eb154fa2b6ad76ffd",
+      "updates": 100000
+    },
+    {
+      "id": "coordinate_casp",
+      "filename": "v2-casp-100k.pt",
+      "bytes": 38150641,
+      "sha256": "a81bd503ea4e46ac07b9328804f4745211b9be3f0469844da16bc508ac2d7aea",
+      "updates": 100000
+    },
+    {
+      "id": "coordinate_edm",
+      "filename": "v2-edm-100k.pt",
+      "bytes": 38661969,
+      "sha256": "674c7008f3946f1a5cf1ffaae6e6a48510a287252327bf3dae6bd65513dea6a2",
+      "updates": 100000
+    },
+    {
+      "id": "coordinate_eloftr",
+      "filename": "v2-eloftr-100k.pt",
+      "bytes": 38790673,
+      "sha256": "2c9e892496ada188fd51a39bf1a500dd585fc939a264c70f11fbbdd73aaae3c8",
+      "updates": 100000
+    }
+  ],
+  "note": "The two native checkpoints are in evidence/hybrid-native-100k-checkpoints/"
+}
