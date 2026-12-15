@@ -1,156 +1,108 @@
-# XFeat × RoMa: Toward Efficient Image Matching
+# ML_FP — Lightweight Image Matching
 
-**I2ML-2026 · Investigation Track**
+I2ML 2026 · Investigation Track · Group 27
 
-研究如何在保留 XFeat 輕量化特徵提取的前提下，利用跨影像互動與粗到細定位提升影像配對準確率。
+本專題以 XFeat 的輕量 CNN 為基礎，研究跨圖特徵互動與粗細座標修正的效果，並提出兩代 Hybrid matcher：V1 Full Correlation 與 V2 Coordinate-read。兩代均比較 Native、CasP-inspired、EDM-inspired、Efficient LoFTR-inspired 四種 64D context adapters。
 
-[Baseline](#1-baseline) · [實驗設定](#2-實驗設定) · [LightGlue](#3-cross-image-interaction) · [TinyRoMa](#4-coarse-to-fine-localization) · [Hybrid](#5-hybrid) · [實驗結果](#6-實驗結果) · [詳細數據](RESULTS_DETAILS.md)
+## Repository
 
-## 1. Baseline
+| Path | Description |
+|---|---|
+| `hybrid/live-f7171b9f1d08/` | 最終 Hybrid training / matching runtime，含資料供應、Ray orchestration、resume 與共同訓練模組 |
+| `lg-tiny/v58-original/` | 前置消融實驗的原始訓練與共同 runtime 相依檔；保留原路徑以相容既有 evaluator |
+| `evaluation/` | MegaDepth1500 AUC / latency / VRAM、HPatches Correct@1/3/5，以及配對視覺化 |
+| `checkpoints/` | 最終兩代各四個 100k checkpoint，SHA-256 manifest 與驗證工具 |
 
-### XFeat — Sparse Feature Matching
+舊實驗、報告圖表、完整 logs 與原始結果保留於 [experiment branch](../../tree/experiments/hybrid-context-matrix)、[evidence branch](../../tree/evidence/coordinate-100k-eval-20261214) 及 [original main archive](../../tree/archive/main-before-final-cleanup-20261215)。Main 不再混放歷史紀錄。
 
-<p align="center"><img src="assets/xfeat_architecture_ppt.svg" width="100%" alt="XFeat architecture"></p>
+## Final results
 
-共享 CNN 提取多尺度特徵，選擇稀疏 keypoints 與 64D descriptors，再透過 MNN 建立配對。速度快，但搜尋受候選點限制。
+MegaDepth1500: pose AUC@5 (%), CPU single-thread latency (ms); HPatches: mean per-pair Correct@3 (%), mean correct matches per pair.
 
-### RoMa — Dense Coarse-to-Fine Matching
+| Model | AUC@5 ↑ | Correct@3 ↑ | Correct / pair ↑ | CPU 1T (ms) ↓ |
+|---|---:|---:|---:|---:|
+| XFeat | 40.07 | 57.64 | 1274 | 603.60 |
+| RoMa Outdoor | 69.83 | 93.24 | 3819 | 120383.33 |
+| V1 Native | 47.51 | 85.64 | 3508 | 5249.20 |
+| V1 CasP | 46.54 | 84.38 | 3456 | 5328.15 |
+| V1 EDM | 49.13 | 85.25 | 3492 | 5231.48 |
+| V1 ELoFTR | 50.75 | 85.10 | 3486 | 5385.06 |
+| V2 Native | 41.55 | 80.72 | 3306 | 1167.40 |
+| V2 CasP | 43.42 | 82.16 | 3365 | 1249.57 |
+| V2 EDM | 39.29 | 79.24 | 3246 | 1080.10 |
+| V2 ELoFTR | 43.13 | 79.94 | 3274 | 1294.13 |
 
-<p align="center"><img src="assets/roma_architecture_paper.svg" width="100%" alt="RoMa architecture"></p>
+V2 CasP 的 CPU 1T latency 相較 V1 CasP 降低 76.55%，Correct@3 下降 2.22 pp。相較 XFeat，Correct@3 提升 24.52 pp，CPU latency 仍約為 2.07 倍。Dense 與 sparse matcher 的採樣方式不同，點數上限相同但實際點數不一定相同；兩項 accuracy metric 來自不同資料集，不應互換。
 
-粗尺度全局匹配配合細尺度 warp refinement，可搜尋更廣的對應區域並細化連續座標，但運算成本較高。
+完整 29 模型結果：[25-model MegaDepth](../../tree/d31ff4912f9753396361e29fee06342679ea3aa6/evidence/final-eval25-601-e71465daa38a/final-eval-25) · [V2 MegaDepth](../../tree/evidence/coordinate-100k-eval-20261214/evidence/final-eval-coordinate-100k-20261214) · [HPatches 29 models](../../tree/evidence/coordinate-100k-eval-20261214/evidence/hpatches-correct29-8f53bd0) · [Matching visualization](../../tree/evidence/coordinate-100k-eval-20261214/evidence/hpatches-four-models-8e39ca9).
 
-### 2.3 Proposal Baseline Results
+## Checkpoints
 
-| Metric | XFeat | RoMa |
-|:--|--:|--:|
-| **AUC@5 (%) ↑** | 43.10 | **70.10** |
-| AUC@10 (%) ↑ | 56.56 | **81.48** |
-| AUC@20 (%) ↑ | 67.58 | **89.39** |
-| Correct@3 (%) ↑ | 51.08 | **90.15** |
-| Correct@5 (%) ↑ | 65.89 | **94.52** |
-| CPU latency (s/pair) ↓ | **1.133** | 126.823 |
-| GPU latency (ms/pair) ↓ | **59.55** | 326.56 |
-| Peak GPU memory (GB) ↓ | **0.560** | 4.263 |
+八個 .pt 均為原始 100k training checkpoint（非重新序列化的 state_dict）。每個檔案的模型 ID、原始大小、SHA-256、來源 Git blob 均記錄在 [manifest.json](checkpoints/manifest.json)。
 
-*來源：ML_Proposal_Final.pptx，第 7 頁；MegaDepth、單執行緒 CPU、RTX 5090。原簡報未完整記錄 split 與計時邊界，因此本表保留為 Proposal 基準，不與後續不同協定直接計算加速比。*
+```bash
+python checkpoints/verify.py
+```
 
+其他 21 個 baseline / ablation checkpoint **未包含在本 repo**；保留原始 Ray 路徑與 SHA inventory，詳見 [final29 inventory](evaluation/hpatches_final29_checkpoints.json)。原始 XFeat 權重、官方 RoMa / DINOv2 等第三方模型與資料集須另行準備。僅載入可信 checkpoint。
 
-## 2. 實驗設定
+## Environment & evaluation
 
-<p align="center"><img src="assets/megadepth_a_c_pair_v2.jpg" width="75%" alt="MegaDepth training data"></p>
+原始正式評估：RTX 5090 (32 GB), AMD EPYC 9654, 4 CPU allocated, Python 3.12.13, PyTorch 2.8.0, torchvision 0.23.0, CUDA 12.8, OpenCV 4.10.0.84, PoseLib 2.0.5. GPU accuracy / GPU latency / CPU 1T / CPU 4T. 固定外部輸入 768×1024、每對最多 4096 matches、32 latency pairs、2 warmups；實際計時包含影像解碼、resize、transfer、model、sampling、輸出座標，排除模型載入及 pose solver。
 
-| Setting | Configuration |
-|:--|:--|
-| Training data | MegaDepth training scenes |
-| Historical dev | 464 pairs（training-derived） |
-| Official test | MegaDepth1500 |
-| Native training resolution | 768 × 1024 |
-| Effective batch size | 8 image pairs |
-| Evaluated checkpoints | 100k optimizer updates |
-| Proposal training budget | 250k updates |
-| Backbone | Frozen / Unfrozen XFeat |
+需使用原本 G2L Python/Ray 環境與已下載資料集，並保留 pinned 第三方 source：
+- accelerated_features: `e92685f57f8318b18725c5c8c0bd28c7fe188d9a`
+- RoMa: `77f8d68803526dcddfd9b7a46bc76125bdc25f15`
+- RoMaV2: `95c9968145c8906b7b59383258e9f73b02853d89`（全部 baseline 評估才需要）
 
-主要評估指標為 Pose AUC、Correct@3/5、latency 與 peak memory；各實驗的協定、分母與來源見[詳細數據](RESULTS_DETAILS.md)。
+### Published eight Hybrid models
 
-## 3. Cross-image Interaction
+使用 repo 內 checkpoint，不需原始 coordinate completion receipt：
 
-### LightGlue-style Matching
+```bash
+python checkpoints/verify.py
+python -u evaluation/run_all.py --published-hybrid --output results/megadepth-hybrid --cpu-threads 4
+python -u evaluation/eval_hpatches_correct.py --published-hybrid --output results/hpatches-hybrid
+```
 
-以 XFeat 為 backbone，逐步增加圖內 self-attention 與跨圖 cross-attention，研究特徵互動深度對匹配準確率與運算成本的影響。
+仍需原本 G2L、SHA-pinned XFeat backbone、MegaDepth1500 metadata 及資料（HPatches evaluator 亦沿用原本模型初始化與 metadata 檢查）。`--g2l` 可指定 G2L root；MegaDepth evaluator 可用 `--dataset-root` / `--metadata` 指定原始同 SHA 資料；HPatches 可用 `--hpatches` 指定根目錄。預設 Ray 路徑保留原始紀錄。新的 published mode 是此次整理新增的入口，尚未重新在 Ray 驗證。
 
-| AUC@5 | CPU latency |
-|:--:|:--:|
-| <img src="assets/focus_int_auc.png" width="100%" alt="Interaction pilot AUC"> | <img src="assets/focus_int_cpu.png" width="100%" alt="Interaction pilot latency"> |
+### Reproduce original 29-model evaluation (Ray environment)
 
-早期 pilot 由 I0 至 I6，增加互動深度通常能提升準確率，但 CPU 成本也隨之增加。[Pilot 原始數值](RESULTS_DETAILS.md)
+```bash
+RECEIPT=/mnt/shared/shared-storage/VLLab_Rae/G2L_Ray_results/hybrid-coordinate-full-2cd6250fc351/output/receipt.json
+python -u evaluation/run_all.py --output results/megadepth-original25 --cpu-threads 4
+python -u evaluation/run_all.py --coordinate-trained-receipt "$RECEIPT" --output results/megadepth-coordinate4 --cpu-threads 4
+python -u evaluation/eval_hpatches_correct.py --coordinate-receipt "$RECEIPT" --output results/hpatches-all29
+python -u evaluation/visualize_hpatches.py --coordinate-receipt "$RECEIPT" --output results/hpatches-visualization
+```
 
-### Training Loss
+HPatches 116 sequences / 580 pairs (285 illumination, 295 viewpoint); native target pixel homography transfer error ≤3 px. Macro precision averages every pair, empty pairs count zero. AUC uses all 1500 MegaDepth pairs and includes pose failures. Existing original external checkpoint inventories remain unchanged. All inference inputs are read-only.
 
-<p align="center"><img src="assets/v58_100k_loss_lg.svg" width="100%" alt="LightGlue-family training loss"></p>
+## Training
 
-## 4. Coarse-to-Fine Localization
+最終 Hybrid entrypoint: `hybrid/live-f7171b9f1d08/run_hybrid_shared_windows.py` (qualified-original mode). Training uses the original G2L qualified source snapshot, sampler metadata, RGB/depth cache, initial manifest/acquisition/data checkpoint, pinned XFeat and dedicated immutable journal. 100k updates per arm, effective batch 8, microbatch 4, seed 53, 768×1024. V1 and V2 are separate fresh four-arm runs with unique run IDs. V1 uses Full Correlation; V2 adds `--coordinate-full-train` and initial-warp supervision.
 
-### TinyRoMa-style Matching
+```bash
+python hybrid/live-f7171b9f1d08/run_hybrid_shared_windows.py --help
+# Use the original qualified Ray invocation with its required path/hash arguments.
+# V1 final four arms:
+# --context-arms hybrid_native,casp_context,edm_context,eloftr_context
+# V2 final four arms:
+# --coordinate-full-train --context-arms hybrid_native,casp_context,edm_context,eloftr_context
+# Common:
+# --mode qualified-original --start 90523 --optimizer-updates 100000
+# --maximum-updates 190523 --windows 0 --next-window-updates 32
+```
 
-以 XFeat coarse / fine features 進行 dense correlation、coarse matching 與 fine refinement，研究不同定位階段對連續座標估計的影響。
+完整原始 qualified 路徑與部署/恢復要求見 [training notes](../../blob/experiments/hybrid-context-matrix/hybrid/live-f7171b9f1d08/README.md)。不可將現有 checkpoint 當成新訓練初始化或混用 journal。資料、外部 source snapshot 與 Ray job config 不在此 repo，因此 main 不是獨立一鍵重訓包。
 
-| AUC@5 | CPU latency |
-|:--:|:--:|
-| <img src="assets/focus_stage_auc.png" width="100%" alt="Localization pilot AUC"> | <img src="assets/focus_stage_cpu.png" width="100%" alt="Localization pilot latency"> |
+## References
 
-早期 unfrozen pilot 的 AUC@5 由 L0 的 7.92% 提升至 L2 的 16.56%。[Pilot 原始數值](RESULTS_DETAILS.md)
-
-### Training Loss
-
-<p align="center"><img src="assets/v58_100k_loss_tiny.svg" width="100%" alt="Tiny-family training loss"></p>
-
-*兩組 loss 圖均使用 v58 continuation 的實際 binned loss（batch 90,523–99,999，15 個 trainable cells），並非完整 0–100k 歷史。[Loss 數據](assets/v58_100k_loss_binned.json) · [驗證摘要](assets/v58_100k_loss_validation.json)*
-
-## 5. Hybrid
-
-### Architecture — Cross-image Context + Coarse-to-Fine
-
-<p align="center"><img src="assets/hybrid_architecture.svg" width="100%" alt="Hybrid architecture: pooled bidirectional cross-attention and native TinyRoMa"></p>
-
-Hybrid 在 XFeat 的 1/8 coarse feature 進入 TinyRoMa correlation 前，加入共享的雙向 Cross-Attention。2×2 pooling 降低 attention token 數，zero-initialized projection 以殘差形式更新兩張影像的 coarse features；原生 fine features 與 coarse-to-fine matcher 保持不變。
-
-| Component | Configuration |
-|:--|:--|
-| Backbone | XFeat, unfrozen |
-| Context | Bidirectional cross-attention, 4 heads, 64D |
-| Added parameters | 20,928 |
-| Coarse / fine matcher | Native TinyRoMa |
-| Optimizer / loss | AdamW / native RobustLosses |
-| Learning rate | Tiny 1e-5 / Context 1e-4 |
-| Effective / physical batch | 8 / configurable 1, 2, 4, 8 (fresh default 2) |
-| Training target | 100k Hybrid optimizer updates |
-
-[Hybrid code](https://github.com/raeyu0714/ML_FP/tree/review/hybrid-live-f7171b9f1d08/hybrid/live-f7171b9f1d08) · [Runtime & resume](https://github.com/raeyu0714/ML_FP/blob/review/hybrid-live-f7171b9f1d08/hybrid/live-f7171b9f1d08/README.md)
-
-## 6. 實驗結果
-
-### MegaDepth1500 — 100k Checkpoints
-
-| Model | Backbone | AUC@5 ↑ | AUC@10 ↑ | AUC@20 ↑ | ΔAUC@5 | Pose failures |
-|:--|:--|--:|--:|--:|--:|--:|
-| XFeat MNN (pair1 run) | Original | 42.96 | 56.69 | 67.79 | — | 0 |
-| LG Pair1 | Unfrozen | 46.16 | 60.57 | 72.86 | +3.21 | 0 |
-| XFeat MNN (other runs) | Original | 42.67 | 56.48 | 67.75 | — | 0 |
-| LG Self1 | Frozen | 42.25 | 56.29 | 68.76 | −0.42 | 0 |
-| LG Pair2 | Frozen | 46.70 | 61.65 | 74.13 | +4.03 | 5 |
-| **LG Pair6** | Frozen | **54.78** | **69.41** | **80.53** | **+12.11** | 0 |
-
-ΔAUC@5 為相對各自 same-run XFeat 對照的百分點差值。Pair1 為三次 solver passes 平均；其他模型各一次有效評估。所有 1,500 對均納入分母。
-
-### Native Inference — RTX 5070 / CPU
-
-| Model | GPU latency (ms) ↓ | CPU latency (ms) ↓ | GPU peak allocated (MiB) ↓ |
-|:--|--:|--:|--:|
-| XFeat MNN | 22.26 | 53.43 | 1,088.62 |
-| LG Pair1 Unfrozen | 25.99 | 122.86 | 1,155.98 |
-| TinyCorr scale-8 Unfrozen | **20.43** | **47.67** | **1,080.98** |
-| RoMa outdoor | 256.73 | — | 2,660.13 |
-| Hybrid | — | — | — |
-
-16 對 historical-dev 影像，每對 1 次 warm-up、5 次計時；表中為每對 median 的 median。包含 decode/resize、transfer、inference 與 native output decode，不含 pose solver；不同模型 native workload 不完全相同。RoMa CPU 僅有單對 feasibility 測試（42.98 s）。
-
-### Research Summary
-
-LG Pair6 在 MegaDepth1500 的 AUC@5 提升 12.11 個百分點，是目前已評估模型中的最佳結果。TinyCorr 的 historical-dev 表現與完整 coarse-to-fine 的官方測試仍需區分。Hybrid 接下來以相同訓練預算的 Tiny-only、Self-context、Cross-context 及 frozen/unfrozen 對照檢驗互動與定位的互補性，並衡量 AUC、latency 與 peak memory。Hybrid AUC 與推論效率尚未有可核對的正式數據。
-
----
-
-## Resources
-
-| Resource | Content |
-|:--|:--|
-| [RESULTS_DETAILS.md](RESULTS_DETAILS.md) | 完整 pilot、historical-dev、官方 AUC、效率數據與實驗限制 |
-| [Loss data](assets/v58_100k_loss_binned.json) | 100k continuation 的 binned loss |
-| [Evaluation provenance](assets/v58_100k_eval_provenance.json) | Historical-dev 與 benchmark 來源 |
-| [MegaDepth1500 provenance](assets/md1500_v58_provenance.json) | Test protocol 與 artifact hashes |
-| [MegaDepth1500 pose evidence](assets/md1500_v58_pose_evidence.json) | 1,500 對逐筆姿態誤差 |
-
-原始 training logs、完整資料與正式模型 checkpoints 尚未完整同步至本 repository。
-
-**References:** XFeat · LightGlue · RoMa · TinyRoMa · MegaDepth
+- [XFeat](https://openaccess.thecvf.com/content/CVPR2024/html/Potje_XFeat_Accelerated_Features_for_Lightweight_Image_Matching_CVPR_2024_paper.html), CVPR 2024.
+- [RoMa](https://openaccess.thecvf.com/content/CVPR2024/html/Edstedt_RoMa_Robust_Dense_Feature_Matching_CVPR_2024_paper.html), CVPR 2024.
+- [MegaDepth](https://www.cs.cornell.edu/projects/megadepth/), CVPR 2018.
+- [HPatches](https://hpatches.github.io/), CVPR 2017.
+- [Attention Is All You Need](https://arxiv.org/abs/1706.03762), NeurIPS 2017.
+- [Efficient LoFTR](https://arxiv.org/abs/2403.04765), CVPR 2024.
+- CasP and EDM inspired context adapters; see implementation in `hybrid_context_variants.py`. Native is our own pooled cross-attention. These are adaptations, not full reproductions of the original papers.

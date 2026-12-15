@@ -1,0 +1,70 @@
+{
+  "schema": "mlfp-published-hybrid-100k-v1",
+  "source_commit": "62d698b52165a55cee635fdae4c54152a7d8f3fd",
+  "checkpoints": [
+    {
+      "id": "hybrid_native",
+      "filename": "v1-hybrid-native-100k.pt",
+      "bytes": 38149809,
+      "sha256": "5c75b119cee4ba1d5a6930ce52fa51361d9c73e3122db8297f4c35a33552f2c7",
+      "updates": 100000,
+      "source_git_blob": "0464eb8ecb8f3b6cdcd29d156d51e1a6e5230639"
+    },
+    {
+      "id": "casp_context",
+      "filename": "v1-casp-100k.pt",
+      "bytes": 38149809,
+      "sha256": "c51b99afe84489a49cad3bdd0e0fd8693a0a42f84545945d24abbba8fad2d727",
+      "updates": 100000,
+      "source_git_blob": "08d0bca972c307c378f30f545bb1e5fc93fd5180"
+    },
+    {
+      "id": "edm_context",
+      "filename": "v1-edm-100k.pt",
+      "bytes": 38661137,
+      "sha256": "8a12affe0dd43e3e28757fe3e4ee629f9bd954634c5eab287391cf27921d025c",
+      "updates": 100000,
+      "source_git_blob": "e783f5ac53492c597ab25875b502e53101fbf748"
+    },
+    {
+      "id": "eloftr_context",
+      "filename": "v1-eloftr-100k.pt",
+      "bytes": 38789905,
+      "sha256": "c6faeaeebd8fd5ce181eac6345ef82ed2ed09cee2209e40eb154fa2b6ad76ffd",
+      "updates": 100000,
+      "source_git_blob": "41f328ad13d303fc47655f65de4e6a3b75e58d75"
+    },
+    {
+      "id": "coordinate_native",
+      "filename": "v2-hybrid-native-100k.pt",
+      "bytes": 38150641,
+      "sha256": "fac40f14d98cf09cc403ec144fffe7027a2c15ffe01d02c06e89d39694450c5c",
+      "updates": 100000,
+      "source_git_blob": "f5381f256fa178330391f93b3bf493d351f23c06"
+    },
+    {
+      "id": "coordinate_casp",
+      "filename": "v2-casp-100k.pt",
+      "bytes": 38150641,
+      "sha256": "a81bd503ea4e46ac07b9328804f4745211b9be3f0469844da16bc508ac2d7aea",
+      "updates": 100000,
+      "source_git_blob": "21a6883c117bf74e4c020444d537716ff315bf0c"
+    },
+    {
+      "id": "coordinate_edm",
+      "filename": "v2-edm-100k.pt",
+      "bytes": 38661969,
+      "sha256": "674c7008f3946f1a5cf1ffaae6e6a48510a287252327bf3dae6bd65513dea6a2",
+      "updates": 100000,
+      "source_git_blob": "78a20c6326bde7d5204ba9d5836f8f43ff085760"
+    },
+    {
+      "id": "coordinate_eloftr",
+      "filename": "v2-eloftr-100k.pt",
+      "bytes": 38790673,
+      "sha256": "2c9e892496ada188fd51a39bf1a500dd585fc939a264c70f11fbbdd73aaae3c8",
+      "updates": 100000,
+      "source_git_blob": "1f624e0eb869d1c458fd1e985cce1a4eaadf7f93"
+    }
+  ]
+}
