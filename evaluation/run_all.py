@@ -50,6 +50,8 @@ def args():
     p.add_argument('--warmup',type=int,default=2)
     p.add_argument('--models',default='',help='optional comma-separated subset; default all 25')
     p.add_argument('--modes',default=','.join(MODES))
+    p.add_argument('--cpu-opt',choices=('stock','avx512-cnn','avx512-blocked','avx2-control'),default='stock')
+    p.add_argument('--cpu-pose-check',action='store_true',help='Evaluate pose on the CPU latency subset (not full 1500-pair AUC)')
     p.add_argument('--published-hybrid',action='store_true',help='Use all eight repository-bundled 100k Hybrid checkpoints; no Ray completion receipt required')
     p.add_argument('--coordinate-latency',action='store_true',help='Fresh training initialization, four coordinate Hybrid architectures, latency only')
     p.add_argument('--coordinate-trained-receipt',type=Path,help='Completed coordinate-full 100k run receipt.json; evaluate four trained arms')
@@ -268,6 +270,9 @@ def run_child(a,inv,models,mid,mode,*,qualitative=None):
         from threadpoolctl import threadpool_limits
         limiter=threadpool_limits(limits=threads)
     except ImportError:limiter=None
+    from cpu_avx512 import cpu_report, prepare, compare_outputs, blocked_v1_forward
+    opt=getattr(a,'cpu_opt','stock')
+    cpu_info=cpu_report(torch,opt) if mode!='gpu' else None
     torch.set_float32_matmul_precision('highest')
     torch.backends.cuda.matmul.allow_tf32=False
     torch.backends.cudnn.allow_tf32=False
@@ -547,7 +552,35 @@ def run_child(a,inv,models,mid,mode,*,qualitative=None):
             a,b=model.to_pixel_coordinates(matches,H,W,H,W)
             return arr(a),arr(b)
     else:raise ValueError('Unsupported model '+mid)
+    if mode!='gpu' and opt!='stock':
+        if mid not in (*PUBLISHED_HYBRIDS,'xfeat_mnn'):
+            raise ValueError('CPU optimization supports the eight final Hybrid models and XFeat')
+        if model_forward is not None:
+            raw_forward=model_forward
+        elif mid in PUBLISHED_HYBRIDS:
+            def raw_forward(x,y):return model({'im_A':x,'im_B':y})
+        else:
+            def raw_forward(x,y):
+                return model.net(torch.cat((x,y),0))
+        # Compare real feature/flow/confidence outputs, before stochastic sampling.
+        # Model setup, parity checks and oneDNN verbose smoke are outside timing.
+        (im0,im1),_=get_pair(indices[0])
+        x,y=tensor(im0),tensor(im1)
+        with torch.inference_mode():
+            before=raw_forward(x,y)
+            cpu_info.update(prepare(model,torch))
+            if opt=='avx512-blocked' and mid in PUBLISHED_HYBRIDS and mid not in COORDINATE_MODELS:
+                def optimized_forward(x,y):return blocked_v1_forward(model,x,y)
+                def match(a,b,i):return dense_forward(lambda batch:optimized_forward(batch['im_A'],batch['im_B']),a,b,i)
+            else:
+                optimized_forward=raw_forward
+            after=optimized_forward(x,y)
+            cpu_info['parity']=compare_outputs(before,after,torch)
+            del before,after,x,y
+        cpu_info['blocked_correlation']=opt=='avx512-blocked' and mid in PUBLISHED_HYBRIDS and mid not in COORDINATE_MODELS
+        method+='; CPU '+opt
     env=environment(torch,cv2,threads,device,a.g2l)
+    if cpu_info is not None:env['cpu_optimization']=cpu_info
     directory=a.output/mid/mode; directory.mkdir(parents=True,exist_ok=True)
     save(directory/'environment.json',env)
     # Optional separate qualitative consumer: reuse exact checkpoint loading and matcher.
@@ -596,7 +629,7 @@ def run_child(a,inv,models,mid,mode,*,qualitative=None):
     if a.smoke:
         p0,p1,row,ms=pair_call(indices[0])
         result={'status':'passed','matches':len(p0),'latency_ms':ms,'auxiliary':auxiliary}
-        if mode=='gpu' and not a.coordinate_latency:
+        if (mode=='gpu' and not a.coordinate_latency) or (mode!='gpu' and getattr(a,'cpu_pose_check',False)):
             err,n,failure=pose(p0,p1,row,indices[0])
             if failure not in (None,'insufficient_matches','no_pose'):raise RuntimeError('Smoke pose solver: '+str(failure))
             result.update(pose_error_deg=err,pose_failure=failure)
@@ -612,7 +645,7 @@ def run_child(a,inv,models,mid,mode,*,qualitative=None):
             p0,p1,row,ms=pair_call(i)
             result={'index':i,'pair_names':row['pair_names'],'scene_id':row.get('scene_id'),
                     'matches':len(p0),'latency_ms':ms,'latency_subset':i in indices}
-            if mode=='gpu' and not a.coordinate_latency:
+            if (mode=='gpu' and not a.coordinate_latency) or (mode!='gpu' and getattr(a,'cpu_pose_check',False)):
                 err,n,failure=pose(p0,p1,row,i);result.update(pose_error_deg=err,inliers=n,pose_failure=failure)
             rows.append(result); log.write(json.dumps(result,allow_nan=False)+'\n');log.flush()
             if len(rows)%50==0 or len(rows)==len(measured):
@@ -628,6 +661,11 @@ def run_child(a,inv,models,mid,mode,*,qualitative=None):
         'peak_process_rss_kib':resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
         'auxiliary':auxiliary,'metadata_sha256':inv['metadata_sha256'],
         'environment_file':str(directory/'environment.json')}
+    if cpu_info is not None:result['cpu_optimization']=cpu_info
+    if mode!='gpu' and getattr(a,'cpu_pose_check',False):
+        errors=[r['pose_error_deg'] for r in rows]
+        if any(r['pose_failure'] not in (None,'insufficient_matches','no_pose') for r in rows):raise RuntimeError('CPU pose solver error')
+        result.update(cpu_subset_auc5=auc(errors,5),cpu_subset_auc10=auc(errors,10),cpu_subset_auc20=auc(errors,20),cpu_subset_pose_failures=sum(e is None for e in errors),mean_matches=float(np.mean([r['matches'] for r in rows])))
     if a.coordinate_latency:
         result.update(latency_only=True,mean_matches=float(np.mean([r['matches'] for r in rows])))
         if model_forward is not None:
@@ -676,6 +714,9 @@ def parent(a,inv,models):
     if a.warp_ablation and a.output.resolve().name=='final-eval-25':
         raise ValueError('Do not write warp ablations into completed final-eval-25')
     modes=a.modes.split(',')
+    opt=getattr(a,'cpu_opt','stock')
+    if opt!='stock' and ('gpu' in modes or not set(selected)<=set(PUBLISHED_HYBRIDS)|{'xfeat_mnn'} or a.coordinate_latency or a.warp_ablation or a.repair_resume):
+        raise ValueError('CPU optimization requires CPU-only final Hybrid/XFeat evaluation')
     if not set(selected)<=set(models) or not set(modes)<=set(MODES):raise ValueError('Unknown model/mode')
     if not 1<=a.latency_pairs<=1500 or not 1<=a.warmup<=a.latency_pairs or a.cpu_threads<0:raise ValueError('Invalid settings')
     if a.cpu_threads>cpu_threads():raise ValueError('CPU thread request exceeds visible allocation')
@@ -693,6 +734,8 @@ def parent(a,inv,models):
     if getattr(a,'published_hybrid',False):
         protocol['published_manifest_sha256']=sha(PUBLISHED_MANIFEST)
         protocol['published_checkpoint_refs']={mid:models[mid] for mid in PUBLISHED_HYBRIDS}
+    if opt!='stock' or a.cpu_pose_check:
+        protocol.update(cpu_opt=opt,cpu_pose_check=a.cpu_pose_check)
     protocol_path=a.output/'protocol.json'
     if a.repair_resume and not a.resume:raise ValueError('--repair-resume requires --resume')
     if protocol_path.exists():
@@ -776,11 +819,16 @@ def parent(a,inv,models):
             env=dict(os.environ,OMP_NUM_THREADS=str(n),MKL_NUM_THREADS=str(n),OPENBLAS_NUM_THREADS=str(n),
                 NUMEXPR_NUM_THREADS=str(n),VECLIB_MAXIMUM_THREADS=str(n),PYTHONHASHSEED=str(SEED),
                 TORCH_HOME=str(CACHE/'torch'),HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1')
-            if mode!='gpu':env['CUDA_VISIBLE_DEVICES']=''
+            if mode!='gpu':
+                env['CUDA_VISIBLE_DEVICES']=''
+                from cpu_avx512 import child_environment
+                env.update(child_environment(opt))
             cmd=[sys.executable,'-u',str(Path(__file__).resolve()),'--output',str(a.output),'--inventory',str(a.inventory),
                  '--g2l',str(a.g2l),'--latency-pairs',str(a.latency_pairs),'--warmup',str(a.warmup),
                  '--cpu-threads',str(protocol['cpu_threads']),'--child',mid,mode]
             if getattr(a,'published_hybrid',False):cmd+=['--published-hybrid']
+            if opt!='stock':cmd+=['--cpu-opt',opt]
+            if a.cpu_pose_check:cmd+=['--cpu-pose-check']
             if a.warp_ablation:cmd+=['--warp-ablation']
             if a.coordinate_latency:cmd+=['--coordinate-latency']
             if a.coordinate_trained_receipt:cmd+=['--coordinate-trained-receipt',str(a.coordinate_trained_receipt.resolve())]
@@ -789,7 +837,9 @@ def parent(a,inv,models):
             print('SMOKE',mid,mode,flush=True)
             smoke=directory/'smoke.json'; smoke.unlink(missing_ok=True)
             with (directory/'smoke.log').open('a') as log:
-                probe=subprocess.run(cmd+['--smoke'],env=env,stdout=log,stderr=subprocess.STDOUT)
+                smoke_env=dict(env)
+                if opt!='stock':smoke_env.update(ONEDNN_VERBOSE='1',DNNL_VERBOSE='1')
+                probe=subprocess.run(cmd+['--smoke'],env=smoke_env,stdout=log,stderr=subprocess.STDOUT)
             if probe.returncode or not smoke.is_file():
                 save(metrics,{'model':mid,'mode':mode,'status':'failed','stage':'smoke','exit_code':probe.returncode,'log':str(directory/'smoke.log')})
                 aggregate()
